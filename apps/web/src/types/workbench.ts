@@ -15,6 +15,22 @@ export type InspectorTab = 'provenance' | 'drafter';
 
 export type SemanticTone = 'positive' | 'warning' | 'critical' | 'neutral';
 
+export interface InspectionComponentLine {
+  readonly label: string;
+  readonly valueFormatted: string;
+  readonly sourceDocId: string;
+  readonly dataStatus: DataStatus | RecordProvenance;
+  readonly note?: string;
+}
+
+export type WaterfallBucketKey =
+  | 'tds'
+  | 'commodity_other'
+  | 'grants_equity'
+  | 'cdl_called'
+  | 'inflows'
+  | 'net_support';
+
 export interface InspectionRecord {
   readonly id: string;
   readonly category: 'KPI' | 'SOE Metric' | 'Facility' | 'Statutory Clause' | 'Internal OM';
@@ -29,6 +45,8 @@ export interface InspectionRecord {
   readonly statutoryTriggers?: readonly string[];
   readonly formattedCitation: string;
   readonly tone?: SemanticTone;
+  readonly components?: readonly InspectionComponentLine[];
+  readonly missingEvidenceNote?: string | null;
 }
 
 export function navRouteToDesk(route: NavRouteId): CfDesk | 'ALL' {

@@ -24,7 +24,8 @@ import {
   getProvenanceBadge,
   getTriageBadgeClass,
 } from '../../components/Formatters';
-import type { InspectionRecord } from '../../types/workbench';
+import type { InspectionComponentLine, InspectionRecord, WaterfallBucketKey } from '../../types/workbench';
+import { WATERFALL_BUCKET_LABELS } from './FiscalWaterfallChart';
 import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
 
 export interface TrajectoryPoint {
@@ -55,6 +56,10 @@ interface PortfolioDataGridProps {
   readonly selectedSoeId: string | null;
   readonly onSelectSoe: (soeId: string | null) => void;
   readonly onInspect: (record: InspectionRecord) => void;
+  readonly activeBucket?: WaterfallBucketKey | null;
+  readonly onClearBucket?: () => void;
+  readonly rowContributesToBucket?: (row: PortfolioGridRow, bucket: WaterfallBucketKey) => boolean;
+  readonly onHoverSoe?: (soeId: string | null) => void;
 }
 
 function calcYoyPct(current: number | null | undefined, prior: number | null | undefined): number | null {
@@ -130,6 +135,13 @@ function InlineSparkline({ points }: { readonly points: readonly TrajectoryPoint
   );
 }
 
+function buildMissingEvidenceNote(row: PortfolioGridRow): string | null {
+  if (row.fin?.payroll_expense_pkr_m === null || row.dataStatus === 'indicative_estimate') {
+    return 'Needs review: sub-line breakdown uses indicative estimates or omits separately disclosed payroll in public CMU summary — upload internal Excel overlay in Private Vault to replace.';
+  }
+  return null;
+}
+
 export function PortfolioDataGrid({
   rows,
   activeYear,
@@ -137,6 +149,10 @@ export function PortfolioDataGrid({
   selectedSoeId,
   onSelectSoe,
   onInspect,
+  activeBucket = null,
+  onClearBucket,
+  rowContributesToBucket,
+  onHoverSoe,
 }: PortfolioDataGridProps) {
   const [sorting, setSorting] = useState<SortingState>([{ id: 'netProfitM', desc: false }]);
   const [globalFilter, setGlobalFilter] = useState('');
@@ -173,6 +189,39 @@ export function PortfolioDataGrid({
     if (metric === 'net_profit') {
       const val = formatPkrBLabeled(row.netProfitM);
       const src = row.fin?.source_doc_id ?? 'CMU-BASELINE';
+      const status = row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus;
+      const fin = row.fin;
+      const components: InspectionComponentLine[] | undefined = fin
+        ? [
+            { label: 'Operating Revenue', valueFormatted: formatPkrBLabeled(fin.revenue_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'EBITDA', valueFormatted: formatPkrBLabeled(fin.ebitda_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Operating Profit (EBIT)', valueFormatted: formatPkrBLabeled(fin.ebit_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Finance Cost', valueFormatted: formatPkrBLabeled(fin.finance_cost_pkr_m), sourceDocId: src, dataStatus: status },
+            {
+              label: 'Implied D&A (EBITDA − EBIT)',
+              valueFormatted: formatPkrBLabeled(fin.ebitda_pkr_m - fin.ebit_pkr_m),
+              sourceDocId: src,
+              dataStatus: status,
+            },
+            {
+              label: 'Payroll Expense',
+              valueFormatted:
+                fin.payroll_expense_pkr_m === null
+                  ? 'Not disclosed'
+                  : formatPkrBLabeled(fin.payroll_expense_pkr_m),
+              sourceDocId: src,
+              dataStatus: status,
+              note: fin.payroll_expense_pkr_m === null ? 'Omitted in public summary' : undefined,
+            },
+            {
+              label: 'Tax & Other Non-Operating (Implied)',
+              valueFormatted: formatPkrBLabeled(fin.ebit_pkr_m - fin.finance_cost_pkr_m - fin.net_profit_pkr_m),
+              sourceDocId: src,
+              dataStatus: status,
+            },
+            { label: 'Net Profit / (Loss)', valueFormatted: formatPkrBLabeled(fin.net_profit_pkr_m), sourceDocId: src, dataStatus: status },
+          ]
+        : undefined;
       onInspect({
         id: `${row.soe.soe_id}-np-${activeYear}`,
         category: 'SOE Metric',
@@ -180,7 +229,7 @@ export function PortfolioDataGrid({
         subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
         valueFormatted: val,
         sourceDocId: src,
-        dataStatus: row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus,
+        dataStatus: status,
         yoyVariancePct: calcYoyPct(row.fin?.net_profit_pkr_m, row.prevFin?.net_profit_pkr_m),
         priorValueFormatted: row.prevFin ? formatPkrBLabeled(row.prevFin.net_profit_pkr_m) : null,
         formulaOrNote:
@@ -191,6 +240,8 @@ export function PortfolioDataGrid({
             : ['SOE Act 2023 Commercial Return Tracking'],
         formattedCitation: `[${row.soe.short_name} ${fyTag} Net Profit/(Loss): ${val}; Source: ${src}]`,
         tone: row.netProfitM < 0 ? 'critical' : 'positive',
+        components,
+        missingEvidenceNote: buildMissingEvidenceNote(row),
       });
       return;
     }
@@ -198,6 +249,31 @@ export function PortfolioDataGrid({
     if (metric === 'fiscal_support') {
       const val = formatPkrBLabeled(row.netFiscalSupportM);
       const src = row.flow?.source_doc_id ?? 'MOF-BUDGET';
+      const status =
+        row.provenance === 'internal_overlay'
+          ? 'internal_overlay'
+          : row.flow?.data_status ?? row.dataStatus;
+      const fl = row.flow;
+      const components: InspectionComponentLine[] | undefined = fl
+        ? [
+            { label: 'TDS Subsidies', valueFormatted: formatPkrBLabeled(fl.subsidy_tds_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Commodity & Other Subsidies', valueFormatted: formatPkrBLabeled(fl.subsidy_commodity_pkr_m + fl.subsidy_other_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Grants', valueFormatted: formatPkrBLabeled(fl.grants_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Equity Injections', valueFormatted: formatPkrBLabeled(fl.equity_injection_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'CDLs Disbursed', valueFormatted: formatPkrBLabeled(fl.cdl_disbursed_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Called Guarantees', valueFormatted: formatPkrBLabeled(fl.guarantee_called_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Less: Dividends', valueFormatted: formatPkrBLabeled(-fl.dividends_paid_pkr_m), sourceDocId: src, dataStatus: status },
+            { label: 'Less: Taxes', valueFormatted: formatPkrBLabeled(-fl.taxes_paid_pkr_m), sourceDocId: src, dataStatus: status },
+            {
+              label: 'Less: CDL Principal/Markup & Fees',
+              valueFormatted: formatPkrBLabeled(
+                -(fl.cdl_principal_repaid_pkr_m + fl.cdl_markup_paid_pkr_m + fl.guarantee_fee_paid_pkr_m),
+              ),
+              sourceDocId: src,
+              dataStatus: status,
+            },
+          ]
+        : undefined;
       onInspect({
         id: `${row.soe.soe_id}-flow-${activeYear}`,
         category: 'SOE Metric',
@@ -205,7 +281,7 @@ export function PortfolioDataGrid({
         subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
         valueFormatted: val,
         sourceDocId: src,
-        dataStatus: row.provenance === 'internal_overlay' ? 'internal_overlay' : row.flow?.data_status,
+        dataStatus: status,
         yoyVariancePct: calcYoyPct(
           row.flow?.net_fiscal_support_pkr_m,
           row.prevFlow?.net_fiscal_support_pkr_m,
@@ -218,12 +294,27 @@ export function PortfolioDataGrid({
         statutoryTriggers: ['PFM Act 2019 Sec. 6 Case-by-Case Release', 'SOE Act Sec. 7 Sched-II PSO'],
         formattedCitation: `[${row.soe.short_name} ${fyTag} Net Fiscal Support: ${val}; Source: ${src}]`,
         tone: row.netFiscalSupportM > 0 ? 'warning' : 'positive',
+        components,
+        missingEvidenceNote: buildMissingEvidenceNote(row),
       });
       return;
     }
 
     const val = formatPkrBLabeled(row.totalDebtM);
     const src = row.fin?.source_doc_id ?? 'DMO-CMU';
+    const debtStatus = row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus;
+    const debtFin = row.fin;
+    const debtComponents: InspectionComponentLine[] | undefined = debtFin
+      ? [
+          { label: 'Total Debt', valueFormatted: formatPkrBLabeled(debtFin.total_debt_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Total Equity', valueFormatted: formatPkrBLabeled(debtFin.total_equity_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Total Assets', valueFormatted: formatPkrBLabeled(debtFin.total_assets_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Current Assets', valueFormatted: formatPkrBLabeled(debtFin.current_assets_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Current Liabilities', valueFormatted: formatPkrBLabeled(debtFin.current_liabilities_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Cash & Equivalents', valueFormatted: formatPkrBLabeled(debtFin.cash_equiv_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+          { label: 'Unfunded Pension Liability', valueFormatted: formatPkrBLabeled(debtFin.unfunded_pension_pkr_m), sourceDocId: src, dataStatus: debtStatus },
+        ]
+      : undefined;
     onInspect({
       id: `${row.soe.soe_id}-debt-${activeYear}`,
       category: 'SOE Metric',
@@ -231,7 +322,7 @@ export function PortfolioDataGrid({
       subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
       valueFormatted: val,
       sourceDocId: src,
-      dataStatus: row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus,
+      dataStatus: debtStatus,
       yoyVariancePct: calcYoyPct(row.fin?.total_debt_pkr_m, row.prevFin?.total_debt_pkr_m),
       priorValueFormatted: row.prevFin ? formatPkrBLabeled(row.prevFin.total_debt_pkr_m) : null,
       formulaOrNote:
@@ -239,6 +330,8 @@ export function PortfolioDataGrid({
       statutoryTriggers: ['FRDLA 2005 2% Flow / 10% Stock Cap', 'PFM Act Sec. 4(3)(a) Contingent Liabilities'],
       formattedCitation: `[${row.soe.short_name} ${fyTag} Total Debt: ${val}; Source: ${src}]`,
       tone: row.totalDebtM > 200_000 ? 'warning' : 'neutral',
+      components: debtComponents,
+      missingEvidenceNote: buildMissingEvidenceNote(row),
     });
   };
 
@@ -498,7 +591,21 @@ export function PortfolioDataGrid({
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {activeBucket && (
+            <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46]/40 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-medium text-[#065F46]">
+              Linked to Waterfall: {WATERFALL_BUCKET_LABELS[activeBucket]}
+              {onClearBucket && (
+                <button
+                  type="button"
+                  onClick={onClearBucket}
+                  className="ml-0.5 rounded-sm border border-[#065F46]/40 bg-[#FFFFFF] px-1 py-0 text-[10px] hover:bg-[#F8FAFC]"
+                >
+                  Clear
+                </button>
+              )}
+            </span>
+          )}
           <span className="mr-1 font-mono text-[11px] text-[#475569]">
             {table.getRowModel().rows.length} entities · FY{activeYear}
           </span>
@@ -619,10 +726,20 @@ export function PortfolioDataGrid({
             ) : (
               table.getRowModel().rows.map((row) => {
                 const isSelected = selectedSoeId === row.original.soe.soe_id;
+                const isLinked = activeBucket
+                  ? rowContributesToBucket
+                    ? rowContributesToBucket(row.original, activeBucket)
+                    : true
+                  : false;
+                const isDimmed = Boolean(activeBucket && rowContributesToBucket && !isLinked);
                 return (
                   <tr
                     key={row.id}
-                    className={`transition-colors ${
+                    onMouseEnter={() => onHoverSoe?.(row.original.soe.soe_id)}
+                    onMouseLeave={() => onHoverSoe?.(null)}
+                    className={`transition-opacity ${
+                      isDimmed ? 'opacity-45' : 'opacity-100'
+                    } ${
                       isSelected
                         ? 'bg-[#F0FDF4]'
                         : 'even:bg-[#F8FAFC]/60 hover:bg-[#F1F5F9]'
@@ -636,6 +753,8 @@ export function PortfolioDataGrid({
                           className={`whitespace-nowrap px-2.5 py-1.5 ${
                             isStickyLeft
                               ? `sticky left-0 z-10 min-w-[175px] border-r border-[#E2E8F0] ${
+                                  isLinked ? 'border-l-2 border-l-[#065F46]' : ''
+                                } ${
                                   isSelected ? 'bg-[#F0FDF4]' : 'bg-[#FFFFFF]'
                                 }`
                               : ''

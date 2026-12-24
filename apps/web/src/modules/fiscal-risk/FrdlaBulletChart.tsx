@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { formatPkrBDirect, getFrdlaStatusStyle } from '../../components/Formatters';
 import type { FrdlaStatus } from '@cf-workbench/domain-rules';
 
@@ -9,11 +8,15 @@ export interface BulletThresholdMetric {
   readonly baselineValue: number;
   readonly proposedValue: number;
   readonly capValue: number;
+  readonly domainMax: number;
   readonly valueUnit: string;
   readonly baselinePkrB: number;
   readonly proposedAdditionPkrB: number;
   readonly headroomPkrB: number;
   readonly status: FrdlaStatus;
+  readonly previewValuePct?: number | null;
+  readonly previewLabel?: string | null;
+  readonly previewStatus?: FrdlaStatus | null;
 }
 
 interface FrdlaBulletChartProps {
@@ -21,32 +24,57 @@ interface FrdlaBulletChartProps {
 }
 
 export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const activeAnnouncement = metrics
+    .filter((m) => m.previewValuePct !== null && m.previewValuePct !== undefined)
+    .map(
+      (m) =>
+        `${m.label} preview ${m.previewValuePct!.toFixed(2)}${m.valueUnit}${m.previewStatus ? ` ${m.previewStatus}` : ''}`,
+    )
+    .join('. ');
 
   return (
     <div className="space-y-3">
+      <div className="sr-only" aria-live="polite">
+        {activeAnnouncement ||
+          metrics
+            .map(
+              (m) =>
+                `${m.label} ${m.proposedValue.toFixed(2)}${m.valueUnit} of ${m.capValue.toFixed(1)}${m.valueUnit} cap, ${m.status}`,
+            )
+            .join('. ')}
+      </div>
+
       {metrics.map((metric) => {
         const style = getFrdlaStatusStyle(metric.status);
         const cap = Math.max(metric.capValue, 0.001);
+        const domainMax = Math.max(metric.domainMax, cap);
         const baseUtilPct = (metric.baselineValue / cap) * 100;
         const postUtilPct = (metric.proposedValue / cap) * 100;
-        const scaleMax = Math.max(120, Math.ceil(postUtilPct / 10) * 10);
 
-        const band70 = (70 / scaleMax) * 100;
-        const band85 = (85 / scaleMax) * 100;
-        const band100 = (100 / scaleMax) * 100;
+        const band70 = Math.min(100, ((cap * 0.7) / domainMax) * 100);
+        const band85 = Math.min(100, ((cap * 0.85) / domainMax) * 100);
+        const band100 = Math.min(100, (cap / domainMax) * 100);
 
-        const baseW = Math.min(100, (baseUtilPct / scaleMax) * 100);
-        const addW = Math.max(0, Math.min(100 - baseW, ((postUtilPct - baseUtilPct) / scaleMax) * 100));
-        const isHovered = hoveredId === metric.id;
+        const baseW = Math.min(100, Math.max(0, (metric.baselineValue / domainMax) * 100));
+        const addW = Math.max(
+          0,
+          Math.min(100 - baseW, ((metric.proposedValue - metric.baselineValue) / domainMax) * 100),
+        );
+
+        const isPreviewing =
+          metric.previewValuePct !== null && metric.previewValuePct !== undefined;
+        const previewPosPct = isPreviewing
+          ? Math.min(99, Math.max(1, (metric.previewValuePct! / domainMax) * 100))
+          : 0;
+        const deltaPp = isPreviewing ? metric.previewValuePct! - metric.proposedValue : 0;
+        const deltaSign = deltaPp >= 0 ? '+' : '';
 
         return (
           <div
             key={metric.id}
-            onMouseEnter={() => setHoveredId(metric.id)}
-            onMouseLeave={() => setHoveredId(null)}
-            className="relative rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2.5 transition-colors hover:border-[#0F294A]/40"
+            className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2.5"
           >
+            {/* Fixed-height Readout Strip */}
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <span className="text-[12px] font-semibold text-[#0F172A]">{metric.label}</span>
@@ -66,8 +94,18 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               </div>
             </div>
 
-            {/* Horizontal Bullet Bar with Qualitative Background Bands */}
-            <div className="relative mt-2 h-6 w-full overflow-hidden rounded-sm border border-[#E2E8F0] bg-[#F8FAFC]">
+            {/* Reserved-height italic hover-to-preview line (zero layout shift) */}
+            <div
+              data-testid="frdla-preview-line"
+              className="mt-1 min-h-[20px] font-mono text-[10.5px] italic tabular-nums text-[#0F294A]"
+            >
+              {isPreviewing
+                ? `Preview: ${metric.previewValuePct!.toFixed(2)}${metric.valueUnit} (${deltaSign}${deltaPp.toFixed(2)}pp vs current)${metric.previewStatus ? ` — ${metric.previewStatus}` : ''}${metric.previewLabel ? ` · ${metric.previewLabel}` : ''}`
+                : ''}
+            </div>
+
+            {/* Horizontal Bullet Bar with Locked Fixed Scale Domain */}
+            <div className="relative mt-1 h-6 w-full overflow-hidden rounded-sm border border-[#E2E8F0] bg-[#F8FAFC]">
               {/* 0–70% Safe band */}
               <div
                 className="absolute inset-y-0 left-0 bg-[#F0FDF4]"
@@ -115,6 +153,16 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
                 style={{ left: `${band100}%` }}
                 title="100% statutory cap"
               />
+
+              {/* Hollow Ghost Ring Marker for Hover-to-Preview */}
+              <div
+                data-testid="frdla-ghost-marker"
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0F294A] bg-[#FFFFFF]/80 transition-opacity ${
+                  isPreviewing ? 'opacity-100' : 'opacity-0'
+                }`}
+                style={{ left: `${previewPosPct}%` }}
+              />
             </div>
 
             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
@@ -123,6 +171,10 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
                 {metric.proposedAdditionPkrB > 0
                   ? ` + Proposal ${formatPkrBDirect(metric.proposedAdditionPkrB)}`
                   : ''}
+                {' · '}Post: {postUtilPct.toFixed(1)}% of cap
+              </span>
+              <span className="font-mono text-[10px] tabular-nums text-[#64748B]">
+                Domain: 0%–{domainMax.toFixed(1)}% GDP
               </span>
               <span
                 className={`font-mono text-[10.5px] font-medium tabular-nums ${
@@ -133,15 +185,6 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
                 {formatPkrBDirect(Math.abs(metric.headroomPkrB))}
               </span>
             </div>
-
-            {/* Hover Tooltip */}
-            {isHovered && (
-              <div className="pointer-events-none absolute right-3 -top-2 z-20 -translate-y-full rounded-sm border border-[#0F294A] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-[10px] text-[#0F172A]">
-                {metric.label}: {metric.proposedValue.toFixed(2)}
-                {metric.valueUnit} ({postUtilPct.toFixed(1)}% of cap) · Total{' '}
-                {formatPkrBDirect(metric.baselinePkrB + metric.proposedAdditionPkrB)}
-              </div>
-            )}
           </div>
         );
       })}
@@ -167,6 +210,10 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-2.5 w-0.5 bg-[#B91C1C]" />
           100% Statutory Cap
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#0F294A] bg-[#FFFFFF]" />
+          Preset Preview Ghost
         </span>
       </div>
     </div>

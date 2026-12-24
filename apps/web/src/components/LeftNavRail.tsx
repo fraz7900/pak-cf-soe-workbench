@@ -14,6 +14,7 @@ import {
   Wheat,
 } from 'lucide-react';
 import type { NavRouteId } from '../types/workbench';
+import { getShortcutLabel } from './CommandPalette';
 
 interface LeftNavRailProps {
   readonly activeRoute: NavRouteId;
@@ -62,6 +63,7 @@ export function LeftNavRail({
 }: LeftNavRailProps) {
   const portfolioItems = NAV_ITEMS.filter((i) => i.section === 'portfolio');
   const toolItems = NAV_ITEMS.filter((i) => i.section === 'tools');
+  const shortcutLabel = getShortcutLabel();
 
   return (
     <aside
@@ -103,7 +105,7 @@ export function LeftNavRail({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          title="Open Command Palette (Ctrl+K)"
+          title={`Open Command Palette (${shortcutLabel})`}
           className={`flex w-full items-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-[12px] text-[#475569] hover:border-[#065F46] hover:text-[#0F172A] ${
             collapsed ? 'h-7 justify-center px-0' : 'justify-between px-2 py-1.5'
           }`}
@@ -114,7 +116,7 @@ export function LeftNavRail({
           </span>
           {!collapsed && (
             <kbd className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1 py-0.5 font-mono text-[10px] text-[#475569]">
-              Ctrl+K
+              {shortcutLabel}
             </kbd>
           )}
         </button>

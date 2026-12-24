@@ -70,14 +70,43 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     expect(screen.getByRole('button', { name: /^XLSX$/i })).toBeInTheDocument();
     expect(screen.getAllByRole('img', { name: /Multi-year net profit trajectory/i }).length).toBeGreaterThan(0);
 
-    // 2. Global Ctrl+K Command Palette opens & searches OGDCL
+    // 2. Native <dialog> Command Palette opens with ARIA combobox & searches OGDCL
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
     const cmdInput = await screen.findByPlaceholderText(/Jump to SOE/i);
+    expect(cmdInput).toHaveAttribute('role', 'combobox');
+    expect(cmdInput).toHaveAttribute('aria-expanded', 'true');
+    expect(cmdInput.getAttribute('aria-activedescendant')).toBeTruthy();
     fireEvent.change(cmdInput, { target: { value: 'OGDCL' } });
     await waitFor(() => {
       expect(screen.getAllByText(/OGDCL/i).length).toBeGreaterThan(0);
     });
     fireEvent.keyDown(window, { key: 'Escape' });
+
+    // 2b. Clicking a numeric Net Fiscal Support cell opens Right Audit & Provenance with <details>
+    const fiscalButtons = screen
+      .getAllByRole('button', { name: /^-?[\d,.]+$/ })
+      .filter((btn) => btn.getAttribute('title') === 'Inspect source & provenance');
+    expect(fiscalButtons.length).toBeGreaterThan(2);
+    // Click third numeric cell on first row (Net Fiscal Support)
+    fireEvent.click(fiscalButtons[2]!);
+    await waitFor(() => {
+      expect(screen.getByText(/Line-Item Decomposition/i)).toBeInTheDocument();
+    });
+
+    // 2c. Keyboard scrubbing on FiscalWaterfallChart slider updates fixed-height readout strip
+    const waterfallSlider = screen.getByRole('slider', { name: /Fiscal flow waterfall bridge/i });
+    fireEvent.keyDown(waterfallSlider, { key: 'Home' });
+    await waitFor(() => {
+      expect(waterfallSlider).toHaveAttribute('aria-valuenow', '0');
+    });
+    fireEvent.keyDown(waterfallSlider, { key: 'ArrowRight' });
+    await waitFor(() => {
+      expect(waterfallSlider).toHaveAttribute('aria-valuenow', '1');
+    });
+    fireEvent.keyDown(waterfallSlider, { key: 'End' });
+    await waitFor(() => {
+      expect(waterfallSlider).toHaveAttribute('aria-valuenow', '5');
+    });
 
     // 3. SOE Act Rulebook -> Insert citation into draft opens Right Drafter with citation
     fireEvent.click(screen.getByRole('button', { name: /SOE Act Rulebook/i }));
@@ -92,11 +121,24 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
       expect(screen.getAllByText(/GOVERNMENT OF PAKISTAN/i).length).toBeGreaterThan(0);
     });
 
-    // 4. FRDLA Guarantee Ledger renders bullet charts
+    // 4. FRDLA Guarantee Ledger renders bullet charts + hover-to-preview ghost marker
     fireEvent.click(screen.getByRole('button', { name: /FRDLA Guarantee Ledger/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Annual New Guarantee Flow/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/Annual New Guarantee Flow/i).length).toBeGreaterThan(0);
     });
+    const amountInput = screen.getByLabelText(/Amount \(PKR B\)/i) as HTMLInputElement;
+    const committedAmount = amountInput.value;
+    const severePresetBtn = screen.getByRole('button', { name: /Severe Shock/i });
+    fireEvent.mouseEnter(severePresetBtn);
+    await waitFor(() => {
+      const previewLines = screen.getAllByTestId('frdla-preview-line');
+      expect(previewLines.some((el) => el.textContent?.includes('Preview:'))).toBe(true);
+      const ghostMarkers = screen.getAllByTestId('frdla-ghost-marker');
+      expect(ghostMarkers.some((el) => el.className.includes('opacity-100'))).toBe(true);
+    });
+    // Committed input value must NOT mutate on hover
+    expect(amountInput.value).toBe(committedAmount);
+    fireEvent.mouseLeave(severePresetBtn);
 
     // 5. Statement Audit loads sample FY26 DISCO statement
     fireEvent.click(screen.getByRole('button', { name: /Statement Audit/i }));

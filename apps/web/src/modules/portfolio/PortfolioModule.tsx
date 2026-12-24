@@ -1,13 +1,40 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type {
   CfDesk,
   MergedWorkbenchDataset,
   ProvenanceMap,
 } from '@cf-workbench/domain-rules';
-import type { InspectionRecord } from '../../types/workbench';
+import type { InspectionRecord, WaterfallBucketKey } from '../../types/workbench';
 import { EntityDossierPanel } from './EntityDossierPanel';
 import { FiscalWaterfallChart } from './FiscalWaterfallChart';
 import { PortfolioDataGrid, type PortfolioGridRow } from './PortfolioDataGrid';
+
+function doesRowContributeToBucket(row: PortfolioGridRow, bucket: WaterfallBucketKey): boolean {
+  const fl = row.flow;
+  if (!fl) return false;
+  switch (bucket) {
+    case 'tds':
+      return Math.abs(fl.subsidy_tds_pkr_m) > 0;
+    case 'commodity_other':
+      return Math.abs(fl.subsidy_commodity_pkr_m + fl.subsidy_other_pkr_m) > 0;
+    case 'grants_equity':
+      return Math.abs(fl.grants_pkr_m + fl.equity_injection_pkr_m) > 0;
+    case 'cdl_called':
+      return Math.abs(fl.cdl_disbursed_pkr_m + fl.guarantee_called_pkr_m) > 0;
+    case 'inflows':
+      return (
+        Math.abs(
+          fl.dividends_paid_pkr_m +
+            fl.taxes_paid_pkr_m +
+            fl.cdl_principal_repaid_pkr_m +
+            fl.cdl_markup_paid_pkr_m +
+            fl.guarantee_fee_paid_pkr_m,
+        ) > 0
+      );
+    case 'net_support':
+      return Math.abs(fl.net_fiscal_support_pkr_m) > 0;
+  }
+}
 
 interface PortfolioModuleProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -100,10 +127,25 @@ export function PortfolioModule({
     });
   }, [dataset, provenance, activeDesk, activeYear]);
 
+  const [pinnedBucket, setPinnedBucket] = useState<WaterfallBucketKey | null>(null);
+  const [hoveredBucket, setHoveredBucket] = useState<WaterfallBucketKey | null>(null);
+  const [hoveredSoeId, setHoveredSoeId] = useState<string | null>(null);
+  const activeBucket = hoveredBucket ?? pinnedBucket;
+
   const selectedRow = useMemo(
     () => rows.find((r) => r.soe.soe_id === selectedSoeId) ?? null,
     [rows, selectedSoeId],
   );
+
+  const hoveredRow = useMemo(
+    () => rows.find((r) => r.soe.soe_id === hoveredSoeId) ?? null,
+    [rows, hoveredSoeId],
+  );
+
+  const handleClearBucket = useCallback(() => {
+    setPinnedBucket(null);
+    setHoveredBucket(null);
+  }, []);
 
   return (
     <div className="space-y-3">
@@ -138,6 +180,10 @@ export function PortfolioModule({
         selectedSoeId={selectedSoeId}
         onSelectSoe={onSelectSoe}
         onInspect={onInspect}
+        activeBucket={activeBucket}
+        onClearBucket={handleClearBucket}
+        rowContributesToBucket={doesRowContributeToBucket}
+        onHoverSoe={setHoveredSoeId}
       />
 
       {/* Fiscal Flow Waterfall Bridge */}
@@ -145,6 +191,18 @@ export function PortfolioModule({
         dataset={dataset}
         activeDesk={activeDesk}
         activeYear={activeYear}
+        pinnedBucket={pinnedBucket}
+        onPinnedBucketChange={setPinnedBucket}
+        onHoverBucketChange={setHoveredBucket}
+        linkedSoe={
+          hoveredRow
+            ? {
+                shortName: hoveredRow.soe.short_name,
+                netFiscalSupportM: hoveredRow.netFiscalSupportM,
+                fiscalYear: activeYear,
+              }
+            : null
+        }
       />
     </div>
   );

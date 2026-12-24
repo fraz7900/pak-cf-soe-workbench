@@ -4,7 +4,7 @@ import type {
   AnalystResult,
   MergedWorkbenchDataset,
 } from '@cf-workbench/domain-rules';
-import { FileText, Info, PlusCircle, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, FileText, Info, PlusCircle, ShieldCheck } from 'lucide-react';
 import type { InspectionRecord, InspectorTab } from '../types/workbench';
 import { getProvenanceBadge } from './Formatters';
 import { BriefingSheetPane } from '../modules/analyst/BriefingSheetPane';
@@ -196,6 +196,20 @@ export function RightInspectorPane({
                     </div>
                   </div>
 
+                  {/* Needs review amber guard */}
+                  {inspectionRecord.missingEvidenceNote && (
+                    <div
+                      role="note"
+                      className="mt-3 flex items-start gap-2 rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-2.5 py-2 text-[11.5px] leading-snug text-[#B45309]"
+                    >
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B45309]" />
+                      <div>
+                        <span className="font-semibold">Needs review:</span>{' '}
+                        {inspectionRecord.missingEvidenceNote.replace(/^Needs review:\s*/i, '')}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Source Metadata */}
                   <dl className="mt-3 space-y-2 text-[12px]">
                     <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-1.5">
@@ -248,6 +262,55 @@ export function RightInspectorPane({
                         </div>
                       )}
                   </dl>
+
+                  {/* Expandable Line-Item Decomposition */}
+                  {inspectionRecord.components && inspectionRecord.components.length > 0 && (
+                    <details
+                      open
+                      className="mt-3 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF]"
+                    >
+                      <summary className="cursor-pointer select-none border-b border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#0F294A]">
+                        Line-Item Decomposition ({inspectionRecord.components.length})
+                      </summary>
+                      <div className="ledger-scroll overflow-x-auto">
+                        <table className="w-full border-collapse text-left text-[11px]">
+                          <thead>
+                            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[10px] font-semibold uppercase text-[#64748B]">
+                              <th className="px-2 py-1">Component</th>
+                              <th className="px-2 py-1 text-right">Value</th>
+                              <th className="px-2 py-1 text-right">Status</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#E2E8F0]">
+                            {inspectionRecord.components.map((comp) => {
+                              const badge = getProvenanceBadge(comp.dataStatus);
+                              return (
+                                <tr key={comp.label} className="even:bg-[#F8FAFC]/60">
+                                  <td className="px-2 py-1 text-[#0F172A]">
+                                    <div className="font-medium">{comp.label}</div>
+                                    <div className="font-mono text-[9.5px] text-[#64748B]">
+                                      {comp.sourceDocId}
+                                      {comp.note ? ` · ${comp.note}` : ''}
+                                    </div>
+                                  </td>
+                                  <td className="whitespace-nowrap px-2 py-1 text-right font-mono font-medium tabular-nums text-[#0F172A]">
+                                    {comp.valueFormatted}
+                                  </td>
+                                  <td className="whitespace-nowrap px-2 py-1 text-right">
+                                    <span
+                                      className={`inline-block rounded-sm border px-1 py-0.5 font-mono text-[9.5px] font-medium ${badge.className}`}
+                                    >
+                                      {badge.label}
+                                    </span>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
+                  )}
 
                   {/* Primary 1-Click Citation Action */}
                   <div className="mt-3 border-t border-[#E2E8F0] pt-3">

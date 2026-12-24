@@ -270,6 +270,12 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:h-screen lg:flex-row lg:overflow-hidden">
+      <a
+        href="#main-workspace"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-sm focus:border focus:border-[#065F46] focus:bg-[#FFFFFF] focus:px-3 focus:py-1.5 focus:text-[12px] focus:font-semibold focus:text-[#0F294A]"
+      >
+        Skip to main workspace
+      </a>
       {/* Zone 1: Left Navigation Rail */}
       <LeftNavRail
         activeRoute={activeRoute}
@@ -296,7 +302,7 @@ export function App() {
           onInspect={handleInspect}
         />
 
-        <main className="ledger-scroll flex-1 overflow-y-auto p-3 space-y-3">
+        <main id="main-workspace" tabIndex={-1} className="ledger-scroll flex-1 overflow-y-auto p-3 space-y-3 focus:outline-none">
           {isPortfolioView && (
             <PortfolioModule
               dataset={merged.dataset}

@@ -1,15 +1,35 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import type { CfDesk, MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
-import { formatYoyPct } from '../../components/Formatters';
+import { formatPkrBLabeled, formatYoyPct } from '../../components/Formatters';
+import type { WaterfallBucketKey } from '../../types/workbench';
+
+export const WATERFALL_BUCKET_LABELS: Readonly<Record<WaterfallBucketKey, string>> = {
+  tds: 'Subsidies (TDS)',
+  commodity_other: 'Commodity & Other Subsidies',
+  grants_equity: 'Grants & Equity Injections',
+  cdl_called: 'CDLs Disbursed & Called Guarantees',
+  inflows: 'Less: Dividends, Taxes & Repayments',
+  net_support: 'Net Fiscal Support',
+};
+
+export interface LinkedSoeSummary {
+  readonly shortName: string;
+  readonly netFiscalSupportM: number;
+  readonly fiscalYear: number;
+}
 
 interface FiscalWaterfallChartProps {
   readonly dataset: MergedWorkbenchDataset;
   readonly activeDesk: CfDesk | 'ALL';
   readonly activeYear: number;
+  readonly pinnedBucket?: WaterfallBucketKey | null;
+  readonly onPinnedBucketChange?: (bucket: WaterfallBucketKey | null) => void;
+  readonly onHoverBucketChange?: (bucket: WaterfallBucketKey | null) => void;
+  readonly linkedSoe?: LinkedSoeSummary | null;
 }
 
 interface WaterfallStep {
-  readonly key: string;
+  readonly key: WaterfallBucketKey;
   readonly label: string;
   readonly shortLabel: string;
   readonly currB: number;
@@ -50,12 +70,25 @@ function sumFlows(
   return { tdsB, commOtherB, grantsEquityB, cdlGuarB, inflowsB, netB };
 }
 
+function formatBillions(val: number): string {
+  const abs = Math.abs(val).toLocaleString('en-US', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return val < 0 ? `-PKR ${abs}B` : `PKR ${abs}B`;
+}
+
 export function FiscalWaterfallChart({
   dataset,
   activeDesk,
   activeYear,
+  pinnedBucket = null,
+  onPinnedBucketChange,
+  onHoverBucketChange,
+  linkedSoe = null,
 }: FiscalWaterfallChartProps) {
-  const [hoveredStep, setHoveredStep] = useState<WaterfallStep | null>(null);
+  const [scrubIndex, setScrubIndex] = useState<number>(5);
+  const [hoveredKey, setHoveredKey] = useState<WaterfallBucketKey | null>(null);
 
   const steps = useMemo<readonly WaterfallStep[]>(() => {
     const deskIds = new Set(
@@ -69,7 +102,7 @@ export function FiscalWaterfallChart({
     let running = 0;
     const tds: WaterfallStep = {
       key: 'tds',
-      label: 'Subsidies (TDS)',
+      label: WATERFALL_BUCKET_LABELS.tds,
       shortLabel: 'TDS Sub.',
       currB: curr.tdsB,
       prevB: prev.tdsB,
@@ -80,8 +113,8 @@ export function FiscalWaterfallChart({
     running = curr.tdsB;
 
     const comm: WaterfallStep = {
-      key: 'comm',
-      label: 'Commodity & Other Subsidies',
+      key: 'commodity_other',
+      label: WATERFALL_BUCKET_LABELS.commodity_other,
       shortLabel: 'Comm./Oth.',
       currB: curr.commOtherB,
       prevB: prev.commOtherB,
@@ -92,8 +125,8 @@ export function FiscalWaterfallChart({
     running += curr.commOtherB;
 
     const grants: WaterfallStep = {
-      key: 'grants',
-      label: 'Grants & Equity Injections',
+      key: 'grants_equity',
+      label: WATERFALL_BUCKET_LABELS.grants_equity,
       shortLabel: 'Grants/Eq.',
       currB: curr.grantsEquityB,
       prevB: prev.grantsEquityB,
@@ -104,8 +137,8 @@ export function FiscalWaterfallChart({
     running += curr.grantsEquityB;
 
     const cdl: WaterfallStep = {
-      key: 'cdl',
-      label: 'CDLs Disbursed & Called Guar.',
+      key: 'cdl_called',
+      label: WATERFALL_BUCKET_LABELS.cdl_called,
       shortLabel: 'CDL/Guar.',
       currB: curr.cdlGuarB,
       prevB: prev.cdlGuarB,
@@ -117,8 +150,8 @@ export function FiscalWaterfallChart({
 
     const inflows: WaterfallStep = {
       key: 'inflows',
-      label: 'Less: Dividends, Taxes & Repayments',
-      shortLabel: 'Inflows',
+      label: WATERFALL_BUCKET_LABELS.inflows,
+      shortLabel: 'Less: Inflows',
       currB: -curr.inflowsB,
       prevB: -prev.inflowsB,
       startB: running,
@@ -127,8 +160,8 @@ export function FiscalWaterfallChart({
     };
 
     const net: WaterfallStep = {
-      key: 'net',
-      label: 'Net Fiscal Support',
+      key: 'net_support',
+      label: WATERFALL_BUCKET_LABELS.net_support,
       shortLabel: 'Net Support',
       currB: curr.netB,
       prevB: prev.netB,
@@ -140,158 +173,292 @@ export function FiscalWaterfallChart({
     return [tds, comm, grants, cdl, inflows, net];
   }, [dataset, activeDesk, activeYear]);
 
-  const width = 720;
-  const height = 210;
-  const margin = { top: 24, right: 18, bottom: 32, left: 52 };
-  const plotW = width - margin.left - margin.right;
-  const plotH = height - margin.top - margin.bottom;
+  const activeKey: WaterfallBucketKey =
+    hoveredKey ?? pinnedBucket ?? steps[Math.min(scrubIndex, steps.length - 1)]?.key ?? 'net_support';
+  const activeIdx = Math.max(
+    0,
+    steps.findIndex((s) => s.key === activeKey),
+  );
+  const activeStep = steps[activeIdx] ?? steps[steps.length - 1];
 
-  const allY = steps.flatMap((s) => [s.startB, s.endB, 0]);
-  const rawMin = Math.min(...allY);
-  const rawMax = Math.max(...allY);
-  const minY = Math.min(0, Math.floor(rawMin / 200) * 200);
-  const maxY = Math.max(100, Math.ceil((rawMax * 1.12) / 100) * 100);
-  const spanY = Math.max(maxY - minY, 1);
+  const handleStepHover = (step: WaterfallStep | null) => {
+    setHoveredKey(step ? step.key : null);
+    onHoverBucketChange?.(step ? step.key : null);
+  };
 
-  const yToPx = (val: number) => margin.top + (1 - (val - minY) / spanY) * plotH;
-  const zeroY = yToPx(0);
-  const colW = plotW / steps.length;
-  const barW = Math.min(68, colW * 0.62);
+  const handleStepPin = (step: WaterfallStep, index: number) => {
+    setScrubIndex(index);
+    const nextPin = pinnedBucket === step.key ? null : step.key;
+    onPinnedBucketChange?.(nextPin);
+  };
 
-  const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => minY + t * spanY);
+  const handleSliderKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const lastIdx = steps.length - 1;
+    let nextIdx: number | null = null;
+    if (event.key === 'Home') nextIdx = 0;
+    else if (event.key === 'End') nextIdx = lastIdx;
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      nextIdx = Math.max(0, activeIdx - 1);
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+      nextIdx = Math.min(lastIdx, activeIdx + 1);
+    } else if (event.key === 'Escape' && pinnedBucket) {
+      event.preventDefault();
+      onPinnedBucketChange?.(null);
+      return;
+    }
+
+    if (nextIdx !== null) {
+      event.preventDefault();
+      const target = steps[nextIdx];
+      if (target) {
+        setScrubIndex(nextIdx);
+        setHoveredKey(null);
+        onPinnedBucketChange?.(target.key);
+      }
+    }
+  };
+
+  // Compute SVG vertical scale
+  const allValues = steps.flatMap((s) => [s.startB, s.endB, 0]);
+  const rawMin = Math.min(...allValues, 0);
+  const rawMax = Math.max(...allValues, 100);
+  const pad = Math.max((rawMax - rawMin) * 0.14, 40);
+  const yMin = rawMin < 0 ? rawMin - pad : 0;
+  const yMax = rawMax + pad;
+  const ySpan = Math.max(yMax - yMin, 1);
+
+  const svgWidth = 680;
+  const svgHeight = 200;
+  const margin = { top: 24, right: 16, bottom: 32, left: 54 };
+  const plotW = svgWidth - margin.left - margin.right;
+  const plotH = svgHeight - margin.top - margin.bottom;
+
+  const yPos = (val: number) => margin.top + ((yMax - val) / ySpan) * plotH;
+  const zeroY = yPos(0);
+  const slotW = plotW / steps.length;
+  const barW = Math.min(68, slotW * 0.56);
+
+  const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => yMin + t * ySpan);
+  const activeYoy = activeStep ? formatYoyPct(activeStep.currB, activeStep.prevB) : null;
+  const activeValueText = activeStep
+    ? `${activeStep.label}: ${formatBillions(activeStep.currB)} in FY${activeYear}${
+        activeYoy !== null ? `, ${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}% YoY` : ''
+      }`
+    : '';
+
+  const linkedNoteText = linkedSoe
+    ? `Linked from grid: ${linkedSoe.shortName} — FY${linkedSoe.fiscalYear} Net Fiscal Support ${formatPkrBLabeled(
+        linkedSoe.netFiscalSupportM,
+      )}`
+    : pinnedBucket
+      ? `Pinned: highlighting contributing SOEs in Portfolio Grid (press Esc or Clear to release)`
+      : '';
 
   return (
-    <section className="relative rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-2">
         <div>
-          <h3 className="text-[12px] font-semibold text-[#0F172A]">
-            Fiscal Flow Bridge — FY{activeYear} ({activeDesk === 'ALL' ? 'Wing Aggregate' : activeDesk})
-          </h3>
+          <h2 className="text-[13px] font-semibold text-[#0F294A]">
+            Fiscal Flow Waterfall Bridge (FY{activeYear} · {activeDesk === 'ALL' ? 'All 25 SOEs' : activeDesk})
+          </h2>
           <p className="text-[11px] text-[#475569]">
-            Gross budget outflows to net federal fiscal support (PKR Billions)
+            Hover or click any bar to cross-highlight contributing SOEs in the grid; focus chart to scrub with Home / End / ← / →
           </p>
         </div>
-        <div className="flex items-center gap-3 text-[10px] font-medium text-[#475569]">
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-[#B91C1C]" />
-            Outflow
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-[#15803D]" />
-            Inflow
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block h-2 w-2 rounded-sm bg-[#0F294A]" />
-            Net Total
-          </span>
-        </div>
+        <span className="font-mono text-[11px] text-[#475569]">PKR Billions</span>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      {/* Fixed-Height Readout Panel (Zero vertical layout shift) */}
+      <div
+        data-testid="waterfall-readout"
+        className="mb-2.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+      >
+        <div className="flex min-h-[20px] items-center justify-between gap-2">
+          <span className="font-mono text-[11px] font-semibold text-[#0F294A]">
+            {activeStep?.label ?? 'Net Fiscal Support'}
+          </span>
+          {pinnedBucket && (
+            <button
+              type="button"
+              onClick={() => onPinnedBucketChange?.(null)}
+              className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#065F46] hover:bg-[#F1F5F9]"
+            >
+              Clear pin
+            </button>
+          )}
+        </div>
+        <dl className="mt-1 grid grid-cols-3 gap-3 text-[12px]">
+          <div>
+            <dt className="text-[10px] text-[#475569]">FY{activeYear} Amount</dt>
+            <dd className="font-mono font-semibold tabular-nums text-[#0F172A]">
+              {activeStep ? formatBillions(activeStep.currB) : '—'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[10px] text-[#475569]">FY{activeYear - 1} Prior</dt>
+            <dd className="font-mono tabular-nums text-[#475569]">
+              {activeStep ? formatBillions(activeStep.prevB) : '—'}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[10px] text-[#475569]">YoY Variance</dt>
+            <dd
+              className={`font-mono font-medium tabular-nums ${
+                activeYoy === null
+                  ? 'text-[#475569]'
+                  : activeStep?.kind === 'negative'
+                    ? activeYoy <= 0
+                      ? 'text-[#15803D]'
+                      : 'text-[#B91C1C]'
+                    : activeYoy > 0
+                      ? 'text-[#B91C1C]'
+                      : 'text-[#15803D]'
+              }`}
+            >
+              {activeYoy === null ? 'N/A' : `${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}%`}
+            </dd>
+          </div>
+        </dl>
+        <p
+          data-testid="waterfall-linked-note"
+          className="mt-1 min-h-[18px] truncate font-mono text-[11px] text-[#065F46]"
+        >
+          {linkedNoteText}
+        </p>
+      </div>
+
+      {/* Keyboard-Scrubbable SVG Waterfall Plot */}
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Fiscal flow waterfall bridge"
+        aria-valuemin={0}
+        aria-valuemax={steps.length - 1}
+        aria-valuenow={activeIdx}
+        aria-valuetext={activeValueText}
+        onKeyDown={handleSliderKeyDown}
+        onMouseLeave={() => handleStepHover(null)}
+        className="w-full overflow-x-auto rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-1"
+      >
         <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="h-[200px] w-full min-w-[540px]"
-          role="img"
-          aria-label="Fiscal flow waterfall chart"
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="h-[200px] w-full min-w-[520px] select-none"
+          aria-hidden="true"
         >
           {/* Horizontal gridlines */}
           {gridTicks.map((tick, idx) => {
-            const y = yToPx(tick);
+            const y = yPos(tick);
             return (
               <g key={idx}>
                 <line
                   x1={margin.left}
-                  x2={width - margin.right}
                   y1={y}
+                  x2={svgWidth - margin.right}
                   y2={y}
-                  stroke={Math.abs(tick) < 1 ? '#64748B' : '#E2E8F0'}
-                  strokeWidth={Math.abs(tick) < 1 ? 1 : 0.75}
+                  stroke="#E2E8F0"
+                  strokeWidth={1}
                 />
                 <text
-                  x={margin.left - 8}
+                  x={margin.left - 6}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#64748B] font-mono text-[9.5px] tabular-nums"
+                  className="fill-[#475569] font-mono text-[9.5px]"
                 >
-                  {Math.round(tick).toLocaleString('en-US')}
+                  {tick.toFixed(0)}
                 </text>
               </g>
             );
           })}
 
-          {/* Waterfall bars & connectors */}
+          {/* Baseline zero line */}
+          <line
+            x1={margin.left}
+            y1={zeroY}
+            x2={svgWidth - margin.right}
+            y2={zeroY}
+            stroke="#94A3B8"
+            strokeWidth={1.25}
+          />
+
+          {/* Connector dashed lines */}
+          {steps.slice(0, -1).map((step, i) => {
+            const x1 = margin.left + i * slotW + slotW / 2 + barW / 2;
+            const x2 = margin.left + (i + 1) * slotW + slotW / 2 - barW / 2;
+            const y = yPos(step.endB);
+            return (
+              <line
+                key={`conn-${step.key}`}
+                x1={x1}
+                y1={y}
+                x2={x2}
+                y2={y}
+                stroke="#CBD5E1"
+                strokeWidth={1}
+                strokeDasharray="3 2"
+              />
+            );
+          })}
+
+          {/* Bars */}
           {steps.map((step, i) => {
-            const cx = margin.left + i * colW + colW / 2;
+            const cx = margin.left + i * slotW + slotW / 2;
             const x = cx - barW / 2;
-            const yTop = Math.min(yToPx(step.startB), yToPx(step.endB));
-            const yBot = Math.max(yToPx(step.startB), yToPx(step.endB));
-            const rectH = Math.max(2, yBot - yTop);
+            const topY = Math.min(yPos(step.startB), yPos(step.endB));
+            const botY = Math.max(yPos(step.startB), yPos(step.endB));
+            const height = Math.max(botY - topY, 2);
+            const isActive = step.key === activeKey;
+
             const fill =
               step.kind === 'total'
-                ? '#0F294A'
+                ? step.currB > 0
+                  ? '#0F294A'
+                  : '#065F46'
                 : step.kind === 'negative'
                   ? '#15803D'
                   : '#B91C1C';
-            const isHovered = hoveredStep?.key === step.key;
-            const nextStep = steps[i + 1];
-            const connectorY = yToPx(step.endB);
 
-            const labelText =
-              step.kind === 'total'
-                ? `${step.currB.toFixed(0)}B`
-                : step.currB >= 0
-                  ? `+${step.currB.toFixed(0)}B`
-                  : `${step.currB.toFixed(0)}B`;
-            const labelY = step.kind === 'negative' ? Math.min(yTop - 5, zeroY - 6) : yTop - 5;
+            const labelY = topY - 6;
 
             return (
               <g
                 key={step.key}
                 className="cursor-pointer"
-                onMouseEnter={() => setHoveredStep(step)}
-                onMouseLeave={() => setHoveredStep(null)}
+                onMouseEnter={() => handleStepHover(step)}
+                onClick={() => handleStepPin(step, i)}
               >
-                {nextStep && nextStep.kind !== 'total' && (
-                  <line
-                    x1={x + barW}
-                    x2={x + colW}
-                    y1={connectorY}
-                    y2={connectorY}
-                    stroke="#94A3B8"
-                    strokeWidth={0.9}
-                    strokeDasharray="3 2"
-                  />
-                )}
+                <rect
+                  x={x - 3}
+                  y={margin.top}
+                  width={barW + 6}
+                  height={plotH}
+                  fill={isActive ? '#F1F5F9' : 'transparent'}
+                />
                 <rect
                   x={x}
-                  y={yTop}
+                  y={topY}
                   width={barW}
-                  height={rectH}
+                  height={height}
                   rx={2}
                   fill={fill}
-                  opacity={isHovered ? 1 : 0.9}
-                  stroke={isHovered ? '#0F172A' : 'none'}
-                  strokeWidth={isHovered ? 1 : 0}
+                  fillOpacity={isActive ? 1 : 0.82}
+                  stroke={isActive ? '#0F172A' : 'none'}
+                  strokeWidth={isActive ? 1.5 : 0}
                 />
                 <text
                   x={cx}
-                  y={Math.max(12, labelY)}
+                  y={Math.max(labelY, 12)}
                   textAnchor="middle"
-                  className={`font-mono text-[10px] font-semibold tabular-nums ${
-                    step.kind === 'negative'
-                      ? 'fill-[#15803D]'
-                      : step.kind === 'total'
-                        ? 'fill-[#0F294A]'
-                        : 'fill-[#B91C1C]'
-                  }`}
+                  className="fill-[#0F172A] font-mono text-[10px] font-semibold"
                 >
-                  {labelText}
+                  {step.currB >= 0 ? `+${step.currB.toFixed(0)}B` : `${step.currB.toFixed(0)}B`}
                 </text>
                 <text
                   x={cx}
-                  y={height - 12}
+                  y={svgHeight - 10}
                   textAnchor="middle"
-                  className="fill-[#475569] text-[10px] font-medium"
+                  className={`font-sans text-[10px] ${
+                    isActive ? 'fill-[#0F294A] font-semibold' : 'fill-[#475569]'
+                  }`}
                 >
                   {step.shortLabel}
                 </text>
@@ -300,35 +467,6 @@ export function FiscalWaterfallChart({
           })}
         </svg>
       </div>
-
-      {/* Rich Hover Tooltip */}
-      {hoveredStep && (
-        <div className="pointer-events-none absolute right-3 top-12 rounded-sm border border-[#0F294A] bg-[#FFFFFF] px-2.5 py-2 text-[11px]">
-          <div className="font-semibold text-[#0F172A]">{hoveredStep.label}</div>
-          <div className="mt-0.5 font-mono text-[12px] font-semibold tabular-nums text-[#0F294A]">
-            {hoveredStep.currB >= 0 ? '' : '-'}PKR {Math.abs(hoveredStep.currB).toFixed(1)}B
-          </div>
-          {(() => {
-            const yoy = formatYoyPct(Math.abs(hoveredStep.currB), Math.abs(hoveredStep.prevB));
-            if (yoy === null) {
-              return (
-                <div className="font-mono text-[10px] text-[#64748B]">
-                  Prior FY: PKR {Math.abs(hoveredStep.prevB).toFixed(1)}B
-                </div>
-              );
-            }
-            return (
-              <div className="font-mono text-[10px] text-[#475569]">
-                YoY vs FY{activeYear - 1}:{' '}
-                <span className={yoy > 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'}>
-                  {yoy >= 0 ? '+' : ''}
-                  {yoy.toFixed(1)}%
-                </span>
-              </div>
-            );
-          })()}
-        </div>
-      )}
     </section>
   );
 }

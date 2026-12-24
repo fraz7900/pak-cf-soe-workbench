@@ -24,7 +24,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileText, Printer, Search } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, Download, FileText, Printer, Search } from 'lucide-react';
 import {
   formatPkrBDirect,
   getFrdlaStatusStyle,
@@ -46,6 +46,70 @@ interface FacilityRow {
   readonly soeShortName: string;
   readonly cfDesk: string;
 }
+
+interface ScenarioPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly amountPkrB: number;
+  readonly riskWeightPct: number;
+  readonly fxDepreciationPct: number;
+  readonly kiborShockBps: number;
+  readonly sofrShockBps: number;
+  readonly cdlDefaultRatePct: number;
+}
+
+const SCENARIO_PRESETS: readonly ScenarioPreset[] = [
+  {
+    id: 'baseline',
+    label: 'Baseline',
+    amountPkrB: 0,
+    riskWeightPct: 100,
+    fxDepreciationPct: 0,
+    kiborShockBps: 0,
+    sofrShockBps: 0,
+    cdlDefaultRatePct: 0,
+  },
+  {
+    id: 'imf_fx',
+    label: 'IMF FX Stress (+15% FX)',
+    amountPkrB: 120,
+    riskWeightPct: 100,
+    fxDepreciationPct: 15,
+    kiborShockBps: 200,
+    sofrShockBps: 100,
+    cdlDefaultRatePct: 10,
+  },
+  {
+    id: 'severe',
+    label: 'Severe Shock (+25% FX / +300 bps)',
+    amountPkrB: 200,
+    riskWeightPct: 100,
+    fxDepreciationPct: 25,
+    kiborShockBps: 300,
+    sofrShockBps: 150,
+    cdlDefaultRatePct: 20,
+  },
+  {
+    id: 'phl_rollover',
+    label: 'PHL Rollover (+PKR 50B @ 100% RW)',
+    amountPkrB: 50,
+    riskWeightPct: 100,
+    fxDepreciationPct: 10,
+    kiborShockBps: 150,
+    sofrShockBps: 50,
+    cdlDefaultRatePct: 5,
+  },
+  {
+    id: 'rw_relief',
+    label: '50% Risk-Weight Relief (+PKR 50B @ 50% RW)',
+    amountPkrB: 50,
+    riskWeightPct: 50,
+    fxDepreciationPct: 10,
+    kiborShockBps: 100,
+    sofrShockBps: 50,
+    cdlDefaultRatePct: 5,
+  },
+];
 
 const facilityCol = createColumnHelper<FacilityRow>();
 
@@ -72,6 +136,8 @@ export function FrdlaStressModule({
   const [kiborShockBps, setKiborShockBps] = useState(200);
   const [sofrShockBps, setSofrShockBps] = useState(100);
   const [cdlDefaultRatePct, setCdlDefaultRatePct] = useState(10);
+  const [activePresetId, setActivePresetId] = useState<string>('imf_fx');
+  const [previewPresetId, setPreviewPresetId] = useState<string | null>(null);
 
   const [ledgerFilter, setLedgerFilter] = useState('');
   const [ledgerSorting, setLedgerSorting] = useState<SortingState>([
@@ -131,6 +197,24 @@ export function FrdlaStressModule({
     return { totalPkrB, arrearsPkrB, pctGdp, capPctGdp };
   }, [dataset.debt_and_guarantees, macro]);
 
+  const previewPreset = useMemo(
+    () =>
+      previewPresetId && previewPresetId !== activePresetId
+        ? SCENARIO_PRESETS.find((p) => p.id === previewPresetId) ?? null
+        : null,
+    [previewPresetId, activePresetId],
+  );
+
+  const previewFrdlaResult = useMemo(() => {
+    if (!macro || !previewPreset) return null;
+    return evaluateFrdlaHeadroom(macro, {
+      soeId: targetSoeId,
+      amountPkrB: previewPreset.amountPkrB,
+      riskWeightPct: previewPreset.riskWeightPct,
+      description: previewPreset.label,
+    });
+  }, [macro, previewPreset, targetSoeId]);
+
   const bulletMetrics = useMemo<readonly BulletThresholdMetric[]>(() => {
     if (!frdlaResult || !macro) return [];
     const cdlCapPkrB = (macro.nominal_gdp_pkr_b * cdlExposure.capPctGdp) / 100;
@@ -144,11 +228,15 @@ export function FrdlaStressModule({
         baselineValue: frdlaResult.flow.baselinePctOfGdp,
         proposedValue: frdlaResult.flow.postProposalPctOfGdp,
         capValue: frdlaResult.flow.capPctOfGdp,
+        domainMax: 2.5,
         valueUnit: '% GDP',
         baselinePkrB: frdlaResult.flow.baselinePkrB,
         proposedAdditionPkrB: frdlaResult.flow.proposedAdditionPkrB,
         headroomPkrB: frdlaResult.flow.headroomRemainingPkrB,
         status: frdlaResult.flow.status,
+        previewValuePct: previewFrdlaResult ? previewFrdlaResult.flow.postProposalPctOfGdp : null,
+        previewLabel: previewPreset?.label ?? null,
+        previewStatus: previewFrdlaResult ? previewFrdlaResult.flow.status : null,
       },
       {
         id: 'frdla-stock',
@@ -157,11 +245,15 @@ export function FrdlaStressModule({
         baselineValue: frdlaResult.stock.baselinePctOfGdp,
         proposedValue: frdlaResult.stock.postProposalPctOfGdp,
         capValue: frdlaResult.stock.capPctOfGdp,
+        domainMax: 12.0,
         valueUnit: '% GDP',
         baselinePkrB: frdlaResult.stock.baselinePkrB,
         proposedAdditionPkrB: frdlaResult.stock.proposedAdditionPkrB,
         headroomPkrB: frdlaResult.stock.headroomRemainingPkrB,
         status: frdlaResult.stock.status,
+        previewValuePct: previewFrdlaResult ? previewFrdlaResult.stock.postProposalPctOfGdp : null,
+        previewLabel: previewPreset?.label ?? null,
+        previewStatus: previewFrdlaResult ? previewFrdlaResult.stock.status : null,
       },
       {
         id: 'cdl-arrears',
@@ -170,6 +262,7 @@ export function FrdlaStressModule({
         baselineValue: cdlExposure.pctGdp,
         proposedValue: cdlExposure.pctGdp,
         capValue: cdlExposure.capPctGdp,
+        domainMax: 6.0,
         valueUnit: '% GDP',
         baselinePkrB: cdlExposure.totalPkrB,
         proposedAdditionPkrB: 0,
@@ -177,7 +270,7 @@ export function FrdlaStressModule({
         status: cdlStatus,
       },
     ];
-  }, [frdlaResult, macro, cdlExposure]);
+  }, [frdlaResult, macro, cdlExposure, previewFrdlaResult, previewPreset]);
 
   const facilityRows = useMemo<FacilityRow[]>(() => {
     const q = ledgerFilter.trim().toLowerCase();
@@ -423,6 +516,51 @@ export function FrdlaStressModule({
           </span>
         </div>
 
+        {/* Quick Scenario / Policy Preset Chips with Hover-to-Preview */}
+        <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Scenario presets">
+          <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#475569]">
+            Presets:
+          </span>
+          {SCENARIO_PRESETS.map((preset) => {
+            const isSelected = activePresetId === preset.id;
+            const isPreviewed = previewPresetId === preset.id && !isSelected;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isSelected}
+                onMouseEnter={() => {
+                  if (!isSelected) setPreviewPresetId(preset.id);
+                }}
+                onMouseLeave={() => setPreviewPresetId(null)}
+                onFocus={() => {
+                  if (!isSelected) setPreviewPresetId(preset.id);
+                }}
+                onBlur={() => setPreviewPresetId(null)}
+                onClick={() => {
+                  setActivePresetId(preset.id);
+                  setPreviewPresetId(null);
+                  setAmountPkrB(String(preset.amountPkrB));
+                  setRiskWeightPct(String(preset.riskWeightPct));
+                  setFxDepreciationPct(preset.fxDepreciationPct);
+                  setKiborShockBps(preset.kiborShockBps);
+                  setSofrShockBps(preset.sofrShockBps);
+                  setCdlDefaultRatePct(preset.cdlDefaultRatePct);
+                }}
+                className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
+                  isSelected
+                    ? 'border-[#065F46] bg-[#065F46] text-white'
+                    : isPreviewed
+                      ? 'border-[#0F294A] bg-[#F1F5F9] text-[#0F294A]'
+                      : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+
         <FrdlaBulletChart metrics={bulletMetrics} />
 
         {/* Compact What-If Guarantee Proposal */}
@@ -659,6 +797,15 @@ export function FrdlaStressModule({
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-start gap-2 rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-3 py-2 text-[11.5px] leading-snug text-[#B45309]">
+          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B45309]" />
+          <div>
+            <span className="font-semibold">Verification &amp; Scope Caveat:</span> Stress outputs
+            reflect modeled exposures across the {dataset.debt_and_guarantees.length} baseline
+            facilities; upload internal DMO facility schedules in Private Vault for contract-level
+            precision.
           </div>
         </div>
       </section>
