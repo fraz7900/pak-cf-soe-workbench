@@ -208,6 +208,14 @@ it('keeps a long qualifying sentence that follows', () => {
   expect(quote(text)).toContain('its subsidiaries.');
 });
 
+describe('the dotted abbreviations OMs are written with', () => {
+  it.each(['O.M.', 'D.O.', 'U.O.', 'S.R.O.'])('does not end a sentence at %s', (short) => {
+    const text = `A sovereign guarantee shall not be issued except as laid down in ${short} No. 4 and ${short} No. 7 for companies in default.`;
+
+    expect(quote(text)).toContain('for companies in default.');
+  });
+});
+
 describe('numbered paragraphs and lists', () => {
   it.each([
     [
