@@ -81,8 +81,8 @@ export function financialKey(record: Pick<FinancialAnnual, 'soe_id' | 'fiscal_ye
   return `${record.soe_id}::${record.fiscal_year}::${record.period_type}`;
 }
 
-export function fiscalFlowKey(record: Pick<FiscalFlow, 'soe_id' | 'fiscal_year'>): string {
-  return `${record.soe_id}::${record.fiscal_year}`;
+export function fiscalFlowKey(record: Pick<FiscalFlow, 'soe_id' | 'fiscal_year' | 'period_type'>): string {
+  return `${record.soe_id}::${record.fiscal_year}::${record.period_type}`;
 }
 
 export function governanceKey(record: Pick<GovernanceCompliance, 'soe_id' | 'fiscal_year'>): string {

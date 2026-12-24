@@ -18,6 +18,7 @@ from etl.models import (
     SoeMaster,
     StatutoryClause,
 )
+from etl.statute_texts import Act
 from etl.validators import validate_all_records
 
 T = TypeVar("T", bound=BaseModel)
@@ -47,6 +48,7 @@ def validate_dataset_dir(data_dir: Path = DEFAULT_DATA_DIR) -> tuple[bool, list[
         governance = _load_list(data_dir, "governance_compliance.json", GovernanceCompliance)
         macro_params = _load_list(data_dir, "macro_frdla_params.json", MacroFrdlaParams)
         statutory = _load_list(data_dir, "statutory_corpus.json", StatutoryClause)
+        acts = _load_list(data_dir, "statute_texts.json", Act)
     except (FileNotFoundError, ValueError, ValidationError) as exc:
         return False, [str(exc)], {}
 
@@ -68,6 +70,7 @@ def validate_dataset_dir(data_dir: Path = DEFAULT_DATA_DIR) -> tuple[bool, list[
         "governance_compliance": len(governance),
         "macro_frdla_params": len(macro_params),
         "statutory_corpus": len(statutory),
+        "statute_texts": len(acts),
     }
     return len(errors) == 0, errors, counts
 

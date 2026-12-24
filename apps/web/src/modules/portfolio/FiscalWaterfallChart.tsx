@@ -1,21 +1,22 @@
 import { useMemo, useState, type KeyboardEvent } from 'react';
-import type { CfDesk, MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
+import {
+  describeGaps,
+  fullYearFlows,
+  gapSentence,
+  scopeToDesk,
+  type CfDesk,
+  type MergedWorkbenchDataset,
+  type ReportedSum,
+} from '@cf-workbench/domain-rules';
+import { likeForLike } from '../../utils/likeForLike';
 import { formatPkrBLabeled, formatYoyPct } from '../../components/Formatters';
 import type { WaterfallBucketKey } from '../../types/workbench';
-
-export const WATERFALL_BUCKET_LABELS: Readonly<Record<WaterfallBucketKey, string>> = {
-  tds: 'Subsidies (TDS)',
-  commodity_other: 'Commodity & Other Subsidies',
-  grants_equity: 'Grants & Equity Injections',
-  cdl_called: 'CDLs Disbursed & Called Guarantees',
-  inflows: 'Less: Dividends, Taxes & Repayments',
-  net_support: 'Net Fiscal Support',
-};
+import { BUCKET_VALUES, sumBucket, WATERFALL_BUCKET_LABELS } from './fiscalBuckets';
 
 export interface LinkedSoeSummary {
   readonly shortName: string;
-  readonly netFiscalSupportM: number;
-  readonly fiscalYear: number;
+  readonly netFiscalSupportM: number | null;
+  readonly periodLabel: string;
 }
 
 interface FiscalWaterfallChartProps {
@@ -32,50 +33,79 @@ interface WaterfallStep {
   readonly key: WaterfallBucketKey;
   readonly label: string;
   readonly shortLabel: string;
-  readonly currB: number;
-  readonly prevB: number;
+  /** null = no record reports this component. */
+  readonly currB: number | null;
+  /** Like-for-like pair: the same entities, full-year values in both years. */
+  readonly prevB: number | null;
+  readonly matchedCurrB: number | null;
+  readonly matchedEntities: number;
+  readonly coverage: ReportedSum;
   readonly startB: number;
   readonly endB: number;
   readonly kind: 'positive' | 'negative' | 'total';
 }
 
-function sumFlows(
-  dataset: MergedWorkbenchDataset,
-  deskIds: Set<string>,
-  year: number,
-) {
-  const flows = dataset.fiscal_flows.filter(
-    (f) => deskIds.has(f.soe_id) && f.fiscal_year === year,
-  );
-  const tdsB = flows.reduce((a, f) => a + f.subsidy_tds_pkr_m, 0) / 1000;
-  const commOtherB =
-    flows.reduce((a, f) => a + f.subsidy_commodity_pkr_m + f.subsidy_other_pkr_m, 0) / 1000;
-  const grantsEquityB =
-    flows.reduce((a, f) => a + f.grants_pkr_m + f.equity_injection_pkr_m, 0) / 1000;
-  const cdlGuarB =
-    flows.reduce((a, f) => a + f.cdl_disbursed_pkr_m + f.guarantee_called_pkr_m, 0) / 1000;
-  const inflowsB =
-    flows.reduce(
-      (a, f) =>
-        a +
-        f.dividends_paid_pkr_m +
-        f.taxes_paid_pkr_m +
-        f.cdl_principal_repaid_pkr_m +
-        f.cdl_markup_paid_pkr_m +
-        f.guarantee_fee_paid_pkr_m,
-      0,
-    ) / 1000;
-  const netB = flows.reduce((a, f) => a + f.net_fiscal_support_pkr_m, 0) / 1000;
+const STEP_DEFS: readonly (readonly [WaterfallBucketKey, string, WaterfallStep['kind']])[] = [
+  ['subsidies', 'Subsidies', 'positive'],
+  ['grants', 'Grants', 'positive'],
+  ['equity', 'Equity', 'positive'],
+  ['govt_loans', 'Govt Loans', 'positive'],
+  ['inflows', 'Less: Inflows', 'negative'],
+  ['net_support', 'Net Support', 'total'],
+];
 
-  return { tdsB, commOtherB, grantsEquityB, cdlGuarB, inflowsB, netB };
+function toBillions(total: number | null, kind: WaterfallStep['kind']): number | null {
+  if (total === null) return null;
+  return (kind === 'negative' ? -total : total) / 1000;
 }
 
-function formatBillions(val: number): string {
+function buildSteps(
+  dataset: MergedWorkbenchDataset,
+  soeIds: ReadonlySet<string>,
+  year: number,
+): readonly WaterfallStep[] {
+  // Full years with a net figure only, so the components add up to the net bar.
+  const flowsFor = (fy: number) =>
+    fullYearFlows(dataset.fiscal_flows, fy).filter((f) => soeIds.has(f.soe_id));
+  const curr = flowsFor(year);
+  const prev = flowsFor(year - 1);
+
+  return STEP_DEFS.reduce<readonly WaterfallStep[]>((steps, [key, shortLabel, kind]) => {
+    const coverage = sumBucket(curr, key);
+    const currB = toBillions(coverage.total, kind);
+    const change = likeForLike(curr, prev, BUCKET_VALUES[key]);
+    const startB = kind === 'total' ? 0 : (steps[steps.length - 1]?.endB ?? 0);
+    return [
+      ...steps,
+      {
+        key,
+        label: WATERFALL_BUCKET_LABELS[key],
+        shortLabel,
+        currB,
+        prevB: toBillions(change.prev, kind),
+        matchedCurrB: toBillions(change.curr, kind),
+        matchedEntities: change.entities,
+        coverage,
+        startB,
+        endB: startB + (currB ?? 0),
+        kind,
+      },
+    ];
+  }, []);
+}
+
+function formatBillions(val: number | null): string {
+  if (val === null) return 'Not reported';
   const abs = Math.abs(val).toLocaleString('en-US', {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
   return val < 0 ? `-PKR ${abs}B` : `PKR ${abs}B`;
+}
+
+function barLabel(val: number | null): string {
+  if (val === null) return 'n/r';
+  return val >= 0 ? `+${val.toFixed(0)}B` : `${val.toFixed(0)}B`;
 }
 
 export function FiscalWaterfallChart({
@@ -90,88 +120,27 @@ export function FiscalWaterfallChart({
   const [scrubIndex, setScrubIndex] = useState<number>(5);
   const [hoveredKey, setHoveredKey] = useState<WaterfallBucketKey | null>(null);
 
-  const steps = useMemo<readonly WaterfallStep[]>(() => {
-    const deskIds = new Set(
-      dataset.soes_master
-        .filter((s) => (activeDesk === 'ALL' ? true : s.cf_desk === activeDesk))
-        .map((s) => s.soe_id),
-    );
-    const curr = sumFlows(dataset, deskIds, activeYear);
-    const prev = sumFlows(dataset, deskIds, activeYear - 1);
-
-    let running = 0;
-    const tds: WaterfallStep = {
-      key: 'tds',
-      label: WATERFALL_BUCKET_LABELS.tds,
-      shortLabel: 'TDS Sub.',
-      currB: curr.tdsB,
-      prevB: prev.tdsB,
-      startB: 0,
-      endB: curr.tdsB,
-      kind: 'positive',
-    };
-    running = curr.tdsB;
-
-    const comm: WaterfallStep = {
-      key: 'commodity_other',
-      label: WATERFALL_BUCKET_LABELS.commodity_other,
-      shortLabel: 'Comm./Oth.',
-      currB: curr.commOtherB,
-      prevB: prev.commOtherB,
-      startB: running,
-      endB: running + curr.commOtherB,
-      kind: 'positive',
-    };
-    running += curr.commOtherB;
-
-    const grants: WaterfallStep = {
-      key: 'grants_equity',
-      label: WATERFALL_BUCKET_LABELS.grants_equity,
-      shortLabel: 'Grants/Eq.',
-      currB: curr.grantsEquityB,
-      prevB: prev.grantsEquityB,
-      startB: running,
-      endB: running + curr.grantsEquityB,
-      kind: 'positive',
-    };
-    running += curr.grantsEquityB;
-
-    const cdl: WaterfallStep = {
-      key: 'cdl_called',
-      label: WATERFALL_BUCKET_LABELS.cdl_called,
-      shortLabel: 'CDL/Guar.',
-      currB: curr.cdlGuarB,
-      prevB: prev.cdlGuarB,
-      startB: running,
-      endB: running + curr.cdlGuarB,
-      kind: 'positive',
-    };
-    running += curr.cdlGuarB;
-
-    const inflows: WaterfallStep = {
-      key: 'inflows',
-      label: WATERFALL_BUCKET_LABELS.inflows,
-      shortLabel: 'Less: Inflows',
-      currB: -curr.inflowsB,
-      prevB: -prev.inflowsB,
-      startB: running,
-      endB: running - curr.inflowsB,
-      kind: 'negative',
-    };
-
-    const net: WaterfallStep = {
-      key: 'net_support',
-      label: WATERFALL_BUCKET_LABELS.net_support,
-      shortLabel: 'Net Support',
-      currB: curr.netB,
-      prevB: prev.netB,
-      startB: 0,
-      endB: curr.netB,
-      kind: 'total',
-    };
-
-    return [tds, comm, grants, cdl, inflows, net];
-  }, [dataset, activeDesk, activeYear]);
+  const scope = useMemo(
+    () => scopeToDesk(dataset.soes_master, activeDesk === 'ALL' ? undefined : activeDesk),
+    [dataset, activeDesk],
+  );
+  const steps = useMemo(
+    () => buildSteps(dataset, new Set(scope.soes.map((soe) => soe.soe_id)), activeYear),
+    [dataset, scope, activeYear],
+  );
+  const hasData = steps.some((step) => step.currB !== null);
+  const leftOut = gapSentence(
+    describeGaps(
+      dataset,
+      scope.soes,
+      activeYear,
+      new Set(fullYearFlows(dataset.fiscal_flows, activeYear).map((f) => f.soe_id)),
+    ),
+  );
+  const scopeLabel =
+    activeDesk === 'ALL' || scope.soes.length === dataset.soes_master.length
+      ? `All ${scope.soes.length} SOEs`
+      : activeDesk;
 
   const activeKey: WaterfallBucketKey =
     hoveredKey ?? pinnedBucket ?? steps[Math.min(scrubIndex, steps.length - 1)]?.key ?? 'net_support';
@@ -239,7 +208,7 @@ export function FiscalWaterfallChart({
   const barW = Math.min(68, slotW * 0.56);
 
   const gridTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => yMin + t * ySpan);
-  const activeYoy = activeStep ? formatYoyPct(activeStep.currB, activeStep.prevB) : null;
+  const activeYoy = activeStep ? formatYoyPct(activeStep.matchedCurrB, activeStep.prevB) : null;
   const activeValueText = activeStep
     ? `${activeStep.label}: ${formatBillions(activeStep.currB)} in FY${activeYear}${
         activeYoy !== null ? `, ${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}% YoY` : ''
@@ -247,19 +216,21 @@ export function FiscalWaterfallChart({
     : '';
 
   const linkedNoteText = linkedSoe
-    ? `Linked from grid: ${linkedSoe.shortName} — FY${linkedSoe.fiscalYear} Net Fiscal Support ${formatPkrBLabeled(
+    ? `Linked from grid: ${linkedSoe.shortName} — ${linkedSoe.periodLabel} Net Fiscal Support ${formatPkrBLabeled(
         linkedSoe.netFiscalSupportM,
       )}`
     : pinnedBucket
       ? `Pinned: highlighting contributing SOEs in Portfolio Grid (press Esc or Clear to release)`
-      : '';
+      : activeStep && activeStep.coverage.reported < activeStep.coverage.of
+        ? `Partial: ${activeStep.coverage.reported} of ${activeStep.coverage.of} values reported; missing values are excluded`
+        : '';
 
   return (
     <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-2">
         <div>
           <h2 className="text-[13px] font-semibold text-[#0F294A]">
-            Fiscal Flow Waterfall Bridge (FY{activeYear} · {activeDesk === 'ALL' ? 'All 25 SOEs' : activeDesk})
+            Fiscal Flow Waterfall Bridge (FY{activeYear} · {scopeLabel})
           </h2>
           <p className="text-[11px] text-[#475569]">
             Hover or click any bar to cross-highlight contributing SOEs in the grid; focus chart to scrub with Home / End / ← / →
@@ -267,6 +238,12 @@ export function FiscalWaterfallChart({
         </div>
         <span className="font-mono text-[11px] text-[#475569]">PKR Billions</span>
       </div>
+
+      {!hasData && (
+        <p className="mb-2 rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[11px] text-[#475569]">
+          No fiscal flow figures are on record for FY{activeYear}.
+        </p>
+      )}
 
       {/* Fixed-Height Readout Panel (Zero vertical layout shift) */}
       <div
@@ -295,13 +272,15 @@ export function FiscalWaterfallChart({
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#475569]">FY{activeYear - 1} Prior</dt>
+            <dt className="text-[10px] text-[#475569]">
+              FY{activeYear - 1} (same {activeStep?.matchedEntities ?? 0} entities)
+            </dt>
             <dd className="font-mono tabular-nums text-[#475569]">
               {activeStep ? formatBillions(activeStep.prevB) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#475569]">YoY Variance</dt>
+            <dt className="text-[10px] text-[#475569]">Like-for-like YoY</dt>
             <dd
               className={`font-mono font-medium tabular-nums ${
                 activeYoy === null
@@ -315,10 +294,16 @@ export function FiscalWaterfallChart({
                       : 'text-[#15803D]'
               }`}
             >
-              {activeYoy === null ? 'N/A' : `${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}%`}
+              {activeYoy === null ? '—' : `${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}%`}
             </dd>
           </div>
         </dl>
+        <p className="mt-1 text-[10px] text-[#475569]">
+          Year-on-year compares {formatBillions(activeStep?.matchedCurrB ?? null)} (FY{activeYear}) with{' '}
+          {formatBillions(activeStep?.prevB ?? null)} for {activeStep?.matchedEntities ?? 0} entities with
+          full-year values in both years.
+          {leftOut ? ` ${leftOut}` : ''}
+        </p>
         <p
           data-testid="waterfall-linked-note"
           className="mt-1 min-h-[18px] truncate font-mono text-[11px] text-[#065F46]"
@@ -410,7 +395,7 @@ export function FiscalWaterfallChart({
 
             const fill =
               step.kind === 'total'
-                ? step.currB > 0
+                ? (step.currB ?? 0) > 0
                   ? '#0F294A'
                   : '#065F46'
                 : step.kind === 'negative'
@@ -434,6 +419,7 @@ export function FiscalWaterfallChart({
                   fill={isActive ? '#F1F5F9' : 'transparent'}
                 />
                 <rect
+                  visibility={step.currB === null ? 'hidden' : 'visible'}
                   x={x}
                   y={topY}
                   width={barW}
@@ -450,7 +436,7 @@ export function FiscalWaterfallChart({
                   textAnchor="middle"
                   className="fill-[#0F172A] font-mono text-[10px] font-semibold"
                 >
-                  {step.currB >= 0 ? `+${step.currB.toFixed(0)}B` : `${step.currB.toFixed(0)}B`}
+                  {barLabel(step.currB)}
                 </text>
                 <text
                   x={cx}

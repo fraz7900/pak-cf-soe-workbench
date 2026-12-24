@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeFinancialRatios,
-  computeSectorPeerBenchmarks,
-  detectFinancialAnomalies,
-} from '../src/ratios.js';
+import { detectFinancialAnomalies, listUncheckedDiagnostics } from '../src/anomalies.js';
+import { computeFinancialRatios, computeSectorPeerBenchmarks } from '../src/ratios.js';
 import type { FinancialAnnual, FiscalFlow, SoeMaster } from '../src/schema.js';
 
 const sampleSoe: SoeMaster = {
@@ -21,6 +18,9 @@ const sampleSoe: SoeMaster = {
   in_pswf_schedule_i: false,
   federal_ownership_pct: 100,
   cmu_triage_tier: 'Red',
+  incorporation: null,
+  source_doc_id: 'TEST-1',
+  source_page: 1,
 };
 
 const baseFinancial: FinancialAnnual = {
@@ -32,6 +32,14 @@ const baseFinancial: FinancialAnnual = {
   payroll_expense_pkr_m: 300,
   ebitda_pkr_m: 120,
   ebit_pkr_m: 80,
+  cost_of_sales_pkr_m: null,
+  operating_profit_pkr_m: null,
+  other_expenses_pkr_m: null,
+  other_income_pkr_m: null,
+  profit_before_tax_pkr_m: -20,
+  tax_expense_pkr_m: 0,
+  accrued_interest_pkr_m: null,
+  source_page: 1,
   finance_cost_pkr_m: 100,
   net_profit_pkr_m: -20,
   total_assets_pkr_m: 2000,
@@ -41,7 +49,7 @@ const baseFinancial: FinancialAnnual = {
   current_liabilities_pkr_m: 500,
   total_debt_pkr_m: 1500,
   total_equity_pkr_m: -200,
-  accumulated_losses_pkr_m: -500,
+  accumulated_profit_pkr_m: -500,
   unfunded_pension_pkr_m: 300,
   audit_opinion: 'Qualified',
   data_status: 'verified_public',
@@ -52,21 +60,23 @@ const baseFinancial: FinancialAnnual = {
 const baseFiscalFlow: FiscalFlow = {
   soe_id: 'sample-soe',
   fiscal_year: 2025,
-  subsidy_tds_pkr_m: 400,
-  subsidy_commodity_pkr_m: 0,
-  subsidy_other_pkr_m: 50,
+      period_type: 'FY',
+  subsidies_pkr_m: 450,
   grants_pkr_m: 100,
   equity_injection_pkr_m: 0,
-  cdl_disbursed_pkr_m: 0,
-  guarantee_called_pkr_m: 0,
+  govt_loans_pkr_m: 0,
+  guarantee_called_pkr_m: null,
   dividends_paid_pkr_m: 0,
   taxes_paid_pkr_m: 20,
-  cdl_principal_repaid_pkr_m: 0,
-  cdl_markup_paid_pkr_m: 0,
-  guarantee_fee_paid_pkr_m: 0,
+  other_tax_contribution_pkr_m: 0,
+  markup_accrued_pkr_m: 0,
+  cdl_principal_repaid_pkr_m: null,
+  cdl_markup_paid_pkr_m: null,
+  guarantee_fee_paid_pkr_m: null,
   net_fiscal_support_pkr_m: 530,
   data_status: 'verified_public',
   source_doc_id: 'TEST-1',
+  source_page: 1,
 };
 
 describe('computeFinancialRatios', () => {
@@ -76,9 +86,11 @@ describe('computeFinancialRatios', () => {
     expect(ratios.roePct).toBeNull();
     expect(ratios.notes.some((n) => n.toLowerCase().includes('negative equity'))).toBe(true);
 
-    // EBITDA 120 / (finance_cost 100 + 10% * debt 1500) = 120 / 250 = 0.48
-    expect(ratios.dscr).toBeCloseTo(0.48, 4);
-    expect(ratios.interestCoverage).toBeCloseTo(1.2, 4);
+    // No debt service is reported, so DSCR is not estimated.
+    expect(ratios.dscr).toBeNull();
+    expect(ratios.unavailable.dscr).toContain('scheduled debt service');
+    // EBIT 80 / finance cost 100
+    expect(ratios.interestCoverage).toBeCloseTo(0.8, 4);
     expect(ratios.currentRatio).toBeCloseTo(0.8, 4);
     expect(ratios.payrollToRevenuePct).toBeCloseTo(30.0, 2);
     expect(ratios.subsidyDependencePct).toBeCloseTo(55.0, 2);
@@ -116,7 +128,7 @@ describe('computeFinancialRatios', () => {
 
   it('supports explicit scheduled debt service override for DSCR', () => {
     const ratios = computeFinancialRatios(baseFinancial, null, 200);
-    expect(ratios.dscr).toBeCloseTo(0.6, 4);
+    expect(ratios.dscr).toBeCloseTo(0.6, 4); // 120 / 200
     expect(ratios.dscrFormula).toBe('EBITDA / Scheduled Debt Service');
   });
 });
@@ -141,7 +153,7 @@ describe('computeSectorPeerBenchmarks & detectFinancialAnomalies', () => {
     expect(benchmarks.payrollToRevenuePct.median).toBeCloseTo(20, 2);
     expect(benchmarks.payrollToRevenuePct.p75).toBeCloseTo(25, 2);
 
-    const anomalies = detectFinancialAnomalies(sampleSoe, baseFinancial, baseFiscalFlow, benchmarks);
+    const anomalies = detectFinancialAnomalies(sampleSoe, baseFinancial, baseFiscalFlow, benchmarks, 200);
     const codes = new Set(anomalies.map((a) => a.code));
 
     expect(codes.has('NEG_EQUITY')).toBe(true);
@@ -172,12 +184,97 @@ describe('computeSectorPeerBenchmarks & detectFinancialAnomalies', () => {
     };
     const healthyFlow: FiscalFlow = {
       ...baseFiscalFlow,
-      subsidy_tds_pkr_m: 0,
-      subsidy_other_pkr_m: 0,
+      subsidies_pkr_m: 0,
       grants_pkr_m: 0,
       net_fiscal_support_pkr_m: -50,
     };
     const anomalies = detectFinancialAnomalies(sampleSoe, healthy, healthyFlow, null);
     expect(anomalies).toEqual([]);
+  });
+});
+
+describe('missing values are never treated as zero', () => {
+  const blankFinancial: FinancialAnnual = {
+    ...baseFinancial,
+    revenue_pkr_m: null,
+    payroll_expense_pkr_m: null,
+    ebitda_pkr_m: null,
+    ebit_pkr_m: null,
+    finance_cost_pkr_m: null,
+    net_profit_pkr_m: null,
+    current_assets_pkr_m: null,
+    current_liabilities_pkr_m: null,
+    total_debt_pkr_m: null,
+    total_equity_pkr_m: null,
+    unfunded_pension_pkr_m: null,
+    audit_opinion: null,
+  };
+
+  it('returns null ratios and names the missing input', () => {
+    const ratios = computeFinancialRatios(blankFinancial, null, 100);
+    for (const value of [
+      ratios.dscr,
+      ratios.interestCoverage,
+      ratios.currentRatio,
+      ratios.debtToEquity,
+      ratios.roePct,
+      ratios.roicPct,
+      ratios.payrollToRevenuePct,
+      ratios.subsidyDependencePct,
+      ratios.netMarginPct,
+      ratios.unfundedPensionToRevenuePct,
+      ratios.netFiscalSupportToRevenuePct,
+    ]) {
+      expect(value).toBeNull();
+    }
+    expect(ratios.unavailable.interestCoverage).toBe('EBIT, finance cost not reported');
+    expect(ratios.unavailable.dscr).toBe('EBITDA not reported');
+  });
+
+  it('does not treat a missing subsidy as zero', () => {
+    const ratios = computeFinancialRatios(baseFinancial, { ...baseFiscalFlow, subsidies_pkr_m: null });
+    expect(ratios.subsidyDependencePct).toBeNull();
+    expect(ratios.unavailable.subsidyDependencePct).toContain('subsidies');
+  });
+
+  it('drops ROIC when cash is not reported instead of assuming zero cash or a tax rate', () => {
+    const profitable = { ...baseFinancial, total_equity_pkr_m: 1000, profit_before_tax_pkr_m: 100, tax_expense_pkr_m: 30 };
+    expect(computeFinancialRatios({ ...profitable, cash_equiv_pkr_m: null }).roicPct).toBeNull();
+    // 80 * 0.7 / (1500 + 1000 - 50)
+    expect(computeFinancialRatios(profitable).roicPct).toBeCloseTo((80 * 0.7 * 100) / 2450, 3);
+    expect(computeFinancialRatios({ ...profitable, tax_expense_pkr_m: null }).roicPct).toBeNull();
+  });
+
+  it('raises no flags from blanks, and lists what was not checked', () => {
+    expect(detectFinancialAnomalies(sampleSoe, blankFinancial, null, null)).toEqual([]);
+    const unchecked = listUncheckedDiagnostics(blankFinancial, null, null).join(' | ');
+    expect(unchecked).toContain('Audit opinion: not reported');
+    expect(unchecked).toContain('Negative equity: total equity not reported');
+    expect(unchecked).toContain('Fiscal dependence');
+  });
+
+  it('flags unaudited accounts as information only', () => {
+    const flags = detectFinancialAnomalies(sampleSoe, { ...blankFinancial, audit_opinion: 'Unaudited' });
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toMatchObject({ code: 'AUDIT_OPINION_RISK', severity: 'info' });
+  });
+
+  it('skips nulls in peer medians, reports the count, and excludes part-year rows', () => {
+    const peer: SoeMaster = { ...sampleSoe, soe_id: 'peer-a' };
+    const partYear: SoeMaster = { ...sampleSoe, soe_id: 'peer-b' };
+    const benchmarks = computeSectorPeerBenchmarks(
+      'Power',
+      2025,
+      [sampleSoe, peer, partYear],
+      [
+        baseFinancial,
+        { ...baseFinancial, soe_id: 'peer-a', payroll_expense_pkr_m: null },
+        { ...baseFinancial, soe_id: 'peer-b', period_type: '9M', payroll_expense_pkr_m: 900 },
+      ],
+      [],
+    );
+    expect(benchmarks.peerCount).toBe(2);
+    expect(benchmarks.payrollToRevenuePct).toEqual({ count: 1, median: 30, p75: 30 });
+    expect(benchmarks.subsidyDependencePct).toEqual({ count: 0, median: null, p75: null });
   });
 });

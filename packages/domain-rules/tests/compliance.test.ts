@@ -22,6 +22,9 @@ const baseSoe: SoeMaster = {
   in_pswf_schedule_i: true,
   federal_ownership_pct: 75.6,
   cmu_triage_tier: 'Green',
+  incorporation: null,
+  source_doc_id: 'TEST',
+  source_page: 1,
 };
 
 const baseGov: GovernanceCompliance = {
@@ -56,31 +59,33 @@ const baseMacro: MacroFrdlaParams = {
   total_risk_weighted_guarantee_stock_pkr_b: 4500,
   ppp_contingent_exposure_pkr_b: 400,
   source_doc_id: 'TEST',
+  total_public_debt_pkr_b: null,
+  total_guarantee_stock_pkr_b: 4500,
+  field_sources: {},
 };
 
 describe('evaluateComplianceGate', () => {
-  it('escalates Sec. 22(2) veto check when reserved board agenda items are present', () => {
+  it('escalates the Sec. 22(2) special majority when reserved board agenda items are present', () => {
     const res = evaluateComplianceGate({
       actionType: 'Board_Agenda',
-      soe: baseSoe,
+      soe: { ...baseSoe, in_pswf_schedule_i: false },
       governance: baseGov,
       boardAgendaItems: ['CEO_Appointment_Removal', 'Annual_Budget'],
     });
-    expect(res.requiresNomineeVetoCheck).toBe(true);
-    expect(res.overallStatus).toBe('ESCALATE_VETO');
+    expect(res.requiresSpecialMajority).toBe(true);
+    expect(res.overallStatus).toBe('ESCALATE_SPECIAL_MAJORITY');
     const gate = res.gates.find((g) => g.gateId === 'SOE-ACT-S22-2');
-    expect(gate?.status).toBe('ESCALATE_VETO');
+    expect(gate?.status).toBe('ESCALATE_SPECIAL_MAJORITY');
   });
 
-  it('fails Sec. 7 & Schedule II gate when PSO subsidy lacks signed agreement', () => {
+  it('warns on the Sec. 7 & Schedule II gate when PSO subsidy lacks signed agreement', () => {
     const res = evaluateComplianceGate({
       actionType: 'PSO_Subsidy',
       soe: { ...baseSoe, in_pswf_schedule_i: false, ifrs_regime: 'SECP_IFRS' },
       governance: { ...baseGov, pso_agreement_signed: 'No' },
     });
     const psoGate = res.gates.find((g) => g.gateId === 'SOE-ACT-S7-PSO');
-    expect(psoGate?.status).toBe('FAIL');
-    expect(res.overallStatus).toBe('FAIL');
+    expect(psoGate?.status).toBe('WARNING');
   });
 
   it('applies exact Oct 2, 2026 IFRS regime carve-outs (SBP_BCO1962, AGP_Statutory, SECP_IFRS)', () => {
@@ -106,19 +111,6 @@ describe('evaluateComplianceGate', () => {
       governance: baseGov,
     });
     expect(secp.gates.some((g) => g.gateId === 'SOE-POL-P31-SECP')).toBe(true);
-  });
-
-  it('blocks PSWF Schedule-I guarantee actions under Sec. 5 of 2026 Amendment Bill', () => {
-    const res = evaluateComplianceGate({
-      actionType: 'Sovereign_Guarantee',
-      soe: baseSoe, // in_pswf_schedule_i: true
-      governance: baseGov,
-      macro: baseMacro,
-      proposedGuarantee: { amountPkrB: 100 },
-    });
-    const pswfGate = res.gates.find((g) => g.gateId === 'PSWF-2026-S5');
-    expect(pswfGate?.status).toBe('FAIL');
-    expect(res.overallStatus).toBe('FAIL');
   });
 
   it('matches internal Finance Division circulars, boosts precedence, and flags Restricted sensitivity', () => {
@@ -149,5 +141,68 @@ describe('evaluateComplianceGate', () => {
     expect(res.matchedCirculars).toHaveLength(1);
     expect(res.matchedCirculars[0]?.precedenceBoost).toBeGreaterThanOrEqual(4);
     expect(res.gates.some((g) => g.sourceLayer === 'internal_om' && g.sensitivity === 'Restricted')).toBe(true);
+  });
+});
+
+describe('missing data or unverified rule text never passes', () => {
+  it('does not PASS when there is no governance record', () => {
+    const res = evaluateComplianceGate({ actionType: 'PSO_Subsidy', soe: { ...baseSoe, in_pswf_schedule_i: false }, governance: null });
+    const pso = res.gates.find((g) => g.gateId === 'SOE-ACT-S7-PSO');
+    expect(pso?.status).toBe('NOT_CHECKED');
+    expect(pso?.missingInputs).toContain('PSO agreement status');
+    const ifrs = res.gates.find((g) => g.gateId === 'SOE-POL-P31-SBP');
+    expect(ifrs?.status).toBe('NOT_CHECKED');
+    expect(res.gates.some((g) => g.status === 'PASS')).toBe(false);
+    expect(res.overallStatus).not.toBe('PASS');
+    expect(res.isComplete).toBe(false);
+  });
+
+  it('names a missing IFRS regime and Schedule I status', () => {
+    const res = evaluateComplianceGate({
+      actionType: 'Portfolio_Review',
+      soe: { ...baseSoe, ifrs_regime: null, in_pswf_schedule_i: null },
+      governance: baseGov,
+    });
+    const ifrs = res.gates.find((g) => g.gateId === 'SOE-POL-P31');
+    expect(ifrs?.status).toBe('NOT_CHECKED');
+    expect(ifrs?.missingInputs).toContain('IFRS regime');
+    expect(ifrs?.missingInputs).toContain('SWF Act Schedule I status');
+    expect(res.overallStatus).toBe('NOT_CHECKED');
+  });
+
+  it('reports the FRDLA gate as not checked when GDP is missing', () => {
+    const res = evaluateComplianceGate({
+      actionType: 'Sovereign_Guarantee',
+      soe: { ...baseSoe, in_pswf_schedule_i: false },
+      macro: { ...baseMacro, nominal_gdp_pkr_b: null },
+      proposedGuarantee: { amountPkrB: 10 },
+    });
+    const gate = res.gates.find((g) => g.gateId === 'FRDLA-2005-S3');
+    expect(gate?.status).toBe('NOT_CHECKED');
+    expect(gate?.finding).toContain('nominal GDP not reported');
+  });
+
+  it('keeps a FRDLA gate when no macro record exists at all', () => {
+    const res = evaluateComplianceGate({ actionType: 'Sovereign_Guarantee', soe: baseSoe });
+    expect(res.gates.find((g) => g.gateId === 'FRDLA-2005-S3')?.status).toBe('NOT_CHECKED');
+  });
+
+  it('says so when a desk-scoped rule cannot be matched for an unassigned entity', () => {
+    const res = evaluateComplianceGate({
+      actionType: 'Portfolio_Review',
+      soe: { ...baseSoe, cf_desk: null },
+      customRules: [
+        {
+          rule_id: 'R1',
+          title: 'Desk rule',
+          description: 'Desk scoped',
+          severity: 'fail',
+          applicable_desks: ['CF-IV'],
+          applicable_soes: [],
+          sensitivity: 'Internal',
+        },
+      ],
+    });
+    expect(res.gates.find((g) => g.gateId === 'INTERNAL-DESK-SCOPE')?.status).toBe('NOT_CHECKED');
   });
 });

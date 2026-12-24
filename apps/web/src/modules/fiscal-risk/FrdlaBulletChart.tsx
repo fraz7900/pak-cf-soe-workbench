@@ -5,22 +5,44 @@ export interface BulletThresholdMetric {
   readonly id: string;
   readonly label: string;
   readonly sublabel: string;
-  readonly baselineValue: number;
-  readonly proposedValue: number;
+  /** null values mean the ceiling cannot be checked; see unavailableReason. */
+  readonly baselineValue: number | null;
+  readonly proposedValue: number | null;
   readonly capValue: number;
   readonly domainMax: number;
   readonly valueUnit: string;
-  readonly baselinePkrB: number;
+  readonly baselinePkrB: number | null;
   readonly proposedAdditionPkrB: number;
-  readonly headroomPkrB: number;
+  readonly headroomPkrB: number | null;
   readonly status: FrdlaStatus;
+  readonly statusLabel: string;
+  readonly unavailableReason?: string | null;
   readonly previewValuePct?: number | null;
   readonly previewLabel?: string | null;
-  readonly previewStatus?: FrdlaStatus | null;
+  readonly previewStatus?: string | null;
 }
 
 interface FrdlaBulletChartProps {
   readonly metrics: readonly BulletThresholdMetric[];
+}
+
+function UnavailableMetric({ metric }: { readonly metric: BulletThresholdMetric }) {
+  return (
+    <div className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-[12px] font-semibold text-[#0F172A]">{metric.label}</span>
+        <span
+          className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${getFrdlaStatusStyle(metric.status).badgeClass}`}
+        >
+          {metric.statusLabel}
+        </span>
+      </div>
+      <p className="mt-1 text-[11px] text-[#475569]">
+        Cannot be checked against the {metric.capValue.toFixed(1)}% GDP cap:{' '}
+        {metric.unavailableReason ?? 'required figure not reported'}.
+      </p>
+    </div>
+  );
 }
 
 export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
@@ -39,26 +61,32 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
           metrics
             .map(
               (m) =>
-                `${m.label} ${m.proposedValue.toFixed(2)}${m.valueUnit} of ${m.capValue.toFixed(1)}${m.valueUnit} cap, ${m.status}`,
+                m.proposedValue === null
+                  ? `${m.label} unavailable`
+                  : `${m.label} ${m.proposedValue.toFixed(2)}${m.valueUnit} of ${m.capValue.toFixed(1)}${m.valueUnit} cap, ${m.statusLabel}`,
             )
             .join('. ')}
       </div>
 
       {metrics.map((metric) => {
         const style = getFrdlaStatusStyle(metric.status);
+        const { baselineValue, proposedValue, headroomPkrB } = metric;
+        if (baselineValue === null || proposedValue === null || headroomPkrB === null) {
+          return <UnavailableMetric key={metric.id} metric={metric} />;
+        }
         const cap = Math.max(metric.capValue, 0.001);
         const domainMax = Math.max(metric.domainMax, cap);
-        const baseUtilPct = (metric.baselineValue / cap) * 100;
-        const postUtilPct = (metric.proposedValue / cap) * 100;
+        const baseUtilPct = (baselineValue / cap) * 100;
+        const postUtilPct = (proposedValue / cap) * 100;
 
         const band70 = Math.min(100, ((cap * 0.7) / domainMax) * 100);
         const band85 = Math.min(100, ((cap * 0.85) / domainMax) * 100);
         const band100 = Math.min(100, (cap / domainMax) * 100);
 
-        const baseW = Math.min(100, Math.max(0, (metric.baselineValue / domainMax) * 100));
+        const baseW = Math.min(100, Math.max(0, (baselineValue / domainMax) * 100));
         const addW = Math.max(
           0,
-          Math.min(100 - baseW, ((metric.proposedValue - metric.baselineValue) / domainMax) * 100),
+          Math.min(100 - baseW, ((proposedValue - baselineValue) / domainMax) * 100),
         );
 
         const isPreviewing =
@@ -66,7 +94,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
         const previewPosPct = isPreviewing
           ? Math.min(99, Math.max(1, (metric.previewValuePct! / domainMax) * 100))
           : 0;
-        const deltaPp = isPreviewing ? metric.previewValuePct! - metric.proposedValue : 0;
+        const deltaPp = isPreviewing ? metric.previewValuePct! - proposedValue : 0;
         const deltaSign = deltaPp >= 0 ? '+' : '';
 
         return (
@@ -82,14 +110,14 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[12px] font-semibold tabular-nums text-[#0F172A]">
-                  {metric.proposedValue.toFixed(2)}
+                  {proposedValue.toFixed(2)}
                   {metric.valueUnit} / {metric.capValue.toFixed(1)}
                   {metric.valueUnit}
                 </span>
                 <span
                   className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${style.badgeClass}`}
                 >
-                  {metric.status}
+                  {metric.statusLabel}
                 </span>
               </div>
             </div>
@@ -144,7 +172,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               <div
                 className="absolute inset-y-0 w-px bg-[#B45309]"
                 style={{ left: `${band85}%` }}
-                title="85% warning threshold"
+                title="85% warning threshold (tool policy, not law)"
               />
 
               {/* 100% Statutory cap vertical threshold marker */}
@@ -178,11 +206,11 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               </span>
               <span
                 className={`font-mono text-[10.5px] font-medium tabular-nums ${
-                  metric.headroomPkrB < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
+                  headroomPkrB < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
                 }`}
               >
-                {metric.headroomPkrB < 0 ? 'Breach: ' : 'Headroom: '}
-                {formatPkrBDirect(Math.abs(metric.headroomPkrB))}
+                {headroomPkrB < 0 ? 'Breach: ' : 'Headroom: '}
+                {formatPkrBDirect(Math.abs(headroomPkrB))}
               </span>
             </div>
           </div>
@@ -205,7 +233,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-2.5 w-px bg-[#B45309]" />
-          85% Warn Line
+          85% Warn Line (tool policy)
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-2.5 w-0.5 bg-[#B91C1C]" />

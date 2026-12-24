@@ -12,48 +12,66 @@ from etl.models import (
     SoeMaster,
 )
 
-BALANCE_SHEET_TOLERANCE_RATIO = 0.01
-FISCAL_FLOW_TOLERANCE_PKR_M = 0.5
+STATEMENT_TOLERANCE_PKR_M = 2.0
+FISCAL_FLOW_TOLERANCE_PKR_M = 2.0
 
 
-def compute_net_fiscal_support_pkr_m(flow: FiscalFlow) -> float:
-    """Compute net exchequer support: outflows minus inflows (PKR millions)."""
+def compute_net_fiscal_support_pkr_m(flow: FiscalFlow) -> float | None:
+    """Net exchequer support (PKR millions), or None when any input is not reported.
+
+    Outflows (subsidies, grants, equity, government loans) minus inflows
+    (other tax contribution, taxes, dividends, markup accrued).
+    """
     outflows = (
-        flow.subsidy_tds_pkr_m
-        + flow.subsidy_commodity_pkr_m
-        + flow.subsidy_other_pkr_m
-        + flow.grants_pkr_m
-        + flow.equity_injection_pkr_m
-        + flow.cdl_disbursed_pkr_m
-        + flow.guarantee_called_pkr_m
+        flow.subsidies_pkr_m,
+        flow.grants_pkr_m,
+        flow.equity_injection_pkr_m,
+        flow.govt_loans_pkr_m,
     )
     inflows = (
-        flow.dividends_paid_pkr_m
-        + flow.taxes_paid_pkr_m
-        + flow.cdl_principal_repaid_pkr_m
-        + flow.cdl_markup_paid_pkr_m
-        + flow.guarantee_fee_paid_pkr_m
+        flow.other_tax_contribution_pkr_m,
+        flow.taxes_paid_pkr_m,
+        flow.dividends_paid_pkr_m,
+        flow.markup_accrued_pkr_m,
     )
-    return round(outflows - inflows, 2)
+    if any(value is None for value in (*outflows, *inflows)):
+        return None
+    return round(sum(outflows) - sum(inflows), 2)
+
+
+def _mismatch(record: FinancialAnnual, label: str, shown: float, computed: float) -> list[str]:
+    if abs(shown - computed) <= STATEMENT_TOLERANCE_PKR_M:
+        return []
+    return [
+        f"{label} identity failed for {record.soe_id} FY{record.fiscal_year}: "
+        f"shown={shown:.2f}, computed={computed:.2f}"
+    ]
 
 
 def validate_balance_sheet_identity(record: FinancialAnnual) -> list[str]:
-    """Check |Assets - (Liabilities + Equity)| / max(Assets, 1) <= 0.01."""
-    lhs = record.total_assets_pkr_m
-    rhs = record.total_liabilities_pkr_m + record.total_equity_pkr_m
-    denom = max(abs(lhs), 1.0)
-    rel_diff = abs(lhs - rhs) / denom
-    if rel_diff > BALANCE_SHEET_TOLERANCE_RATIO:
-        return [
-            f"Balance sheet identity failed for {record.soe_id} FY{record.fiscal_year}: "
-            f"assets={lhs:.2f}, liabilities+equity={rhs:.2f}, rel_diff={rel_diff:.4%}"
-        ]
-    return []
+    """Check assets = liabilities + equity, to within rounding."""
+    assets = record.total_assets_pkr_m
+    liabilities = record.total_liabilities_pkr_m
+    equity = record.total_equity_pkr_m
+    if assets is None or liabilities is None or equity is None:
+        return []
+    return _mismatch(record, "Balance sheet", assets, liabilities + equity)
+
+
+def validate_income_statement_identity(record: FinancialAnnual) -> list[str]:
+    """Check profit before tax - tax = net profit, where all three are reported."""
+    pbt, tax = record.profit_before_tax_pkr_m, record.tax_expense_pkr_m
+    net = record.net_profit_pkr_m
+    if pbt is None or tax is None or net is None:
+        return []
+    return _mismatch(record, "Net profit", net, pbt - tax)
 
 
 def validate_fiscal_flow_reconciliation(flow: FiscalFlow) -> list[str]:
     """Check stored net_fiscal_support_pkr_m matches computed outflows - inflows."""
     expected = compute_net_fiscal_support_pkr_m(flow)
+    if expected is None or flow.net_fiscal_support_pkr_m is None:
+        return []
     diff = abs(flow.net_fiscal_support_pkr_m - expected)
     if diff > FISCAL_FLOW_TOLERANCE_PKR_M:
         return [
@@ -138,6 +156,7 @@ def validate_all_records(
     )
     for fin in financials:
         errors.extend(validate_balance_sheet_identity(fin))
+        errors.extend(validate_income_statement_identity(fin))
     for flow in fiscal_flows:
         errors.extend(validate_fiscal_flow_reconciliation(flow))
     return errors

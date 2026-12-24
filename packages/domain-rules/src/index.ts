@@ -1,7 +1,16 @@
 export * from './schema.js';
+export * from './values.js';
 export * from './merge.js';
 export * from './ratios.js';
+export * from './anomalies.js';
 export * from './frdla.js';
+export * from './stress.js';
 export * from './compliance.js';
+export { reservedAgendaItems } from './soeActGates.js';
+export { PSWF_SOE_ID } from './gates.js';
 export * from './search.js';
 export * from './analyst.js';
+export { findFlow, latestFinancialYear, scopeToDesk, selectYearFlows, type DeskScope } from './analystData.js';
+export { fiscalYearOf, frdlaReading } from './fiscalGates.js';
+export * from './statuteTexts.js';
+export * from './coverage.js';

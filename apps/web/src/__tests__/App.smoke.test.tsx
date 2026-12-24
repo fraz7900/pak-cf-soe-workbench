@@ -140,10 +140,10 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     expect(amountInput.value).toBe(committedAmount);
     fireEvent.mouseLeave(severePresetBtn);
 
-    // 5. Statement Audit loads sample FY26 DISCO statement
+    // 5. Statement Audit loads the fictitious example statement
     fireEvent.click(screen.getByRole('button', { name: /Statement Audit/i }));
     const loadSampleBtn = await screen.findByRole('button', {
-      name: /Load sample FY26 DISCO statement/i,
+      name: /Load fictitious example statement/i,
     });
     fireEvent.click(loadSampleBtn);
     await waitFor(() => {
@@ -157,5 +157,36 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     await waitFor(() => {
       expect(screen.getByText(/Internal circulars/i)).toBeInTheDocument();
     });
+  });
+
+  it('shows unavailable states, not zeros, for a year without national figures', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'FY23' }));
+    fireEvent.click(screen.getByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+
+    // FY2023 has national GDP and stock, but no document gives that year's new guarantees.
+    expect((await screen.findAllByText(/Cannot be checked against/i)).length).toBe(1);
+    for (const label of [/USD\/PKR dep\./, /KIBOR shock/, /SOFR shock/]) {
+      expect(screen.getByRole('slider', { name: label })).toBeDisabled();
+    }
+    expect(screen.getByRole('slider', { name: /CDL default rate/ })).toBeEnabled();
+  });
+
+  it('does not test or forward a guarantee proposal without an amount', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+
+    expect((await screen.findAllByText(/Baseline only/i)).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Apply proposal to ECC brief/i })).toBeDisabled();
+  });
+
+  it('opens a gate clause in the rulebook and says when its date is not established', async () => {
+    render(<App />);
+    const links = await screen.findAllByRole('button', { name: 'SOE-POL-ANNEX6-INTERNAL-AUDIT' });
+    fireEvent.click(links[0]!);
+
+    expect(await screen.findByDisplayValue('SOE-POL-ANNEX6-INTERNAL-AUDIT')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Insert citation into draft/i })).toHaveLength(1);
+    expect(screen.getByText(/Eff\. date not established/)).toBeInTheDocument();
   });
 });

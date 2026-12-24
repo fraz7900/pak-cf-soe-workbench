@@ -11,7 +11,8 @@ export interface SearchHit {
   readonly snippet: string;
   readonly sensitivity: 'Public' | SensitivityLevel;
   readonly score: number;
-  readonly effectiveDate: string;
+  /** Null when the source does not establish a date. */
+  readonly effectiveDate: string | null;
   readonly precedenceRank: number;
 }
 
@@ -33,13 +34,13 @@ interface IndexedDoc {
 }
 
 const DOMAIN_SYNONYMS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/\bveto\b/gi, 'three-fourth nominee director section 22'],
+  [/\bveto\b/gi, 'three-fourth majority nominee director section 22'],
   [/\bifrs\b/gi, 'secp sbp paragraph 31 section 225'],
   [/\bceiling\b/gi, 'frdla 2% 10% guarantee cap'],
   [/\bcap\b/gi, 'frdla 2% 10% ceiling'],
   [/\bpso\b/gi, 'schedule ii written agreement public service obligation'],
-  [/\bpswf\b/gi, 'schedule i section 5 prohibition'],
-  [/\baudit\b/gi, 'internal audit sections 19-20 committee'],
+  [/\bpswf\b/gi, 'sovereign wealth fund schedule i section 31 collateral section 50 exemption'],
+  [/\baudit\b/gi, 'internal audit paragraph 31 annexure 6 audit committee section 21'],
   [/\bguarantee\b/gi, 'frdla contingent liability pfm'],
 ];
 
@@ -107,7 +108,8 @@ export function buildLegalSearchIndex(
       body: `${clause.text} ${clause.amendment_note ?? ''}`.trim(),
       tags: clause.trigger_tags.join(' '),
       sensitivity: 'Public',
-      effectiveDate: clause.effective_date,
+      // The index field is a string; an empty value stands for an unestablished date.
+      effectiveDate: clause.effective_date ?? '',
       precedenceRank: clause.precedence_rank,
     });
   }
@@ -204,7 +206,7 @@ export function searchLegalCorpus(
       snippet: buildSnippet(doc.body),
       sensitivity,
       score: Math.round(adjustedScore * 1000) / 1000,
-      effectiveDate: doc.effectiveDate,
+      effectiveDate: doc.effectiveDate || null,
       precedenceRank: doc.precedenceRank,
     };
   });

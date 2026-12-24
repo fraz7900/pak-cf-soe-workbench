@@ -606,6 +606,10 @@ export function PrivateVaultModule({
                 <h3 className="text-[12px] font-semibold text-[#0F172A]">
                   Add custom desk compliance rule
                 </h3>
+                <p className="text-[11px] text-[#475569]">
+                  No verified entity-to-desk assignment exists, so desk-scoped rules are shown in
+                  briefs as not checked.
+                </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <input
                     type="text"
@@ -621,7 +625,7 @@ export function PrivateVaultModule({
                   >
                     <option value="warning">Warning</option>
                     <option value="fail">Fail</option>
-                    <option value="pass">Pass / Info</option>
+                    <option value="pass">Info (not auto-checked)</option>
                   </select>
                   <select
                     value={ruleDesk}

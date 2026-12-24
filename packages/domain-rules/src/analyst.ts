@@ -1,21 +1,46 @@
 import {
+  detectFinancialAnomalies,
+  listUncheckedDiagnostics,
+  type AnomalyFlag,
+} from './anomalies.js';
+import {
+  findFlow,
+  findFullYear,
+  latestFinancialYear,
+  periodNotes,
+  offRecordNotes,
+  scanPortfolio,
+  scopeToDesk,
+  selectMacro,
+} from './analystData.js';
+import {
+  buildSections,
+  executiveSummary,
+  fmtRatio,
+  facilityTable,
+  frdlaTable,
+  ratioTable,
+  renderMarkdown,
+  sourceCitations,
+} from './briefContent.js';
+import {
   evaluateComplianceGate,
   type BoardAgendaItem,
   type ComplianceActionType,
   type ComplianceGateResult,
+  type FundAssetUse,
 } from './compliance.js';
 import type { ProposedGuaranteeInput } from './frdla.js';
 import type { MergedWorkbenchDataset, RecordProvenance } from './merge.js';
 import {
   computeFinancialRatios,
   computeSectorPeerBenchmarks,
-  detectFinancialAnomalies,
-  type AnomalyFlag,
   type FinancialRatios,
   type SectorPeerBenchmarks,
 } from './ratios.js';
-import type { CfDesk, FinancialAnnual, FiscalFlow, GovernanceCompliance, SoeMaster } from './schema.js';
+import type { CfDesk, FinancialAnnual, FiscalFlow, MacroFrdlaParams, SoeMaster } from './schema.js';
 import { buildLegalSearchIndex, searchLegalCorpus, type SearchHit } from './search.js';
+import { periodLabel } from './values.js';
 
 export type MissionType = 'ecc_summary' | 'board_brief' | 'statement_audit' | 'desk_brief';
 
@@ -23,7 +48,8 @@ export type AnalystVerdict =
   | 'SUPPORTED'
   | 'CONDITIONALLY_SUPPORTED'
   | 'NOT_SUPPORTED'
-  | 'ESCALATE_NOMINEE_VETO';
+  | 'ESCALATE_SPECIAL_MAJORITY'
+  | 'NOT_DETERMINED';
 
 export interface AuditStep {
   readonly step: number;
@@ -61,12 +87,16 @@ export interface AnalystMissionRequest {
   readonly missionType: MissionType;
   readonly soeId?: string;
   readonly desk?: CfDesk;
+  /** Year of the financial statements. Defaults to the latest full year on record. */
   readonly fiscalYear?: number;
+  /** Year of the FRDLA figures. Defaults to the latest year with GDP, flow and stock. */
+  readonly macroFiscalYear?: number;
   readonly date?: string;
   readonly actionType?: ComplianceActionType;
   readonly boardAgendaItems?: readonly BoardAgendaItem[];
   readonly proposedGuarantee?: ProposedGuaranteeInput;
   readonly isUncompensatedMandate?: boolean;
+  readonly fundAssetUse?: FundAssetUse;
   readonly customFinancial?: FinancialAnnual;
   readonly queryKeywords?: readonly string[];
 }
@@ -78,19 +108,11 @@ export interface AnalystResult {
   readonly ratios: FinancialRatios | null;
   readonly peerBenchmarks: SectorPeerBenchmarks | null;
   readonly anomalies: readonly AnomalyFlag[];
+  /** Diagnostics that could not be run on the available data. */
+  readonly uncheckedDiagnostics: readonly string[];
   readonly compliance: ComplianceGateResult;
   readonly legalHits: readonly SearchHit[];
   readonly brief: ComposedBrief;
-}
-
-function fmtNum(val: number | null, suffix = '', decimals = 2): string {
-  if (val === null || !Number.isFinite(val)) return 'N/A';
-  return `${val.toFixed(decimals)}${suffix}`;
-}
-
-function fmtPkrM(val: number): string {
-  if (!Number.isFinite(val)) return 'N/A';
-  return `PKR ${val.toLocaleString('en-US', { maximumFractionDigits: 1 })}M`;
 }
 
 function defaultActionForMission(mission: MissionType, reqAction?: ComplianceActionType): ComplianceActionType {
@@ -123,12 +145,24 @@ function missionDisplayTitle(mission: MissionType): string {
 function deriveVerdict(
   compliance: ComplianceGateResult,
   anomalies: readonly AnomalyFlag[],
+  unchecked: readonly string[],
 ): AnalystVerdict {
-  if (compliance.requiresNomineeVetoCheck || compliance.overallStatus === 'ESCALATE_VETO') {
-    return 'ESCALATE_NOMINEE_VETO';
-  }
   if (compliance.overallStatus === 'FAIL') {
     return 'NOT_SUPPORTED';
+  }
+  if (compliance.requiresSpecialMajority) {
+    return 'ESCALATE_SPECIAL_MAJORITY';
+  }
+  // Rules that were all switched off decide nothing.
+  const assessed = compliance.gates.some((g) => g.sourceLayer === 'public_statute' && g.status !== 'NOT_APPLICABLE');
+  if (!assessed) return 'NOT_DETERMINED';
+  // A rule set aside with a point still open (e.g. the voting rule) decides nothing.
+  if (compliance.gates.some((g) => g.status === 'NOT_APPLICABLE' && g.missingInputs.length > 0)) {
+    return 'NOT_DETERMINED';
+  }
+  // Skipped checks never produce a supportive verdict, conditional or otherwise.
+  if (!compliance.isComplete || compliance.overallStatus === 'NOT_CHECKED' || unchecked.length > 0) {
+    return 'NOT_DETERMINED';
   }
   const hasCriticalAnomaly = anomalies.some((a) => a.severity === 'critical');
   if (compliance.overallStatus === 'WARNING' || hasCriticalAnomaly || compliance.requiredActions.length > 0) {
@@ -137,53 +171,183 @@ function deriveVerdict(
   return 'SUPPORTED';
 }
 
-function renderMarkdown(brief: Omit<ComposedBrief, 'markdown'>): string {
-  const lines: string[] = [
-    `**GOVERNMENT OF PAKISTAN**`,
-    `**FINANCE DIVISION (CORPORATE FINANCE WING)**`,
-    '',
-    `# ${brief.title}`,
-    `- **File Ref:** ${brief.fileRef}`,
-    `- **Date:** ${brief.date}`,
-    `- **Desk:** ${brief.desk}`,
-    `- **Subject:** ${brief.subject}`,
-    '',
-    `## Executive Summary`,
-    brief.executiveSummary,
-    '',
-  ];
-
-  for (const sec of brief.sections) {
-    lines.push(`## ${sec.heading}`);
-    lines.push(sec.body);
-    lines.push('');
-  }
-
-  for (const tbl of brief.tables) {
-    lines.push(`### ${tbl.title}`);
-    lines.push(`| ${tbl.headers.join(' | ')} |`);
-    lines.push(`| ${tbl.headers.map(() => '---').join(' | ')} |`);
-    for (const row of tbl.rows) {
-      lines.push(`| ${row.join(' | ')} |`);
-    }
-    lines.push('');
-  }
-
-  if (brief.citations.length > 0) {
-    lines.push(`## Statutory & Circular Citations`);
-    for (const cite of brief.citations) {
-      lines.push(`- ${cite}`);
-    }
-    lines.push('');
-  }
-
-  return lines.join('\n');
+interface MissionData {
+  readonly isPortfolio: boolean;
+  readonly fiscalYear: number | null;
+  readonly periodType: FinancialAnnual['period_type'];
+  readonly macro: MacroFrdlaParams | null;
+  readonly soe: SoeMaster | null;
+  readonly financial: FinancialAnnual | null;
+  readonly flow: FiscalFlow | null;
+  readonly customFinancial: FinancialAnnual | undefined;
+  readonly proposedGuarantee: ProposedGuaranteeInput | undefined;
+  /** Inputs that belong to another entity and were not used. */
+  readonly rejected: readonly string[];
 }
 
-function pickLatestYear(dataset: MergedWorkbenchDataset, requested?: number): number {
-  if (requested !== undefined) return requested;
-  const years = dataset.macro_frdla_params.map((m) => m.fiscal_year);
-  return years.length > 0 ? Math.max(...years) : 2025;
+/** Entity-specific inputs are used only for the entity they belong to. */
+function acceptEntityInputs(
+  request: AnalystMissionRequest,
+  soe: SoeMaster | null,
+  isPortfolio: boolean,
+): Pick<MissionData, 'customFinancial' | 'proposedGuarantee' | 'rejected'> {
+  if (isPortfolio) return { customFinancial: undefined, proposedGuarantee: undefined, rejected: [] };
+  const custom = request.customFinancial;
+  const proposal = request.proposedGuarantee;
+  const customOk = custom !== undefined && custom.soe_id === soe?.soe_id;
+  const proposalOk = proposal !== undefined && (!proposal.soeId || proposal.soeId === soe?.soe_id);
+  const target = soe?.short_name ?? 'this brief';
+  return {
+    customFinancial: customOk ? custom : undefined,
+    proposedGuarantee: proposalOk ? proposal : undefined,
+    rejected: [
+      ...(custom && !customOk ? [`Uploaded statement for "${custom.soe_id}" not used: it does not belong to ${target}`] : []),
+      ...(proposal && !proposalOk ? [`Proposed guarantee for "${proposal.soeId}" not used: it does not belong to ${target}`] : []),
+    ],
+  };
+}
+
+function selectMissionData(
+  request: AnalystMissionRequest,
+  dataset: MergedWorkbenchDataset,
+): MissionData {
+  const isPortfolio = request.missionType === 'desk_brief';
+  const soe =
+    !isPortfolio && request.soeId
+      ? (dataset.soes_master.find((s) => s.soe_id === request.soeId) ?? null)
+      : null;
+  const inputs = acceptEntityInputs(request, soe, isPortfolio);
+  const custom = inputs.customFinancial;
+  const fiscalYear =
+    custom?.fiscal_year ??
+    request.fiscalYear ??
+    latestFinancialYear(dataset.financials_annual, soe?.soe_id);
+  const periodType = custom?.period_type ?? 'FY';
+  const onRecord = soe && fiscalYear !== null;
+  return {
+    ...inputs,
+    isPortfolio,
+    fiscalYear,
+    periodType,
+    macro: selectMacro(dataset, request.macroFiscalYear),
+    soe,
+    financial: custom ?? (onRecord ? findFullYear(dataset, soe.soe_id, fiscalYear) : null),
+    flow: onRecord ? findFlow(dataset, soe.soe_id, fiscalYear, periodType) : null,
+  };
+}
+
+interface Diagnostics {
+  readonly ratios: FinancialRatios | null;
+  readonly peerBenchmarks: SectorPeerBenchmarks | null;
+  readonly anomalies: readonly AnomalyFlag[];
+  readonly unchecked: readonly string[];
+  readonly scopeNotes: readonly string[];
+  readonly anyTestRun?: boolean;
+  readonly omittedFlags?: number;
+  readonly audit: Omit<AuditStep, 'step'> | null;
+}
+
+const NO_DIAGNOSTICS: Diagnostics = {
+  ratios: null,
+  peerBenchmarks: null,
+  anomalies: [],
+  unchecked: [],
+  scopeNotes: [],
+  audit: null,
+};
+
+function entityDiagnostics(
+  dataset: MergedWorkbenchDataset,
+  data: MissionData,
+): Diagnostics {
+  const { financial, flow, soe } = data;
+  if (!financial) {
+    const year = data.fiscalYear === null ? 'any year' : `FY${data.fiscalYear}`;
+    return {
+      ...NO_DIAGNOSTICS,
+      unchecked: [`All financial diagnostics: no full-year statement for ${year}`],
+      scopeNotes: soe ? offRecordNotes(dataset, soe.soe_id, data.fiscalYear) : [],
+    };
+  }
+  const ratios = computeFinancialRatios(financial, flow);
+  const peerBenchmarks = soe
+    ? computeSectorPeerBenchmarks(soe.sector, financial.fiscal_year, dataset.soes_master, dataset.financials_annual, dataset.fiscal_flows, soe.soe_id)
+    : null;
+  const anomalies = soe ? detectFinancialAnomalies(soe, financial, flow, peerBenchmarks) : [];
+  const provenance: RecordProvenance =
+    data.customFinancial || financial.data_status === 'internal_overlay' ? 'internal_overlay' : 'public';
+  return {
+    ratios,
+    peerBenchmarks,
+    anomalies,
+    unchecked: listUncheckedDiagnostics(financial, flow, peerBenchmarks),
+    scopeNotes: [
+      ...(soe ? periodNotes(dataset, soe.soe_id, financial.fiscal_year, financial.period_type) : []),
+      ...(financial.source_note ? [`Note on the FY${financial.fiscal_year} statement: ${financial.source_note}`] : []),
+    ],
+    anyTestRun:
+      Boolean(financial.audit_opinion) ||
+      Object.entries(ratios).some(([key, value]) => typeof value === 'number' && key !== 'fiscal_year'),
+    audit: {
+      tool: 'ratios.computeFinancialRatios & detectFinancialAnomalies',
+      inputsSummary: `${financial.soe_id} FY${financial.fiscal_year}${data.customFinancial ? ' (custom upload)' : ''}`,
+      outputsSummary: `DSCR=${fmtRatio(ratios.dscr, 'x')}, ICR=${fmtRatio(ratios.interestCoverage, 'x')}, CR=${fmtRatio(ratios.currentRatio, 'x')}, anomalies=${anomalies.length}`,
+      provenance: [provenance],
+    },
+  };
+}
+
+function deskDiagnostics(
+  request: AnalystMissionRequest,
+  dataset: MergedWorkbenchDataset,
+  fiscalYear: number | null,
+): Diagnostics {
+  if (fiscalYear === null) {
+    return { ...NO_DIAGNOSTICS, unchecked: ['Portfolio scan: no full-year statement on record'] };
+  }
+  const scope = scopeToDesk(dataset.soes_master, request.desk);
+  const scan = scanPortfolio(dataset, scope.soes, fiscalYear);
+  return {
+    ...NO_DIAGNOSTICS,
+    ...scan,
+    scopeNotes: [...(scope.note ? [scope.note] : []), ...scan.notes],
+    anyTestRun: scan.scanned > 0,
+    omittedFlags: scan.omitted,
+    audit: {
+      tool: 'ratios.portfolioAnomalyScan',
+      inputsSummary: `Desk=${request.desk ?? 'all'}, SOEs=${scope.soes.length}, FY${fiscalYear}`,
+      outputsSummary: `Critical anomaly flags across the portfolio scanned: ${scan.anomalies.length}`,
+      provenance: ['public'],
+    },
+  };
+}
+
+function searchTermsFor(
+  request: AnalystMissionRequest,
+  actionType: ComplianceActionType,
+  soe: SoeMaster | null,
+): readonly string[] {
+  return [
+    ...(request.queryKeywords ?? []),
+    actionType === 'Portfolio_Review' ? 'SOE Act governance fiscal risk CMU CCoSOE' : actionType.replace(/_/g, ' '),
+    ...(request.missionType === 'desk_brief' ? [] : (request.boardAgendaItems ?? [])).map((i) => i.replace(/_/g, ' ')),
+    ...(soe?.in_pswf_schedule_i ? ['pswf'] : []),
+    ...(soe?.ifrs_regime ? [soe.ifrs_regime] : []),
+  ];
+}
+
+function runSearch(dataset: MergedWorkbenchDataset, searchTerms: readonly string[]) {
+  const searchIndex = buildLegalSearchIndex(dataset.statutory_corpus, dataset.internal_circulars);
+  const query = searchTerms.join(' ').trim() || 'SOE Act FRDLA PFM compliance';
+  const hits = searchLegalCorpus(searchIndex, query, { limit: 6 });
+  const internal = hits.filter((h) => h.sourceLayer === 'internal_om').length;
+  const audit: Omit<AuditStep, 'step'> = {
+    tool: 'search.searchLegalCorpus',
+    inputsSummary: `query="${query}"`,
+    outputsSummary: `${hits.length} ranked hits (${internal} internal OM)`,
+    provenance: internal > 0 ? ['public_statute', 'internal_overlay'] : ['public_statute'],
+  };
+  return { hits, audit };
 }
 
 /**
@@ -194,252 +358,97 @@ export function runAnalystMission(
   request: AnalystMissionRequest,
   dataset: MergedWorkbenchDataset,
 ): AnalystResult {
-  const auditTrail: AuditStep[] = [];
-  const fiscalYear = pickLatestYear(dataset, request.fiscalYear);
-  const dateStr = request.date ?? new Date().toISOString().slice(0, 10);
+  const data = selectMissionData(request, dataset);
+  const { soe: targetSoe, financial, macro } = data;
   const actionType = defaultActionForMission(request.missionType, request.actionType);
-
-  const macro =
-    dataset.macro_frdla_params.find((m) => m.fiscal_year === fiscalYear) ??
-    dataset.macro_frdla_params[dataset.macro_frdla_params.length - 1] ??
-    null;
-
-  const targetSoe: SoeMaster | null = request.soeId
-    ? dataset.soes_master.find((s) => s.soe_id === request.soeId) ?? null
-    : null;
-
-  const desk: CfDesk | 'CMU' = request.desk ?? targetSoe?.cf_desk ?? 'CMU';
-
-  const financial: FinancialAnnual | null = request.customFinancial
-    ? request.customFinancial
-    : targetSoe
-      ? dataset.financials_annual.find(
-          (f) => f.soe_id === targetSoe.soe_id && f.fiscal_year === fiscalYear && f.period_type === 'FY',
-        ) ?? null
-      : null;
-
-  const fiscalFlow: FiscalFlow | null = targetSoe
-    ? dataset.fiscal_flows.find((f) => f.soe_id === targetSoe.soe_id && f.fiscal_year === fiscalYear) ?? null
-    : null;
-
-  const governance: GovernanceCompliance | null = targetSoe
-    ? dataset.governance_compliance.find(
-        (g) => g.soe_id === targetSoe.soe_id && g.fiscal_year === fiscalYear,
-      ) ?? null
-    : null;
-
-  // Step 1: Ratios, Peer Benchmarks & Anomaly Detection
-  let ratios: FinancialRatios | null = null;
-  let peerBenchmarks: SectorPeerBenchmarks | null = null;
-  let anomalies: readonly AnomalyFlag[] = [];
-
-  if (financial) {
-    ratios = computeFinancialRatios(financial, fiscalFlow);
-    if (targetSoe) {
-      peerBenchmarks = computeSectorPeerBenchmarks(
-        targetSoe.sector,
-        fiscalYear,
-        dataset.soes_master,
-        dataset.financials_annual,
-        dataset.fiscal_flows,
-      );
-      anomalies = detectFinancialAnomalies(targetSoe, financial, fiscalFlow, peerBenchmarks);
-    }
-
-    const finProv: RecordProvenance =
-      request.customFinancial || financial.data_status === 'internal_overlay'
-        ? 'internal_overlay'
-        : 'public';
-    auditTrail.push({
-      step: auditTrail.length + 1,
-      tool: 'ratios.computeFinancialRatios & detectFinancialAnomalies',
-      inputsSummary: `${financial.soe_id} FY${financial.fiscal_year}${request.customFinancial ? ' (custom upload)' : ''}`,
-      outputsSummary: `DSCR=${fmtNum(ratios.dscr, 'x')}, ICR=${fmtNum(ratios.interestCoverage, 'x')}, CR=${fmtNum(ratios.currentRatio, 'x')}, anomalies=${anomalies.length}`,
-      provenance: [finProv],
-    });
-  } else if (request.missionType === 'desk_brief') {
-    const deskSoeIds = new Set(
-      dataset.soes_master
-        .filter((s) => (request.desk ? s.cf_desk === request.desk : true))
-        .map((s) => s.soe_id),
-    );
-    const deskAnomalies: AnomalyFlag[] = [];
-    for (const s of dataset.soes_master) {
-      if (!deskSoeIds.has(s.soe_id)) continue;
-      const fin = dataset.financials_annual.find(
-        (f) => f.soe_id === s.soe_id && f.fiscal_year === fiscalYear && f.period_type === 'FY',
-      );
-      const flow = dataset.fiscal_flows.find(
-        (f) => f.soe_id === s.soe_id && f.fiscal_year === fiscalYear,
-      );
-      if (fin) {
-        const flags = detectFinancialAnomalies(s, fin, flow, null);
-        deskAnomalies.push(...flags.filter((fl) => fl.severity === 'critical'));
-      }
-    }
-    anomalies = deskAnomalies;
-    auditTrail.push({
-      step: auditTrail.length + 1,
-      tool: 'ratios.portfolioAnomalyScan',
-      inputsSummary: `Desk=${desk}, SOEs=${deskSoeIds.size}, FY${fiscalYear}`,
-      outputsSummary: `Critical anomaly flags across desk portfolio: ${anomalies.length}`,
-      provenance: ['public'],
-    });
-  }
-
-  // Step 2: Statutory & Internal OM Compliance Gate
-  const searchTerms = [
-    ...(request.queryKeywords ?? []),
-    actionType === 'Portfolio_Review' ? 'SOE Act governance fiscal risk CMU CCoSOE' : actionType.replace(/_/g, ' '),
-    ...(request.boardAgendaItems ?? []).map((i) => i.replace(/_/g, ' ')),
-    ...(targetSoe?.in_pswf_schedule_i ? ['pswf'] : []),
-    ...(targetSoe ? [targetSoe.ifrs_regime] : []),
-  ];
+  const base = data.isPortfolio
+    ? deskDiagnostics(request, dataset, data.fiscalYear)
+    : entityDiagnostics(dataset, data);
+  const facilities = data.isPortfolio
+    ? []
+    : dataset.debt_and_guarantees.filter((r) => r.soe_id === targetSoe?.soe_id);
+  const facilityNotes =
+    targetSoe && !data.isPortfolio && facilities.length === 0
+      ? [`No existing borrowing or guarantee record for ${targetSoe.short_name}; that is not evidence that there is none.`]
+      : [];
+  const diagnostics: Diagnostics = {
+    ...base,
+    unchecked: [...data.rejected, ...base.unchecked],
+    scopeNotes: [...data.rejected, ...base.scopeNotes, ...facilityNotes],
+  };
+  // Agenda items belong to one company's board, so a portfolio brief has none.
+  const agenda = data.isPortfolio ? [] : (request.boardAgendaItems ?? []);
+  const searchTerms = searchTermsFor(request, actionType, targetSoe);
 
   const compliance = evaluateComplianceGate({
     actionType,
     soe: targetSoe,
-    governance,
+    governance: targetSoe
+      ? (dataset.governance_compliance.find(
+          (g) => g.soe_id === targetSoe.soe_id && g.fiscal_year === data.fiscalYear,
+        ) ?? null)
+      : null,
     macro,
-    proposedGuarantee: request.proposedGuarantee,
-    boardAgendaItems: request.boardAgendaItems,
+    proposedGuarantee: data.proposedGuarantee,
+    boardAgendaItems: agenda,
+    portfolio: data.isPortfolio ? { desk: request.desk } : undefined,
     isUncompensatedMandate: request.isUncompensatedMandate,
+    // A portfolio brief proposes no transaction on any one asset.
+    fundAssetUse: data.isPortfolio ? undefined : request.fundAssetUse,
     internalCirculars: dataset.internal_circulars,
     customRules: dataset.custom_rules,
     keywords: searchTerms,
   });
+  const search = runSearch(dataset, searchTerms);
 
-  auditTrail.push({
-    step: auditTrail.length + 1,
+  const complianceAudit: Omit<AuditStep, 'step'> = {
     tool: 'compliance.evaluateComplianceGate',
-    inputsSummary: `action=${actionType}, soe=${targetSoe?.soe_id ?? 'portfolio'}, agenda=[${(request.boardAgendaItems ?? []).join(', ')}]`,
-    outputsSummary: `overall=${compliance.overallStatus}, gates=${compliance.gates.length}, matchedOMs=${compliance.matchedCirculars.length}`,
+    inputsSummary: `action=${actionType}, soe=${targetSoe?.soe_id ?? 'portfolio'}, agenda=[${agenda.join(', ')}]`,
+    outputsSummary: `overall=${compliance.overallStatus}, gates=${compliance.gates.length}, notChecked=${compliance.uncheckedGateIds.length}, matchedOMs=${compliance.matchedCirculars.length}`,
     provenance: compliance.matchedCirculars.length > 0 ? ['public_statute', 'internal_overlay'] : ['public_statute'],
-  });
+  };
+  const auditTrail = [diagnostics.audit, complianceAudit, search.audit]
+    .filter((a): a is Omit<AuditStep, 'step'> => a !== null)
+    .map((a, i) => ({ step: i + 1, ...a }));
 
-  // Step 3: Orama Unified Legal + Internal OM Search
-  const searchIndex = buildLegalSearchIndex(dataset.statutory_corpus, dataset.internal_circulars);
-  const legalQuery = searchTerms.join(' ').trim() || 'SOE Act FRDLA PFM compliance';
-  const legalHits = searchLegalCorpus(searchIndex, legalQuery, { limit: 6 });
-  auditTrail.push({
-    step: auditTrail.length + 1,
-    tool: 'search.searchLegalCorpus',
-    inputsSummary: `query="${legalQuery}"`,
-    outputsSummary: `${legalHits.length} ranked hits (${legalHits.filter((h) => h.sourceLayer === 'internal_om').length} internal OM)`,
-    provenance: legalHits.some((h) => h.sourceLayer === 'internal_om')
-      ? ['public_statute', 'internal_overlay']
-      : ['public_statute'],
-  });
-
-  // Step 4: Verdict & Brief Composition
-  const verdict = deriveVerdict(compliance, anomalies);
+  const verdict = deriveVerdict(compliance, diagnostics.anomalies, diagnostics.unchecked);
+  const desk: CfDesk | 'CMU' = request.desk ?? targetSoe?.cf_desk ?? 'CMU';
   const subjectTarget = targetSoe ? `${targetSoe.name} (${targetSoe.short_name})` : `${desk} Portfolio`;
-  const subject = `${missionDisplayTitle(request.missionType)} — ${subjectTarget} (FY${fiscalYear})`;
-  const fileRef = `F.No. 1(1)-${desk}/CMU/${fiscalYear}/${request.missionType.toUpperCase()}`;
+  const yearLabel =
+    data.fiscalYear === null ? 'year not reported' : periodLabel(data.fiscalYear, data.periodType);
 
-  const sections: BriefSection[] = [
-    {
-      heading: '1. Statutory & Regulatory Compliance Assessment',
-      body: compliance.gates
-        .map((g) => `- **[${g.status}] ${g.statute} (${g.sectionRef}):** ${g.finding}`)
-        .join('\n'),
-    },
-    {
-      heading: '2. Financial Diagnostics & Risk Indicators',
-      body:
-        anomalies.length > 0
-          ? anomalies.map((a) => `- **[${a.severity.toUpperCase()}] ${a.title}:** ${a.detail}`).join('\n')
-          : 'No critical or warning anomalies triggered for the selected scope.',
-    },
-    {
-      heading: '3. Recommendation & Required Actions',
-      body:
-        compliance.requiredActions.length > 0
-          ? `**Verdict: ${verdict}**\n\n${compliance.requiredActions.map((r, i) => `${i + 1}. ${r}`).join('\n')}`
-          : `**Verdict: ${verdict}**\n\nProceed subject to routine PFM Act quarterly monitoring and CMU electronic database reporting.`,
-    },
-  ];
-
-  const tables: BriefTable[] = [];
-  if (ratios) {
-    tables.push({
-      title: `Key Financial Ratios (FY${fiscalYear})`,
-      headers: ['Metric', 'Value', 'Note'],
-      rows: [
-        ['DSCR', fmtNum(ratios.dscr, 'x'), ratios.dscrFormula],
-        ['Interest Coverage', fmtNum(ratios.interestCoverage, 'x'), 'EBITDA / Finance Cost'],
-        ['Current Ratio', fmtNum(ratios.currentRatio, 'x'), 'Current Assets / Current Liabilities'],
-        ['Debt / Equity', fmtNum(ratios.debtToEquity, 'x'), financial && financial.total_equity_pkr_m < 0 ? 'Negative equity' : 'Total Debt / Equity'],
-        ['ROE', fmtNum(ratios.roePct, '%'), financial && financial.total_equity_pkr_m < 0 ? 'Negative equity' : 'Net Profit / Equity'],
-        ['Net Margin', fmtNum(ratios.netMarginPct, '%'), 'Net Profit / Revenue'],
-        ['Payroll / Revenue', fmtNum(ratios.payrollToRevenuePct, '%'), peerBenchmarks?.payrollToRevenuePct.p75 != null ? `Sector P75: ${peerBenchmarks.payrollToRevenuePct.p75.toFixed(1)}%` : '—'],
-        ['Subsidy Dependence', fmtNum(ratios.subsidyDependencePct, '%'), 'Subsidies + Grants / Revenue'],
-      ],
-    });
-  }
-
-  if (compliance.frdlaEvaluation) {
-    const f = compliance.frdlaEvaluation;
-    tables.push({
-      title: `FRDLA 2005 Guarantee Headroom Check (FY${f.fiscalYear})`,
-      headers: ['Metric', 'Baseline', 'Post-Proposal', 'Cap', 'Headroom Left', 'Status'],
-      rows: [
-        [
-          'Annual Flow (% GDP)',
-          `${f.flow.baselinePctOfGdp.toFixed(2)}%`,
-          `${f.flow.postProposalPctOfGdp.toFixed(2)}%`,
-          `${f.flow.capPctOfGdp.toFixed(1)}%`,
-          `PKR ${f.flow.headroomRemainingPkrB.toFixed(1)}B`,
-          f.flow.status,
-        ],
-        [
-          'Risk-Weighted Stock (% GDP)',
-          `${f.stock.baselinePctOfGdp.toFixed(2)}%`,
-          `${f.stock.postProposalPctOfGdp.toFixed(2)}%`,
-          `${f.stock.capPctOfGdp.toFixed(1)}%`,
-          `PKR ${f.stock.headroomRemainingPkrB.toFixed(1)}B`,
-          f.stock.status,
-        ],
-      ],
-    });
-  }
-
-  const executiveSummary = [
-    `Finance Division recommends a determination of **${verdict}** for ${subjectTarget} (${actionType.replace(/_/g, ' ')}).`,
-    anomalies.length > 0 ? `Detected ${anomalies.length} financial/governance risk flag(s).` : 'No material anomalies detected.',
-    compliance.requiresNomineeVetoCheck ? 'SOE Act Sec. 22(2) 3/4 supermajority and Federal Nominee Director affirmative vote REQUIRED.' : '',
-    compliance.matchedCirculars.length > 0 ? `${compliance.matchedCirculars.length} internal Finance Division OM(s) matched (restricted: ${compliance.hasRestrictedInternalCircular ? 'YES' : 'NO'}).` : '',
-    financial ? `Revenue: ${fmtPkrM(financial.revenue_pkr_m)}; Net Profit: ${fmtPkrM(financial.net_profit_pkr_m)}.` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const citations = [
-    ...compliance.gates.map((g) => `[${g.sourceLayer}] ${g.statute} — ${g.sectionRef}`),
-    ...legalHits.map((h) => `[${h.sourceLayer}] ${h.citationRef}: ${h.title}`),
+  const tables = [
+    ...(financial && diagnostics.ratios ? [ratioTable(financial, diagnostics.ratios, diagnostics.peerBenchmarks)] : []),
+    ...(compliance.frdlaEvaluation ? [frdlaTable(compliance.frdlaEvaluation)] : []),
+    ...(facilities.length > 0 ? [facilityTable(facilities)] : []),
   ];
 
   const briefBase: Omit<ComposedBrief, 'markdown'> = {
     title: missionDisplayTitle(request.missionType),
-    fileRef,
-    date: dateStr,
+    fileRef: `F.No. [to be assigned] (${desk}/${data.fiscalYear ?? '-'}/${request.missionType.toUpperCase()})`,
+    date: request.date ?? new Date().toISOString().slice(0, 10),
     desk,
-    subject,
-    executiveSummary,
-    sections,
+    subject: `${missionDisplayTitle(request.missionType)} — ${subjectTarget} (${yearLabel})`,
+    executiveSummary: executiveSummary({ verdict, subjectTarget, actionType, compliance, diagnostics, financial, isPortfolio: data.isPortfolio }),
+    sections: buildSections(verdict, compliance, diagnostics, diagnostics.scopeNotes),
     tables,
-    citations,
+    citations: [
+      ...compliance.gates.map((g) => `[${g.sourceLayer}] ${g.statute} — ${g.sectionRef}${g.clauseIds.length > 0 ? ` (clauses: ${g.clauseIds.join(', ')})` : ''}`),
+      ...search.hits.map((h) => `[${h.sourceLayer}] ${h.citationRef}: ${h.title}`),
+      ...sourceCitations(financial, data.flow, compliance.frdlaEvaluation ? macro : null),
+    ],
   };
 
   return {
     missionType: request.missionType,
     verdict,
     auditTrail,
-    ratios,
-    peerBenchmarks,
-    anomalies,
+    ratios: diagnostics.ratios,
+    peerBenchmarks: diagnostics.peerBenchmarks,
+    anomalies: diagnostics.anomalies,
+    uncheckedDiagnostics: diagnostics.unchecked,
     compliance,
-    legalHits,
+    legalHits: search.hits,
     brief: {
       ...briefBase,
       markdown: renderMarkdown(briefBase),

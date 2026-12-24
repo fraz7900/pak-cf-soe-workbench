@@ -1,0 +1,1213 @@
+{
+  "documents": {
+    "SOE-ACT-2023": "Gazette of Pakistan, State-Owned Enterprises (Governance and Operations) Act 2023 (SOEs_Act_2023.pdf)",
+    "SOE-AMEND-2024": "Gazette of Pakistan, SOE (Governance and Operations) (Amendment) Act 2024 (SOE_Amendment_Act_2024.pdf)",
+    "SOE-POLICY-2023": "Finance Division, SOE Ownership and Management Policy 2023 (SOE_Ownership_Management_Policy_2023.pdf)",
+    "SOE-POLICY-AMEND-2026": "Finance Division, Notification of 2 October 2026 amending paragraph 31 of the SOE Policy (SOE_Policy_Amendment_IFRS_02Oct2026.pdf)",
+    "SOE-AUDIT-REG-2024": "CMU, SOE (Audit Committee, Internal Control and Risk Management) Regulations 2024 (SOE_Audit_Risk_Regulations_2024.pdf)",
+    "PFM-ACT-2019-JUN2024": "Finance Division, Public Finance Management Act 2019, amended up to 30 June 2024 (PFM_Act_2019_amended_30June2024.pdf)",
+    "FRDL-ACT-2005": "Gazette of Pakistan, FRDL Act 2005 (FRDL_Act_2005_gazette.pdf)",
+    "GAZETTE-FRDLA-2022": "Gazette of Pakistan, FRDLA (Amendment) Act 2022 (frdla2005_amended_2022.pdf)",
+    "SWF-ACT-2023": "Gazette of Pakistan, Sovereign Wealth Fund Act 2023 (SWF_Act_2023_gazette.pdf)",
+    "P3A-AMEND-2021": "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2021 (P3A_Amendment_Act_2021.pdf)",
+    "P3A-AMEND-2022": "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2022 (P3A_Amendment_Act_2022.pdf)",
+    "P3A-FRF-2025": "DMO, Ministry of Finance, Fiscal Risk Monitoring Framework for Contingent Liabilities of PPP Projects (fiscal_risk_framework_ppp_31122025.pdf)"
+  },
+  "clauses": [
+    {
+      "instrument": "SOE_Act_2023",
+      "effective_date": "2023-01-30",
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "trigger_tags": [
+        "scope",
+        "soe_act"
+      ],
+      "clause_id": "SOE-ACT-S3-SCOPE",
+      "section_ref": "Section 3",
+      "title": "Scope and application",
+      "text": "3. Scope and application.—(1) Notwithstanding anything contained in any other law for the time being in force, this Act shall have application to all public sector companies as defined in sub-section (54) of section 2 of the Companies Act, 2017 (XIX of 2017) and other corporate bodies which are owned and controlled by the Federal Government including those established under special enactments but shall not apply to— (a) regulatory bodies which are empowered to issue licences, grant tariffs or undertake investigations and inquiries with regard to non-compliance of their statutory functions and powers; (b) subject to sub-section (2), enterprises providing health and educational services and facilities; and (c) subject to the criteria laid down in the state-owned enterprise ownership and management policy, any state-owned enterprise specifically excluded from the complete or partial application of this Act by the Federal Government for reasons to be recorded and by notification in the official Gazette, provided that such exclusion does not undermine the objectives and principles of this Act. (2) The application of this Act may be extended by the Federal Government either completely or partly to any entity specified in Schedule-I, including without limitation to entities which the Federal Government does not have ownership in but exercises control thereon: Provided that the Federal Government shall have the power to amend Schedule-I;",
+      "amendment_note": "Begins on PDF page 4 and ends on page 5. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "source_page": 4
+    },
+    {
+      "instrument": "SOE_Act_2023",
+      "effective_date": "2023-01-30",
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "trigger_tags": [
+        "scope",
+        "soe_act"
+      ],
+      "clause_id": "SOE-ACT-SCHED1",
+      "section_ref": "Schedule I",
+      "title": "Entities to whom this law is extended",
+      "text": "Entities to Whom this Law is Extended\n[see Section 3(2)]\nEntity | Applicable Provisions\nPakistan Railways\nPakistan Post Office\nCompanies established under section 42 of the Companies Act, 2017\nPakistan Agricultural Storage and Services Corporation\nPakistan State Oil",
+      "amendment_note": "Table reproduced one entry per line. The \"Applicable Provisions\" column is blank for every entry. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "source_page": 25
+    },
+    {
+      "clause_id": "SOE-ACT-S2-PSO",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 2(l)-(m)",
+      "title": "Definitions of public service obligation and agreement",
+      "text": "(l) “public service obligation” means the specified service or activity referred to in a public service obligation agreement; (m) “public service obligation agreement” means an agreement referred to in Schedule-II between the Federal Government and a commercial state-owned enterprise for the undertaking of a public service obligation by the commercial state-owned enterprise;",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "pso_agreement",
+        "non_commercial",
+        "definition"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 4
+    },
+    {
+      "clause_id": "SOE-ACT-S7-PSO",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 7(3)-(4)",
+      "title": "Primary objective of commercial SOEs and limit on public service obligations",
+      "text": "(3) Notwithstanding anything contained in any other law for the time being in force, the primary objective of a commercial state-owned enterprise shall be to be generate sufficient revenues to cover their costs and be financially sustainable. (4) The Federal Government shall not require a commercial state-owned enterprise to undertake a public service obligation which deviates from the primary objective except as specified in Schedule-II of this Act;",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Printed wording “shall be to be generate” kept as in the gazette. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "pso_agreement",
+        "subsidy",
+        "tds",
+        "commodity_subsidy",
+        "ecc_summary"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 10
+    },
+    {
+      "clause_id": "SOE-ACT-SCHED2-P1-3",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Schedule II, paragraphs 1-3 (see Section 7(4))",
+      "title": "PSO proposal, SOE response and good-faith negotiation",
+      "text": "1. The Federal Government may in writing require a commercial state-owned enterprise to: (a) provide a specified service or perform specified activities; or (b) cease providing a specified service or performing specified activities. 2. Within one month of receiving the written proposal from the Federal Government, the State-owned enterprise must respond to the notice in writing, stating, with reasons, whether the State-owned enterprise: (a) agrees to give effect to the proposal; or (b) finds the request to be inconsistent with the primary objective of the State-owned enterprise. 3. If the commercial state-owned enterprise gives a notice under clause (2)(b), the Federal Government and the commercial state-owned enterprise must enter into good faith negotiations with a view to agreeing arrangements under which the commercial state-owned enterprise can give effect to the Federal Government proposal without acting inconsistently with its primary objective.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Paragraph 3 ends on PDF page 26. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "pso_agreement",
+        "ecc_summary",
+        "board_brief"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 25
+    },
+    {
+      "clause_id": "SOE-ACT-S7-SCHED2",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 7(4) & Schedule II, paragraph 4",
+      "title": "Contents of a Public Service Obligation Agreement",
+      "text": "4. If an agreement is reached under clause (3), the arrangements for giving effect to Federal Government proposal shall be incorporated in a Public Service Obligation Agreement which: (a) must be in writing; (b) must be approved by the Federal Government and the Board of the commercial state-owned enterprise; (c) may include provision for funding or other resources to the commercial state-owned enterprise; (d) if it provides for the commercial state-owned enterprise to provide goods or services, must- (i) specify the goods or services, including any particular quantities; (ii) specify an estimate of the annual total cost to the commercial state-owned enterprise for providing the goods or service, and an estimate of the annual total revenue to be received by the commercial state-owned enterprise for doing so; and (iii) specify how the performance of the commercial state-owned enterprise in providing the goods or services will be monitored and assessed. (e) may include any other matter, not inconsistent with this Act, that is agreed between the Minister in Charge and the commercial state-owned enterprise.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "pso_agreement",
+        "subsidy",
+        "tds",
+        "commodity_subsidy",
+        "ecc_summary"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 26
+    },
+    {
+      "clause_id": "SOE-ACT-SCHED2-P5-6",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Schedule II, paragraphs 5-6",
+      "title": "Cross-subsidy shortfall and binding effect of PSO agreements",
+      "text": "5. For the avoidance of doubt, if the Federal Government directs a commercial state-owned enterprise to provide specified services or perform specified activities through cross-subsidizing the cost between different groups of users and the revenue collected by the commercial state-owned enterprise from the cross-subsidization does not cover the costs, the Federal Government and commercial state-owned enterprise will agree the short-fall to be funded by the Federal Government and enter into a public service obligation agreement as provided in clause (4). However, a cross subsidy between different groups of users which is in accordance with a tariff determined by a regulator or the commercial state-owned enterprise’s own pricing mechanism, is not a public service obligations and will not require a public service obligation agreement as provided in clause (4). 6. The obligations under a public service obligation agreement shall be binding.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Continues to PDF page 27. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "pso_agreement",
+        "subsidy",
+        "tariff",
+        "cross_subsidy"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 26
+    },
+    {
+      "clause_id": "SOE-ACT-S8-BUSINESS-PLAN",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 8(1)",
+      "title": "Three-year business plan",
+      "text": "(1) The Board of every state-owned enterprise shall, prior to the commencement of each financial year, adopt a business plan in respect of the following three financial years which shall contain information about the operations, strategic direction, and financial and non-financial performance measures of the state-owned enterprise and demonstrates how the state-owned enterprise shall achieve its primary objective: Provided that the business plan must be effective on the first day of the first financial year to which it applies.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "business_plan",
+        "sci",
+        "governance",
+        "board_brief"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 10
+    },
+    {
+      "clause_id": "SOE-ACT-S8-4-SCI",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 8(4) & Schedule III",
+      "title": "Statement of corporate intent",
+      "text": "(4) The board of every state-owned enterprise shall at the start of each financial year, adopt and cause to have published a statement of corporate intent for the state-owned enterprise or the group comprising the state-owned enterprise and its subsidiaries (if any), in respect of that year and the following two financial years in the manner and form set out in Schedule-III.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "sci",
+        "business_plan",
+        "governance",
+        "board_brief"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 11
+    },
+    {
+      "clause_id": "SOE-ACT-SCHED3-SCI",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Schedule III, items 12-13 (see Section 8(4))",
+      "title": "Statement of corporate intent: dividend policy and PSOs",
+      "text": "12. The proposed dividend declaration and distribution policy of the state-owned enterprise: ________ 13. Description of any public service obligations and their impact on the forecasted financial outcomes of the state-owned enterprise: [as agreed with the Federal Government]",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Blank form lines omitted. Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "sci",
+        "dividend",
+        "pso_agreement"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 28
+    },
+    {
+      "clause_id": "SOE-ACT-S10-BNC",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 10(2) (as amended 2024)",
+      "title": "Functions of the Board Nominations Committee",
+      "text": "(2) The Board Nominations Committee shall be responsible for— (a) identifying and recommending candidates to the Federal Government for appointment as independent directors which the Federal Government is empowered to appoint to Boards; (b) recommending ex-officio positions to be held by the relevant Division or public sector organization of the Federal Government, or where necessary, a Provincial Government; (c) evaluating the performance of ex-officio and independent directors; and (d) recommending the removal of a director or directors to the Federal Government on the basis of evaluating the performance of such director or directors.",
+      "effective_date": "2024-07-18",
+      "amendment_note": "Amended by Act XII of 2024, s.3 (SOE_Amendment_Act_2024.pdf p.2), effective 18 July 2024: clauses (c) and (d) added and applied here. Clause (b) is on PDF page 12. Date shown is Presidential assent to Act XII of 2024 (18 July 2024), gazetted 22 July 2024.",
+      "trigger_tags": [
+        "bnc",
+        "board_composition",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 11
+    },
+    {
+      "clause_id": "SOE-ACT-S10-4-FIT-PROPER",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 10(4)",
+      "title": "Fit and proper criteria for director nominations",
+      "text": "(4) The Board Nominations Committee shall apply the prescribed fit and proper criteria while making nominations of persons for appointment as directors.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "bnc",
+        "board_composition",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 12
+    },
+    {
+      "clause_id": "SOE-ACT-S12-BOARD",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 12",
+      "title": "Board composition and independent majority",
+      "text": "(1) A Board of a company shall consist of independent directors, ex-officio directors and the chief executive officer of the company, with the requisite skills, competence, knowledge, experience and approach so that the Board as a group includes core competencies and diversity required to assist the company achieve its primary objective. (2) The majority of the board shall consist of independent directors. (3) No person shall be appointed or nominated as a director of more than five state-owned enterprises simultaneously, including their subsidiaries. (4) An independent member shall not serve for more than nine years on a Board, and shall not be appointed to the same Board after two consecutive terms unless a period of three years has lapsed.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "board_composition",
+        "independent_majority",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 13
+    },
+    {
+      "clause_id": "SOE-ACT-S13-REMOVAL",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 13(1)-(2) (as amended 2024)",
+      "title": "Term of office and removal of directors",
+      "text": "(1) A director, once appointed shall hold office for the period specified under the applicable law, unless he resigns in writing or is removed earlier in accordance with the provisions of this Act. Provided that for reasons to be recorded, the Federal Government may remove a director or directors on the recommendation of the Board Nominations Committee under clause (d) of sub-section (2) of section 10. (2) Save for as provided in the proviso sub-section (1) of section 13, an independent director once appointed by the Federal Government shall not be removed unless it is established through an inquiry conducted in the prescribed manner that— (a) the director is found to be in non-compliance with the provisions of this Act, or the Companies Act 2017, (XIX of 2017), or any other applicable law; (c) the director is found to act in a manner detrimental to the successful management and operation of the state-owned enterprise; or (d) the director is found guilty of misconduct.",
+      "effective_date": "2024-07-18",
+      "amendment_note": "Amended by Act XII of 2024, s.4 (SOE_Amendment_Act_2024.pdf p.3), effective 18 July 2024: proviso to (1) inserted, opening words of (2) substituted, clause (2)(b) omitted. The Explanation on misconduct is not reproduced. Date shown is Presidential assent to Act XII of 2024 (18 July 2024), gazetted 22 July 2024.",
+      "trigger_tags": [
+        "board_composition",
+        "removal",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 13
+    },
+    {
+      "clause_id": "SOE-ACT-S20-CONTROL",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 20",
+      "title": "Enforcement of systems of internal control",
+      "text": "The Board shall ensure the integrity of the systems of internal control and any person who is found liable for a deviation or violation from the company’s code of conduct or other systems of internal control shall be subject to disciplinary proceedings in accordance with the state-owned enterprise’s internal policies.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "internal_control",
+        "internal_audit",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 16
+    },
+    {
+      "clause_id": "SOE-ACT-S21-AUDIT",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 21(1)",
+      "title": "Board audit committee",
+      "text": "(1) The Board of a state-owned enterprise shall establish an audit committee, whose members shall be financially literate and majority of them, including its chairman, shall be independent directors: Provided that the Chairman of the Board and the Chief Executive Officer of the state-owned enterprise shall not be members of the audit committee.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "audit_committee",
+        "internal_audit",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 16
+    },
+    {
+      "clause_id": "SOE-ACT-S22-2",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 22(2)",
+      "title": "Decisions needing a three-fourth majority including the Government nominee's vote",
+      "text": "(2) Notwithstanding anything contained in any other law for the time being in force, decisions of the Board shall be taken by majority, however the following decisions shall require a decision by three-fourth majority, which shall include the vote of the nominee director representing the Federal or Provincial Government, namely— (a) appointment and removal of chief executive officer of the state-owned enterprise; (b) approval of the statement of corporate intent and business plan; (c) proposals for sale of sizeable assets; (d) annual budget statement approval; and (e) sale of assets of the company.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "three_fourth_vote",
+        "nominee_director",
+        "board_brief",
+        "ceo",
+        "asset_sale",
+        "budget"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 17
+    },
+    {
+      "clause_id": "SOE-ACT-S25-2-IFRS",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 25(2)",
+      "title": "Financial statements under IFRS",
+      "text": "(2) The financial statements must be prepared in accordance with International Financial Reporting Standards and the financial statements together with the notes to them must include all information that is necessary to ensure that the financial statements give a true and fair view of the financial position of the state-owned enterprise and the group consisting of the state-owned enterprise and its subsidiaries: Provided that where a state-owned enterprise is not following the International Financial Reporting Standards at the time of coming into effect of this Act, the Board shall ensure compliance with this provision within a period of three years from coming into effect of this Act.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023. The three-year period in the proviso, counted from commencement on 30 January 2023, ended on 30 January 2026.",
+      "trigger_tags": [
+        "ifrs",
+        "accounting",
+        "statement_audit"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 19
+    },
+    {
+      "clause_id": "SOE-ACT-S31-CMU",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 31(1)",
+      "title": "Central Monitoring Unit and its database",
+      "text": "(1) The Federal Government shall establish a central monitoring unit in the Finance Division which shall also maintain an electronic database of the financial and operational performance of state-owned enterprises and the following information in relation to state-owned enterprises, namely.— (a) statements of corporate intent; (b) business plans; (c) half-yearly and annual reports; and (d) any other information prescribed in the state-owned enterprise management policy.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "cmu",
+        "database",
+        "reporting"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 21
+    },
+    {
+      "clause_id": "SOE-ACT-S31-3-REPORTS",
+      "instrument": "SOE_Act_2023",
+      "section_ref": "Section 31(3)-(4)",
+      "title": "CMU periodic and annual consolidated reports",
+      "text": "(3) The central monitoring unit shall issue periodic reports on the performance of the state-owned enterprises and matters listed in sub-section (2), which shall not be less than once every half year, in such form and manner as may be prescribed, and such reports shall be submitted to the Federal Government. (4) The central monitoring unit shall publish a consolidated report on the performance of state-owned enterprises annually, with the approval of the Federal Government.",
+      "effective_date": "2023-01-30",
+      "amendment_note": "Date shown is Presidential assent (30 January 2023); gazetted 2 February 2023.",
+      "trigger_tags": [
+        "cmu",
+        "reporting"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-ACT-2023",
+      "source_page": 22
+    },
+    {
+      "clause_id": "SOE-POL-P14-15-CCOSOE",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraphs 14(b) and 15(a), (d), (f)",
+      "title": "Cabinet Committee on SOEs",
+      "text": "14. The Federal Government shall: b) the Federal Government shall ensure the establishment of a standing committee of the Federal Cabinet - Cabinet Committee on SOEs (CCoSOEs) - whose responsibility shall be to enforce and monitor the Act, this Policy and other ancillary matters; and 15. The CCoSOEs shall be responsible for: a) to enforce and monitor the implementation of the SOEs Act, 2023 and other related laws and policies; d) periodical review of financial and operational performance of SOEs; f) proposals for issuance of direction to SOEs to perform any public service obligation;",
+      "effective_date": null,
+      "amendment_note": "Selected items only. The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "ccosoe",
+        "reporting",
+        "pso_agreement"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 6
+    },
+    {
+      "clause_id": "SOE-POL-P17-PSO-APPROVAL",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 17",
+      "title": "No PSO direction without Federal Government approval",
+      "text": "17. No direction will be given to the SOE or Board of the SOE by any Ministry/Division to perform any Public Service Obligation (PSO) or to bar the SOE from performing any operational function without the approval of the Federal Government. Ministries shall not deal with the micromanagement of SOEs. If the relevant sectoral policy gives the mandate to a Ministry/Division or other agencies to act in the emergency situations in a manner prescribed through the said policies, then the line Ministry/Division may carry out such functions under the sectoral or regulatory policy, and the steps taken/directions issued by the Ministry/Division shall be submitted by the Ministry/Division for the ratification of the Federal Government. SOEs shall be compensated under Public Service Obligation (PSO) framework if the directions issued by the Ministry/Division imposes financial burden on SOEs and such financial burden is not part of the routine repair, maintenance and service delivery functions of the said SOE.",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "pso_agreement",
+        "subsidy",
+        "ecc_summary"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 7
+    },
+    {
+      "clause_id": "SOE-POL-P19-CMU-DATABASE",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 19",
+      "title": "CMU database and bi-annual reports to the CCoSOEs",
+      "text": "19. CMU will establish a central electronic database of information on the financial and non-financial performance of every SOE. Finance Division will ensure deputing/engaging the qualified and experienced professional management and staff in the CMU. The database developed by the CMU will generate bi-annual reports and shall submit the same for the consideration of CCoSOEs. The database will contain financial and non-financial performance information for each SOE.",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "cmu",
+        "ccosoe",
+        "database",
+        "reporting"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 7
+    },
+    {
+      "clause_id": "SOE-POL-P24-BOARD",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 24(a)-(b)",
+      "title": "Board size and independent majority guidelines",
+      "text": "24. The BNC will ensure the compliance to the following guidelines for making a proposal for SOE Boards unless absolutely necessary or required by law: a) the size of the proposed SOE Board shall range between 5 to 11 members unless otherwise specified in any applicable statute. b) there will be a majority of independent directors (non-ex-officio and non-executive)",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "board_composition",
+        "independent_majority",
+        "bnc"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 9
+    },
+    {
+      "clause_id": "SOE-POL-P26-CEO",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 26",
+      "title": "Appointment and removal of the CEO",
+      "text": "26. Each Board of a Company will be responsible for selecting and appointing the Chief Executive Officer (CEO) under a performance-based contract as per the criteria set by the Board. CEOs will only be appointed and removed by the 3/4 majority resolution of the Board, which shall include the ex-officio nominee directors.",
+      "effective_date": null,
+      "amendment_note": "First two sentences only. The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "ceo",
+        "three_fourth_vote",
+        "nominee_director",
+        "board_brief"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 10
+    },
+    {
+      "clause_id": "SOE-POL-P28-GUARANTEES",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 28",
+      "title": "Reporting of guarantees and contingent liabilities",
+      "text": "28. The Debt Policy Coordination Office (DPCO) of the Ministry of Finance in consultation with the CMU will issue a risk analysis report on contingent liabilities of SOEs on an annual basis to be presented to the Federal Government and published on the website of the CMU/Ministry of Finance under section 4(1)(c) of the Act. Every SOE will clearly state and publish in their annual report all contingent liabilities, guarantees provided by the Federal Government, or third parties on behalf of the Federal Government, payables to other SOEs and any loans or other financial support provided by the Federal Government or other SOEs.",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "guarantee",
+        "contingent_liability",
+        "fiscal_risk"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 11
+    },
+    {
+      "clause_id": "SOE-POL-P32-PSO-COMPENSATION",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 32",
+      "title": "Compensation where a PSO is inconsistent with the primary objective",
+      "text": "32. Under section 7(4) of the SOEs Act, 2023 the Federal Government may direct a commercial SOE to undertake a PSO. If undertaking the PSO is not consistent with the SOE’s primary objective, the Federal Government must agree in writing to compensate the SOE in a manner that maintains the SOE’s commercial viability. The PSO framework is at Annexure-5.",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "pso_agreement",
+        "subsidy",
+        "compensation",
+        "ecc_summary"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 11
+    },
+    {
+      "clause_id": "SOE-POL-ANNEX5-STEP7",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Annexure 5, PSO framework process, step 7",
+      "title": "Content of the documented PSO agreement",
+      "text": "Agreement must be in writing; include provision for funding the PSO, or other resources to be provided to the SOE; specify the goods and / or services and qualities (where relevant); the net cost to the SOE in providing the goods and / or services (cost to provide PSO less any direct revenue received); and specify performance criteria and how monitored.",
+      "effective_date": null,
+      "amendment_note": "Says the agreement must include funding or other resources, whereas Schedule II paragraph 4(c) of the Act says it may. The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "pso_agreement",
+        "compensation"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 25
+    },
+    {
+      "clause_id": "SOE-POL-ANNEX6-INTERNAL-AUDIT",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Annexure 6, Internal Audit",
+      "title": "Internal audit reporting through the audit committee",
+      "text": "The internal audit function should report, through the audit committee, on recommended improvements in the SOE’s management and activities covered by the internal audit function. All internal audit reports must be submitted to the Audit Committee.",
+      "effective_date": null,
+      "amendment_note": "The supplied document prints no issue date, so no effective date is given.",
+      "trigger_tags": [
+        "internal_audit",
+        "audit_committee",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-POLICY-2023",
+      "source_page": 28
+    },
+    {
+      "clause_id": "SOE-POL-P31",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 31 (as substituted 2026)",
+      "title": "IFRS, SBP precedence, statutory SOE framework and internal audit",
+      "text": "31(a). For the purpose of the SOEs Act, 2023, “International Financial Reporting Standards” shall mean, for all SOEs, the Financial Reporting Standards as notified by the Securities and Exchange Commission of Pakistan (SECP) from time to time, under section 225 of the Companies Act, 2017. Provided that for entities regulated by the State Bank of Pakistan (SBP), the statutory financial reporting framework prescribed by the SBP under the Banking Companies Ordinance 1962 including but not limited to circulars, directives, or instructions issued thereunder shall take precedence and such instructions shall prevail to the extent of any inconsistency. 31(b). In implementing IFRS, any modifications or exemptions granted by the SECP for companies in general under Section 225 of the Companies Act, 2017 shall be applicable on the SOEs registered with the SECP under the Companies Act 2017. Provided that, nothing in this provision shall be construed to affect the statutory powers, functions, or instructions of the SBP in relation to entities regulated by it and shall have an overriding effect as mandated under the SBP Act 1956. 31(C). Finance Division, in consultation with the Auditor General of Pakistan, is mandated to issue detailed framework for financial management of statutory SOEs. All SOEs will establish internal audit procedures and mechanisms as required under sections 19 and 20 of the Act. Details are in Annexure 6.",
+      "effective_date": "2026-10-02",
+      "amendment_note": "Paragraph 31 substituted by notification F.No.3(6)/CF-VII/25 of 2 October 2026 (Federal Government approval of 30 September 2026).",
+      "trigger_tags": [
+        "ifrs",
+        "ifrs_oct2026",
+        "secp",
+        "sbp",
+        "internal_audit",
+        "accounting"
+      ],
+      "precedence_rank": 1,
+      "source_doc_id": "SOE-POLICY-AMEND-2026",
+      "source_page": 1
+    },
+    {
+      "clause_id": "SOE-POL-P31-SECP",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 31(a) and 31(b) (as substituted 2026)",
+      "title": "SECP-notified standards apply to all SOEs",
+      "text": "31(a). For the purpose of the SOEs Act, 2023, “International Financial Reporting Standards” shall mean, for all SOEs, the Financial Reporting Standards as notified by the Securities and Exchange Commission of Pakistan (SECP) from time to time, under section 225 of the Companies Act, 2017. [...] 31(b). In implementing IFRS, any modifications or exemptions granted by the SECP for companies in general under Section 225 of the Companies Act, 2017 shall be applicable on the SOEs registered with the SECP under the Companies Act 2017. [...]",
+      "effective_date": "2026-10-02",
+      "amendment_note": "Paragraph 31 substituted by notification F.No.3(6)/CF-VII/25 of 2 October 2026 (Federal Government approval of 30 September 2026). The State Bank provisos to 31(a) and 31(b) are omitted at [...]; they are quoted separately and qualify this text for SBP-regulated entities.",
+      "trigger_tags": [
+        "ifrs",
+        "ifrs_oct2026",
+        "secp",
+        "accounting"
+      ],
+      "precedence_rank": 1,
+      "source_doc_id": "SOE-POLICY-AMEND-2026",
+      "source_page": 1
+    },
+    {
+      "clause_id": "SOE-POL-P31-SBP",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 31(a) and 31(b) provisos (as substituted 2026)",
+      "title": "Precedence of SBP requirements for SBP-regulated entities",
+      "text": "Provided that for entities regulated by the State Bank of Pakistan (SBP), the statutory financial reporting framework prescribed by the SBP under the Banking Companies Ordinance 1962 including but not limited to circulars, directives, or instructions issued thereunder shall take precedence and such instructions shall prevail to the extent of any inconsistency. [...] Provided that, nothing in this provision shall be construed to affect the statutory powers, functions, or instructions of the SBP in relation to entities regulated by it and shall have an overriding effect as mandated under the SBP Act 1956.",
+      "effective_date": "2026-10-02",
+      "amendment_note": "Paragraph 31 substituted by notification F.No.3(6)/CF-VII/25 of 2 October 2026 (Federal Government approval of 30 September 2026). The first proviso belongs to 31(a) and the second to 31(b).",
+      "trigger_tags": [
+        "ifrs_carveout",
+        "sbp",
+        "bco_1962",
+        "banking_soe",
+        "ifrs_oct2026"
+      ],
+      "precedence_rank": 1,
+      "source_doc_id": "SOE-POLICY-AMEND-2026",
+      "source_page": 1
+    },
+    {
+      "clause_id": "SOE-POL-P31-AGP",
+      "instrument": "SOE_Policy_2023",
+      "section_ref": "Paragraph 31(C) (as substituted 2026)",
+      "title": "Financial management framework for statutory SOEs; internal audit",
+      "text": "31(C). Finance Division, in consultation with the Auditor General of Pakistan, is mandated to issue detailed framework for financial management of statutory SOEs. All SOEs will establish internal audit procedures and mechanisms as required under sections 19 and 20 of the Act. Details are in Annexure 6.",
+      "effective_date": "2026-10-02",
+      "amendment_note": "Paragraph 31 substituted by notification F.No.3(6)/CF-VII/25 of 2 October 2026 (Federal Government approval of 30 September 2026).",
+      "trigger_tags": [
+        "agp_statutory",
+        "internal_audit",
+        "ifrs_oct2026"
+      ],
+      "precedence_rank": 1,
+      "source_doc_id": "SOE-POLICY-AMEND-2026",
+      "source_page": 1
+    },
+    {
+      "clause_id": "SOE-REG-2024-AUDIT-COMMITTEE",
+      "instrument": "SOE_Regulations_2024",
+      "section_ref": "Audit Committee, Internal Control and Risk Management Regulations 2024, 1.A",
+      "title": "Establishment of the audit committee",
+      "text": "1. The Board of each State-Owned Enterprise shall establish an audit committee of the Board which shall be headed by an independent member and will include member(s) who are financially literate. 2. The Chairman of the Board and CEO shall not be members of the audit committee.",
+      "effective_date": "2024-10-31",
+      "amendment_note": "Issued by CMU under letter No.CMU/FY2014/REG/001, which encloses them as guidelines “for adoption by the State-Owned Enterprises”; the document itself says they apply to all SOEs and came into force immediately.",
+      "trigger_tags": [
+        "audit_committee",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-AUDIT-REG-2024",
+      "source_page": 3
+    },
+    {
+      "clause_id": "SOE-REG-2024-AC-INTERNAL-AUDIT",
+      "instrument": "SOE_Regulations_2024",
+      "section_ref": "Audit Committee, Internal Control and Risk Management Regulations 2024, 1.C.4",
+      "title": "Audit committee approves the internal audit plan",
+      "text": "4. Approve the internal audit planand ensure the independence of internal auditors.",
+      "effective_date": "2024-10-31",
+      "amendment_note": "Issued by CMU under letter No.CMU/FY2014/REG/001, which encloses them as guidelines “for adoption by the State-Owned Enterprises”; the document itself says they apply to all SOEs and came into force immediately. Printed wording “planand” kept.",
+      "trigger_tags": [
+        "audit_committee",
+        "internal_audit",
+        "governance"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "SOE-AUDIT-REG-2024",
+      "source_page": 4
+    },
+    {
+      "clause_id": "PFM-ACT-S2H-CONTINGENT",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 2(h)",
+      "title": "Definition of contingent liability",
+      "text": "(h) “contingent liability” means a financial liability that may arise or come into being if one or more events occur;",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "contingent_liability",
+        "guarantee",
+        "definition",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 6
+    },
+    {
+      "clause_id": "PFM-ACT-S4-3-STATEMENTS",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 4(3)",
+      "title": "Contingent liability and fiscal risk statements in the budget",
+      "text": "(3) The Annual Budget Statement shall also contain- (a) Statement of contingent liabilities of the Federal Government; and (b) statement of fiscal risks.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "fiscal_risk",
+        "budget_disclosure",
+        "contingent_liability",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 10
+    },
+    {
+      "clause_id": "PFM-ACT-S5-PLANS",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 5",
+      "title": "Plan-based government expenditure",
+      "text": "All government expenditures, whether from a recurrent or development demand for grant, shall be based on well-defined plans and the strategic priorities approved in budget strategy paper as per section 3.",
+      "effective_date": null,
+      "amendment_note": "Section substituted by the Finance Act 2020; footnote marks and editorial brackets omitted. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "development",
+        "budget",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 10
+    },
+    {
+      "clause_id": "PFM-ACT-S6-GRANT-IN-AID",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 6",
+      "title": "Grant-in-aid",
+      "text": "The Federal Government may approve grant-in-aid for individual, public and private institutions, local bodies and other non-political institutions and associations as it may consider appropriate in the manner as may be prescribed.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "grants",
+        "subsidy",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 10
+    },
+    {
+      "clause_id": "PFM-ACT-S14-2-APPRAISAL",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 14(2)",
+      "title": "Cost-benefit and risk assessment of development projects",
+      "text": "(2) Cost and benefit analysis and risk assessment of all development project proposals, in excess of a threshold size prescribed by the Planning Commission, shall be undertaken.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "development",
+        "psdp",
+        "appraisal",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 13
+    },
+    {
+      "clause_id": "PFM-ACT-S18-1-MONITORING",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 18(1)",
+      "title": "Monitoring and evaluation of development projects",
+      "text": "Development projects shall be subject to the following forms of monitoring and evaluation, namely:— (a) Monitoring of progress during implementation; (b) evaluation of the project on completion; and (c) in case of the projects with a total cost exceeding a threshold to be set by the Planning Commission, an independent impact assessment within five years after completion of the projects.",
+      "effective_date": null,
+      "amendment_note": "Clauses (a)-(c) are on PDF page 14. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "development",
+        "psdp",
+        "monitoring",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 13
+    },
+    {
+      "clause_id": "PFM-ACT-S19-1-MAINTENANCE",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 19(1)",
+      "title": "Budget provision for maintenance of assets",
+      "text": "(1) Every Ministry and Division shall include in its demands for grants adequate funds dedicated for operation and maintenance of the physical infrastructure assets under its supervision.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "development",
+        "maintenance",
+        "assets",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 14
+    },
+    {
+      "clause_id": "PFM-ACT-S23-1-SANCTION",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 23(1)",
+      "title": "No expenditure without sanction and budget provision",
+      "text": "(1) No authority shall incur or commit any expenditure or enter into any liability involving expenditure from the Federal Consolidated Fund and Public Account of the Federation until the same has been sanctioned by a competent authority duly empowered and the expenditure has been provided for the financial year through— (a) Schedule of authorized expenditure; or (b) supplementary grant and technical supplementary grant as per Article 84 of the Constitution; or (c) re-appropriation as per section 11.",
+      "effective_date": null,
+      "amendment_note": "Amended by the Finance Act 2020; footnote marks and editorial brackets omitted. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "fiscal_space",
+        "subsidy",
+        "equity_injection",
+        "grants",
+        "ecc_summary",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 15
+    },
+    {
+      "clause_id": "PFM-ACT-S23-2-TRANSFER",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 23(2)",
+      "title": "Transfer of public money to other bank accounts",
+      "text": "(2) No authority shall transfer public moneys for investment or deposit from government account including the assignment accounts to other bank account without prior approval from the Federal Government: Provided that the principal accounting officer in respect of all the spending units under his control shall submit a certificate to the Finance Division on half yearly basis.",
+      "effective_date": null,
+      "amendment_note": "Amended by the Finance Act 2020; footnote marks and editorial brackets omitted. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "tsa",
+        "cash_management",
+        "bank_balances",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 16
+    },
+    {
+      "clause_id": "PFM-ACT-S30-1-CASH",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 30(1)",
+      "title": "Cash management policy leading to a treasury single account",
+      "text": "(1) The Finance Division, with the approval of the Federal Government, shall notify policy and rules under this Act to prescribe an effective cash management system for all public entities and special purpose funds leading to treasury single account.",
+      "effective_date": null,
+      "amendment_note": "First sentence only. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "tsa",
+        "cash_management",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 18
+    },
+    {
+      "clause_id": "PFM-ACT-S31-3-BANK-INFO",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 31(3)",
+      "title": "Banks to report public accounts",
+      "text": "(3) For the purpose of effective financial management and taking corrective measures to ensure financial discipline, all banks in Pakistan shall provide such information of all accounts maintained by Ministries and Divisions, attached departments and subordinate offices and public entities as shall be required by the Finance Division, from time to time, through State Bank of Pakistan.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "tsa",
+        "bank_balances",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 20
+    },
+    {
+      "clause_id": "PFM-ACT-S36-3-FRAMEWORK",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 36(3)",
+      "title": "Financial management framework for government business enterprises",
+      "text": "(3) The Finance Division shall be responsible for notifying the policy framework and guidelines for financial management of Government’s business enterprises and autonomous entities, including those related to internal controls, borrowing, cash management, accounting, reporting and external audit.",
+      "effective_date": null,
+      "amendment_note": "Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only).",
+      "trigger_tags": [
+        "public_entity",
+        "borrowing",
+        "cash_management",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 22
+    },
+    {
+      "clause_id": "PFM-ACT-S40B-DIVIDEND",
+      "instrument": "PFM_Act_2019",
+      "section_ref": "Section 40B(2)(b) and closing proviso",
+      "title": "Dividends of public entities",
+      "text": "(2) Notwithstanding anything to the contrary contained in any other law for the time being in force, public entities as defined under section 36 shall pay non tax revenue representing- (b) dividend against the Government’s equity investments as declared by the respective board of directors out of accrued profits of the entity: Provided that if public entity is wholly or substantially owned by the Government, proposals with regard to declaration of dividend and allocation for reserve fund, capital requirements etc shall be examined by the controlling Division in consultation with the Finance Division before deliberations and decision in the board of directors. [...] Provided that the public entities shall pay accrued amounts of non tax revenue as per clauses (a) to (d) being the first charge on their gross revenues or profits, as the case may be.",
+      "effective_date": null,
+      "amendment_note": "Chapter VIIIA inserted by the Finance Act 2020. Applies to “public entities” under section 36, not automatically to every SOE. Text as consolidated up to 30 June 2024; the enactment date is not printed in the supplied copy. No later amendment to this text found in the Finance Acts 2024 to 2026 (Finance Act 2024 replaced section 2(w) only). Clauses (c) and (d) omitted at [...].",
+      "trigger_tags": [
+        "dividend",
+        "commercial_soe",
+        "exchequer",
+        "pfm"
+      ],
+      "precedence_rank": 8,
+      "source_doc_id": "PFM-ACT-2019-JUN2024",
+      "source_page": 24
+    },
+    {
+      "clause_id": "FRDLA-S3-STOCK-10PCT",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 3(3)(d), second proviso",
+      "title": "Ceiling on the stock of outstanding guarantees",
+      "text": "Provided further that the total stock of outstanding guarantees shall not exceed ten percent of estimated GDP. Explanation.—For the purpose of this clause, each guarantee shall be valued at its risk-weighted value in accordance with a valuation methodology to be prescribed.",
+      "effective_date": "2022-06-22",
+      "amendment_note": "Inserted by the FRDLA (Amendment) Act 2022, s.3(a).",
+      "trigger_tags": [
+        "guarantee",
+        "stock_cap",
+        "frdla",
+        "frdla_10pct"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "GAZETTE-FRDLA-2022",
+      "source_page": 2
+    },
+    {
+      "clause_id": "FRDLA-S3-FLOW-2PCT",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 3(3)(d)",
+      "title": "Annual ceiling on new guarantees",
+      "text": "not issuing new guarantees, including those for rupee lending, bonds, rates of return, output purchase agreements and all other claims and commitments that may be prescribed, from time to time, for any amount exceeding two per cent of the estimated gross domestic product in any financial year: Provided that the renewal of existing guarantees shall be considered as issuing a new guarantee.",
+      "effective_date": "2005-06-13",
+      "amendment_note": "Wording as enacted in 2005. No consolidated text has been supplied; changes made through Finance Acts were not collected.",
+      "trigger_tags": [
+        "guarantee",
+        "flow_cap",
+        "frdla",
+        "frdla_2pct"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "FRDL-ACT-2005",
+      "source_page": 4
+    },
+    {
+      "clause_id": "FRDLA-S3-4-DEPARTURE",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 3(4) (as amended 2022)",
+      "title": "Temporary departure from the principles, including the guarantee ceilings",
+      "text": "(4) The Federal Government may depart from the principles of sound fiscal and debt management on the ground or grounds of unforeseen demands on the finances of the Government as determined by the National Assembly, but when the Federal Government does so— (a) any such departure shall be temporary; and (b) the Minister shall, in accordance with the provisions of this Act, specify— (i) the reasons for the Federal Government’s departure from those principles; (ii) the approach or measures the Federal Government intends to take to return to those principles; and (iii) the period of time that the Federal Government expects to take to return to those principles.",
+      "effective_date": "2022-06-22",
+      "amendment_note": "Amended by the FRDLA (Amendment) Act 2022, s.3(b) (frdla2005_amended_2022.pdf p.3): the words “due to national security or natural calamity” omitted. Continues to PDF page 5. Finance Act changes were not collected.",
+      "trigger_tags": [
+        "frdla",
+        "departure",
+        "parliament_report",
+        "guarantee"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "FRDL-ACT-2005",
+      "source_page": 4
+    },
+    {
+      "clause_id": "FRDLA-S11-2-DISCLOSURE",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 11(2)(b)",
+      "title": "Budget-time disclosure of guarantees and claims",
+      "text": "(2) In particular and without prejudice to the generality of the provisions of sub-section (1), the Federal Government shall, at the time of presentation of annual budget, disclose in a statement as may be prescribed,— (b) as far as practicable and consistent with protection of public interest, all guarantees including those for rupee lending, bonds, rates of return, output purchase agreement, exchange risk, claims, and commitments made by the Federal Government having potential budgetary implications, including revenue demands raised but not realized and liability in respect of major works and contracts.",
+      "effective_date": "2005-06-13",
+      "amendment_note": "Wording as enacted in 2005. No consolidated text has been supplied; changes made through Finance Acts were not collected.",
+      "trigger_tags": [
+        "guarantee",
+        "fiscal_risk",
+        "budget_disclosure",
+        "contingent_liability"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "FRDL-ACT-2005",
+      "source_page": 10
+    },
+    {
+      "clause_id": "FRDLA-S13-2-DMO-GUARANTEES",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 13(2)(s)-(u)",
+      "title": "Debt Management Office functions on guarantees",
+      "text": "(s) preparation and implementation of process, prepared in consultation with relevant stakeholders and finalized with prior approval of the Federal Government, for issuance, management, valuation, budgeting, finding, allocation, monitoring of government guarantees including the guarantees relating to public private partnerships; (t) advise the Finance Division in evaluation of requests for government guarantees made by state owned entities; (u) act as custodian of all guarantees issued by the Federal Government in terms of recording and analysis; and",
+      "effective_date": "2022-06-22",
+      "amendment_note": "Added by the FRDLA (Amendment) Act 2022, s.7. Printed wording “finding” kept.",
+      "trigger_tags": [
+        "guarantee",
+        "dmo",
+        "ppp",
+        "ecc_summary"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "GAZETTE-FRDLA-2022",
+      "source_page": 6
+    },
+    {
+      "clause_id": "FRDLA-S2-GUARANTEE",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 2(f)",
+      "title": "Definition of guarantee",
+      "text": "“guarantee” means a contingent financial liability undertaken by the Government to pay the financial liability of a third party in the event when the third-party defaults on that financial liability;",
+      "effective_date": "2022-06-22",
+      "amendment_note": "Substituted by the FRDLA (Amendment) Act 2022, s.2(c).",
+      "trigger_tags": [
+        "guarantee",
+        "definition"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "GAZETTE-FRDLA-2022",
+      "source_page": 2
+    },
+    {
+      "clause_id": "FRDLA-S2-DEBT-GDP",
+      "instrument": "FRDLA_2005",
+      "section_ref": "Section 2(ca)",
+      "title": "Definition of debt-to-GDP ratio",
+      "text": "“debt-to-GDP ratio” means total public debt at the end of a financial year divided by gross domestic product during the same financial year;",
+      "effective_date": "2022-06-22",
+      "amendment_note": "Inserted by the FRDLA (Amendment) Act 2022, s.2(b).",
+      "trigger_tags": [
+        "debt",
+        "definition"
+      ],
+      "precedence_rank": 10,
+      "source_doc_id": "GAZETTE-FRDLA-2022",
+      "source_page": 2
+    },
+    {
+      "clause_id": "PSWF-ACT-S5-BUSINESS",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Section 5 (opening words and clauses (j), (m), (p))",
+      "title": "The Fund may enter PPPs, give security and borrow",
+      "text": "The Fund may, in order to achieve its objectives always in accordance with law, carry on, transact or do several kinds of business and acts as per its investment mandate including but not limited to the following— […] (j) entering into agreement as private party or implementing agency in Public Private Partnership; […] (m) accepting and furnishing any lien, charge, hypothecation or mortgage of any tangible or intangible movable or immovable property or assets in the conduct of its business receiving and paying commissions, fees and brokerage in connection with its business; […] (p) borrowing or raising any money in such manner and upon such security as the fund may consider fit;",
+      "effective_date": "2023-08-04",
+      "amendment_note": "Opening words are on PDF page 5; other clauses omitted at […]. A 2026 Senate Bill would change this section; it is not law.",
+      "trigger_tags": [
+        "pswf",
+        "borrowing",
+        "ppp",
+        "collateral"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 6
+    },
+    {
+      "clause_id": "PSWF-ACT-S7-BORROWING",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Section 7",
+      "title": "Borrowing and lending",
+      "text": "(1) The Fund may, subject to Board approval, borrow in order to finance any of the investment projects that it is carrying out or participating in. (2) A request for loan approval must be based on a recommendation from the investment committee accompanied by a review of the economic viability of each project and the data and analysis that the Investment Committee depended on for its recommendation, and the project must meet all standards required by the investment policy of the Fund. (3) The Fund shall exercise its lending powers in accordance with this Act, as well as any regulations and limits established by the Board upon recommendation from the chief executive officer.",
+      "effective_date": "2023-08-04",
+      "amendment_note": "A 2026 Senate Bill would change this section; it is not law.",
+      "trigger_tags": [
+        "pswf",
+        "borrowing",
+        "lending"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 7
+    },
+    {
+      "clause_id": "PSWF-ACT-S9-2-TRANSFER",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Section 9(2)",
+      "title": "Transfer of Schedule I assets",
+      "text": "(2) From the date of commencement of this Act, the transfer assets listed in Schedule I shall stand transferred to the Fund as ultimate owner and their valuation in terms of Schedule II may be approved by the Federal Government subsequently. The transfer assets and any assets of the Federal Government which are transferred thereafter to the Fund in accordance with this section shall be recorded in the books and accounts of the Fund at their fair value.",
+      "effective_date": "2023-08-04",
+      "amendment_note": null,
+      "trigger_tags": [
+        "pswf",
+        "schedule_i"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 8
+    },
+    {
+      "clause_id": "PSWF-ACT-SCHED1",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Schedule I (see Section 9(2))",
+      "title": "Transfer assets",
+      "text": "The entire ownership of the Federal Government in the following assets/entities shall stand transferred to the Fund in terms of section 9 (2): 1. Oil And Gas Development Company Limited (3,657,079,419 shares); 2. Pakistan Petroleum Limited (1,952,181,498 shares); 3. National Bank Of Pakistan (1,608,420,866 shares); 4. Government Holdings (Private) Limited (2,088,512,092 shares); 5. Pakistan Development Fund Limited (6,000,000,000 shares); 6. Mari Petroleum Company Limited (24,532,720 shares); 7. Neelum-Jhelum Hydro-Power Company (Pvt.) Limited (4,166,346,230 shares)",
+      "effective_date": "2023-08-04",
+      "amendment_note": "Table set out as a list; “shares” and brackets added around the printed share numbers.",
+      "trigger_tags": [
+        "pswf",
+        "schedule_i",
+        "ogdcl",
+        "ppl",
+        "nbp"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 25
+    },
+    {
+      "clause_id": "PSWF-ACT-S31-COLLATERAL",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Section 31",
+      "title": "Fund assets may not be used as collateral",
+      "text": "(1) The assets of the Fund shall not be used— (a) as collateral for debts, guarantees, commitments or other liabilities of any other person or entity, whether public or private; or (b) to provide borrowing to the Federal Government. (2) The Fund may use its assets as collateral in any investments under consideration, subject to the prior approval of the investment committee and the investment committee must determine, as part of its approval, that the use of such assets as collateral is beneficial to the investment of the Fund. (3) Any contract, agreement or arrangement, to the extent that it purports to encumber the assets referred to in sub-section (1), whether by way of guarantee, security, mortgage or any other form of encumbrance, shall be null and void.",
+      "effective_date": "2023-08-04",
+      "amendment_note": "A 2026 Senate Bill would change this section; it is not law.",
+      "trigger_tags": [
+        "pswf",
+        "collateral",
+        "guarantee",
+        "prohibition"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 20
+    },
+    {
+      "clause_id": "PSWF-ACT-S32-PPP",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Section 32",
+      "title": "Public private partnership",
+      "text": "In pursuance of Fund’s objectives, the Supervisory Council may, on its own initiative or at the request of the Federal Government, invest any part of assets of the Fund for the purpose of infrastructure development as the private partner with the Government under the Public Private Partnership Authority Act 2017 (VIII of 2017).",
+      "effective_date": "2023-08-04",
+      "amendment_note": "A 2026 Senate Bill would change this section; it is not law.",
+      "trigger_tags": [
+        "pswf",
+        "ppp"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 20
+    },
+    {
+      "clause_id": "PSWF-ACT-S49-50-EXEMPTIONS",
+      "instrument": "PSWF_Act_2023",
+      "section_ref": "Sections 49-50",
+      "title": "Exemption from procurement law and from the SOE Act",
+      "text": "49. Exemption from Ordinance, LII of 2002.—The Fund shall be exempt from the applicability of the Public Procurement Regulatory Authority Ordinance, 2002 (LII of 2000). 50. Exemption from Act, VII of 2023.—The Fund and the state-owned enterprise majority owned by the Fund shall be exempt from the applicability of the State-Owned Enterprises (Governance and Operations) Act, 2023 (VII of 2023).",
+      "effective_date": "2023-08-04",
+      "amendment_note": "Printed wording “(LII of 2000)” in section 49 kept. A 2026 Senate Bill proposes changes; it is not law.",
+      "trigger_tags": [
+        "pswf",
+        "soe_act",
+        "ppra",
+        "exemption",
+        "ogdcl",
+        "ppl",
+        "nbp"
+      ],
+      "precedence_rank": 6,
+      "source_doc_id": "SWF-ACT-2023",
+      "source_page": 24
+    },
+    {
+      "clause_id": "P3A-S2V-QUALIFIED",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 2(v)",
+      "title": "Definition of qualified project",
+      "text": "(v) “qualified project” means a project undertaken on public private partnership basis that meets any of the following criteria, namely:— (i) support is required for the project in the form of funding from any facility established by the government for the purpose, including the viability gap fund; (ii) a sovereign guarantee is required for the project in accordance with any rules or regulations that may be prescribed under this Act; (iii) project receives funding through the project development facility; (iv) any additional criteria for qualifying projects, as prescribed from time to time: Provided that a project not fulfilling the aforementioned criteria may be deemed as a qualified project if so designated by the P3WP for reasons to be recorded in writing;",
+      "effective_date": "2021-06-24",
+      "amendment_note": "Section 2 substituted by the Amendment Act 2021. Criteria (i)-(iv) are on PDF page 6.",
+      "trigger_tags": [
+        "ppp",
+        "vgf",
+        "definition"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-AMEND-2021",
+      "source_page": 5
+    },
+    {
+      "clause_id": "P3A-ART12A-RMU",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 12A (as amended 2022)",
+      "title": "Risk Management Unit and contingent liability evaluation",
+      "text": "12A. Risk management unit.—(1) There shall be established a risk management unit which shall be managed, controlled and administered by the Finance Division of the Federal Government. (2) The risk management unit shall be responsible for fiscal oversight and for evaluation of fiscal and contingent liability exposure for all qualified projects. The evaluation shall be required to be undertaken as may be determined by Finance Division in consultation with the Authority. (3) In respect of any project that is not a qualified project, each implementing agency shall provide the risk management unit all such information about such project as may be prescribed by the Authority in consultation with the Finance Division.",
+      "effective_date": "2022-08-31",
+      "amendment_note": "Inserted by the Amendment Act 2021; the Amendment Act 2022, s.9 (P3A_Amendment_Act_2022.pdf p.3) omitted “in the manner prescribed” from sub-section (1).",
+      "trigger_tags": [
+        "ppp",
+        "fccl",
+        "rmu",
+        "contingent_liability"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-AMEND-2021",
+      "source_page": 14
+    },
+    {
+      "clause_id": "P3A-S14-APPROVALS",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 14(1) (as amended 2022)",
+      "title": "Approvals for qualified projects; RMU evaluation is part of the process",
+      "text": "(1) For all qualified projects, subject to the rules and regulations made under this Act, the following approvals shall be required prior to the execution of the public private partnership agreement by the implementing agency, namely:— (a) the project qualification proposal shall require approval of the P3WP; (b) the project shall require approval of the CDWP; (c) the project proposal shall require approval of the Board; (d) in the event the qualified project meets certain prescribed criteria, the project proposal shall also require approval of ECNEC; and (e) any other approvals as may be prescribed from time to time: Provided that the evaluation by the risk management unit pursuant to sub-section (2) of section 12A shall be provided as part of the approvals process in the manner prescribed.",
+      "effective_date": "2022-08-31",
+      "amendment_note": "Section 14 substituted by the Amendment Act 2021 (P3A_Amendment_Act_2021.pdf pp.16-17). The Amendment Act 2022, s.12, replaced clause (b) (previously RMU approval) and added the proviso (pp.3-4 of this file).",
+      "trigger_tags": [
+        "ppp",
+        "fccl",
+        "rmu",
+        "approval"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-AMEND-2022",
+      "source_page": 3
+    },
+    {
+      "clause_id": "P3A-FRF-SCOPE",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 1, Purpose and Context",
+      "title": "Framework sets reporting requirements only",
+      "text": "The framework defines minimum reporting requirements only. It does not change risk allocation, project approvals or contractual design. Provincial PPP units retain full decision-making authority and responsibility for project appraisal, structuring and contract management. The Federal RMU’s role is limited to consolidation and reporting.",
+      "effective_date": null,
+      "amendment_note": "Reporting framework, not a statute. The supplied document prints no issue date, so no effective date is given. Its annex gives figures as of December 2025.",
+      "trigger_tags": [
+        "ppp",
+        "fccl",
+        "rmu"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-FRF-2025",
+      "source_page": 5
+    },
+    {
+      "clause_id": "P3A-FRF-REPORTING",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 2, Scope and Coverage",
+      "title": "Bi-annual reporting of PPP liabilities to the RMU",
+      "text": "The respective PPP Risk Management Units of the provincial governments and PPP Authority (P3A) for Federal projects, shall submit bi-annual reports as of June and December-end of each Fiscal Year to the RMU, as per the template. The reporting shall include: Direct Liabilities (e.g., VGF support, Annuity or Land acquisition costs) and Contingent liabilities, including minimum revenue guarantees, KIBOR/FX indexation, cost escalation, compensation events and termination payments.",
+      "effective_date": null,
+      "amendment_note": "Reporting framework, not a statute. The supplied document prints no issue date, so no effective date is given. Its annex gives figures as of December 2025.",
+      "trigger_tags": [
+        "ppp",
+        "fccl",
+        "vgf",
+        "mrg",
+        "contingent_liability"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-FRF-2025",
+      "source_page": 5
+    },
+    {
+      "clause_id": "FCCL-PROB-BANDS",
+      "instrument": "P3A_FCCL",
+      "section_ref": "Section 5 and Table 5",
+      "title": "Probability rating of PPP contingent liabilities",
+      "text": "For each Explicit and Implicit Contingent Liability, the reporting agencies shall assign a qualitative probability rating of Low, Medium, or High, based on observable project performance and contract execution conditions. The rating shall be recorded directly in Annex (Reporting Template) in the respective column provided. The rating reflects the likelihood that the contingent liability may be triggered during the remaining contract period. No numerical probability estimation or modelling is required. [...] Low: Trigger is unlikely. Medium: Trigger may occur depending on conditions. High: Trigger has occurred before or is likely to recur.",
+      "effective_date": null,
+      "amendment_note": "Reporting framework, not a statute. The supplied document prints no issue date, so no effective date is given. Its annex gives figures as of December 2025. Table 5 definitions set out inline; Medium and High are on PDF page 11.",
+      "trigger_tags": [
+        "ppp",
+        "fccl",
+        "probability_band",
+        "fiscal_risk"
+      ],
+      "precedence_rank": 7,
+      "source_doc_id": "P3A-FRF-2025",
+      "source_page": 10
+    }
+  ]
+}

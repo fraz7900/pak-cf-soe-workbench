@@ -24,10 +24,10 @@ export interface InspectionComponentLine {
 }
 
 export type WaterfallBucketKey =
-  | 'tds'
-  | 'commodity_other'
-  | 'grants_equity'
-  | 'cdl_called'
+  | 'subsidies'
+  | 'grants'
+  | 'equity'
+  | 'govt_loans'
   | 'inflows'
   | 'net_support';
 

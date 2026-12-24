@@ -16,16 +16,19 @@ import type {
   RecordProvenance,
   SoeMaster,
 } from '@cf-workbench/domain-rules';
+import { isWithheld } from '@cf-workbench/domain-rules';
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, Printer, Search } from 'lucide-react';
 import {
   formatIfrsRegimeLabel,
   formatPkrB,
-  formatPkrBLabeled,
+  formatSourceRef,
   getProvenanceBadge,
+  NOT_REPORTED,
   getTriageBadgeClass,
 } from '../../components/Formatters';
-import type { InspectionComponentLine, InspectionRecord, WaterfallBucketKey } from '../../types/workbench';
-import { WATERFALL_BUCKET_LABELS } from './FiscalWaterfallChart';
+import type { InspectionRecord, WaterfallBucketKey } from '../../types/workbench';
+import { buildMetricInspection, type PortfolioMetric } from './portfolioInspect';
+import { WATERFALL_BUCKET_LABELS } from './fiscalBuckets';
 import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
 
 export interface TrajectoryPoint {
@@ -40,13 +43,17 @@ export interface PortfolioGridRow {
   readonly flow: FiscalFlow | null;
   readonly prevFlow: FiscalFlow | null;
   readonly gov: GovernanceCompliance | null;
-  readonly revenueM: number;
-  readonly netProfitM: number;
-  readonly netFiscalSupportM: number;
-  readonly totalDebtM: number;
+  /** null = the source does not report the figure. */
+  readonly revenueM: number | null;
+  readonly netProfitM: number | null;
+  readonly netFiscalSupportM: number | null;
+  readonly totalDebtM: number | null;
+  /** Reported years only. */
   readonly trajectory: readonly TrajectoryPoint[];
   readonly provenance: RecordProvenance;
-  readonly dataStatus: DataStatus;
+  readonly dataStatus: DataStatus | null;
+  /** Set when the year has only a part-year (9M / 6M / H1) statement. */
+  readonly partYear: FinancialAnnual | null;
 }
 
 interface PortfolioDataGridProps {
@@ -60,14 +67,6 @@ interface PortfolioDataGridProps {
   readonly onClearBucket?: () => void;
   readonly rowContributesToBucket?: (row: PortfolioGridRow, bucket: WaterfallBucketKey) => boolean;
   readonly onHoverSoe?: (soeId: string | null) => void;
-}
-
-function calcYoyPct(current: number | null | undefined, prior: number | null | undefined): number | null {
-  if (current === null || current === undefined || prior === null || prior === undefined) {
-    return null;
-  }
-  if (Math.abs(prior) < 1e-6) return null;
-  return ((current - prior) / Math.abs(prior)) * 100;
 }
 
 function InlineSparkline({ points }: { readonly points: readonly TrajectoryPoint[] }) {
@@ -135,11 +134,13 @@ function InlineSparkline({ points }: { readonly points: readonly TrajectoryPoint
   );
 }
 
-function buildMissingEvidenceNote(row: PortfolioGridRow): string | null {
-  if (row.fin?.payroll_expense_pkr_m === null || row.dataStatus === 'indicative_estimate') {
-    return 'Needs review: sub-line breakdown uses indicative estimates or omits separately disclosed payroll in public CMU summary — upload internal Excel overlay in Private Vault to replace.';
-  }
-  return null;
+/** Sort value for TanStack: undefined rows go last in both directions. */
+function sortable(value: number | null): number | undefined {
+  return value ?? undefined;
+}
+
+function exportBillions(millions: number | null): number | string {
+  return millions === null ? NOT_REPORTED : Number((millions / 1000).toFixed(2));
 }
 
 export function PortfolioDataGrid({
@@ -159,181 +160,11 @@ export function PortfolioDataGrid({
 
   const data = useMemo(() => [...rows], [rows]);
 
-  const inspectMetric = (
-    row: PortfolioGridRow,
-    metric: 'revenue' | 'net_profit' | 'fiscal_support' | 'debt',
-  ) => {
-    const fyTag = `FY${activeYear}`;
-    if (metric === 'revenue') {
-      const val = formatPkrBLabeled(row.revenueM);
-      const src = row.fin?.source_doc_id ?? 'CMU-BASELINE';
-      onInspect({
-        id: `${row.soe.soe_id}-rev-${activeYear}`,
-        category: 'SOE Metric',
-        title: `${row.soe.short_name} — Operating Revenue (${fyTag})`,
-        subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
-        valueFormatted: val,
-        sourceDocId: src,
-        dataStatus: row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus,
-        yoyVariancePct: calcYoyPct(row.fin?.revenue_pkr_m, row.prevFin?.revenue_pkr_m),
-        priorValueFormatted: row.prevFin ? formatPkrBLabeled(row.prevFin.revenue_pkr_m) : null,
-        formulaOrNote:
-          row.fin?.source_note || 'Reported operating revenue from annual financial statement.',
-        statutoryTriggers: ['SOE Act 2023 Sec. 8(4) SCI', 'SOE Policy Oct 2026 Para 31 IFRS'],
-        formattedCitation: `[${row.soe.short_name} ${fyTag} Revenue: ${val}; Source: ${src}]`,
-        tone: 'neutral',
-      });
-      return;
-    }
-
-    if (metric === 'net_profit') {
-      const val = formatPkrBLabeled(row.netProfitM);
-      const src = row.fin?.source_doc_id ?? 'CMU-BASELINE';
-      const status = row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus;
-      const fin = row.fin;
-      const components: InspectionComponentLine[] | undefined = fin
-        ? [
-            { label: 'Operating Revenue', valueFormatted: formatPkrBLabeled(fin.revenue_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'EBITDA', valueFormatted: formatPkrBLabeled(fin.ebitda_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Operating Profit (EBIT)', valueFormatted: formatPkrBLabeled(fin.ebit_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Finance Cost', valueFormatted: formatPkrBLabeled(fin.finance_cost_pkr_m), sourceDocId: src, dataStatus: status },
-            {
-              label: 'Implied D&A (EBITDA − EBIT)',
-              valueFormatted: formatPkrBLabeled(fin.ebitda_pkr_m - fin.ebit_pkr_m),
-              sourceDocId: src,
-              dataStatus: status,
-            },
-            {
-              label: 'Payroll Expense',
-              valueFormatted:
-                fin.payroll_expense_pkr_m === null
-                  ? 'Not disclosed'
-                  : formatPkrBLabeled(fin.payroll_expense_pkr_m),
-              sourceDocId: src,
-              dataStatus: status,
-              note: fin.payroll_expense_pkr_m === null ? 'Omitted in public summary' : undefined,
-            },
-            {
-              label: 'Tax & Other Non-Operating (Implied)',
-              valueFormatted: formatPkrBLabeled(fin.ebit_pkr_m - fin.finance_cost_pkr_m - fin.net_profit_pkr_m),
-              sourceDocId: src,
-              dataStatus: status,
-            },
-            { label: 'Net Profit / (Loss)', valueFormatted: formatPkrBLabeled(fin.net_profit_pkr_m), sourceDocId: src, dataStatus: status },
-          ]
-        : undefined;
-      onInspect({
-        id: `${row.soe.soe_id}-np-${activeYear}`,
-        category: 'SOE Metric',
-        title: `${row.soe.short_name} — Net Profit / (Loss) (${fyTag})`,
-        subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
-        valueFormatted: val,
-        sourceDocId: src,
-        dataStatus: status,
-        yoyVariancePct: calcYoyPct(row.fin?.net_profit_pkr_m, row.prevFin?.net_profit_pkr_m),
-        priorValueFormatted: row.prevFin ? formatPkrBLabeled(row.prevFin.net_profit_pkr_m) : null,
-        formulaOrNote:
-          row.fin?.source_note || 'Net profit/(loss) after finance costs and tax per CMU report.',
-        statutoryTriggers:
-          row.netProfitM < 0
-            ? ['SOE Act 2023 Sec. 7 PSO Evaluation', 'CMU Triage Classification']
-            : ['SOE Act 2023 Commercial Return Tracking'],
-        formattedCitation: `[${row.soe.short_name} ${fyTag} Net Profit/(Loss): ${val}; Source: ${src}]`,
-        tone: row.netProfitM < 0 ? 'critical' : 'positive',
-        components,
-        missingEvidenceNote: buildMissingEvidenceNote(row),
-      });
-      return;
-    }
-
-    if (metric === 'fiscal_support') {
-      const val = formatPkrBLabeled(row.netFiscalSupportM);
-      const src = row.flow?.source_doc_id ?? 'MOF-BUDGET';
-      const status =
-        row.provenance === 'internal_overlay'
-          ? 'internal_overlay'
-          : row.flow?.data_status ?? row.dataStatus;
-      const fl = row.flow;
-      const components: InspectionComponentLine[] | undefined = fl
-        ? [
-            { label: 'TDS Subsidies', valueFormatted: formatPkrBLabeled(fl.subsidy_tds_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Commodity & Other Subsidies', valueFormatted: formatPkrBLabeled(fl.subsidy_commodity_pkr_m + fl.subsidy_other_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Grants', valueFormatted: formatPkrBLabeled(fl.grants_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Equity Injections', valueFormatted: formatPkrBLabeled(fl.equity_injection_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'CDLs Disbursed', valueFormatted: formatPkrBLabeled(fl.cdl_disbursed_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Called Guarantees', valueFormatted: formatPkrBLabeled(fl.guarantee_called_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Less: Dividends', valueFormatted: formatPkrBLabeled(-fl.dividends_paid_pkr_m), sourceDocId: src, dataStatus: status },
-            { label: 'Less: Taxes', valueFormatted: formatPkrBLabeled(-fl.taxes_paid_pkr_m), sourceDocId: src, dataStatus: status },
-            {
-              label: 'Less: CDL Principal/Markup & Fees',
-              valueFormatted: formatPkrBLabeled(
-                -(fl.cdl_principal_repaid_pkr_m + fl.cdl_markup_paid_pkr_m + fl.guarantee_fee_paid_pkr_m),
-              ),
-              sourceDocId: src,
-              dataStatus: status,
-            },
-          ]
-        : undefined;
-      onInspect({
-        id: `${row.soe.soe_id}-flow-${activeYear}`,
-        category: 'SOE Metric',
-        title: `${row.soe.short_name} — Net Fiscal Support (${fyTag})`,
-        subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
-        valueFormatted: val,
-        sourceDocId: src,
-        dataStatus: status,
-        yoyVariancePct: calcYoyPct(
-          row.flow?.net_fiscal_support_pkr_m,
-          row.prevFlow?.net_fiscal_support_pkr_m,
-        ),
-        priorValueFormatted: row.prevFlow
-          ? formatPkrBLabeled(row.prevFlow.net_fiscal_support_pkr_m)
-          : null,
-        formulaOrNote:
-          'Outflows (TDS + Commodity/Other Subsidies + Grants + Equity + CDLs + Called Guarantees) minus Inflows (Dividends + Taxes + CDL Repayments + Guarantee Fees).',
-        statutoryTriggers: ['PFM Act 2019 Sec. 6 Case-by-Case Release', 'SOE Act Sec. 7 Sched-II PSO'],
-        formattedCitation: `[${row.soe.short_name} ${fyTag} Net Fiscal Support: ${val}; Source: ${src}]`,
-        tone: row.netFiscalSupportM > 0 ? 'warning' : 'positive',
-        components,
-        missingEvidenceNote: buildMissingEvidenceNote(row),
-      });
-      return;
-    }
-
-    const val = formatPkrBLabeled(row.totalDebtM);
-    const src = row.fin?.source_doc_id ?? 'DMO-CMU';
-    const debtStatus = row.provenance === 'internal_overlay' ? 'internal_overlay' : row.dataStatus;
-    const debtFin = row.fin;
-    const debtComponents: InspectionComponentLine[] | undefined = debtFin
-      ? [
-          { label: 'Total Debt', valueFormatted: formatPkrBLabeled(debtFin.total_debt_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Total Equity', valueFormatted: formatPkrBLabeled(debtFin.total_equity_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Total Assets', valueFormatted: formatPkrBLabeled(debtFin.total_assets_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Current Assets', valueFormatted: formatPkrBLabeled(debtFin.current_assets_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Current Liabilities', valueFormatted: formatPkrBLabeled(debtFin.current_liabilities_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Cash & Equivalents', valueFormatted: formatPkrBLabeled(debtFin.cash_equiv_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-          { label: 'Unfunded Pension Liability', valueFormatted: formatPkrBLabeled(debtFin.unfunded_pension_pkr_m), sourceDocId: src, dataStatus: debtStatus },
-        ]
-      : undefined;
-    onInspect({
-      id: `${row.soe.soe_id}-debt-${activeYear}`,
-      category: 'SOE Metric',
-      title: `${row.soe.short_name} — Consolidated Debt & Exposure (${fyTag})`,
-      subtitle: `${row.soe.name} (${row.soe.cf_desk})`,
-      valueFormatted: val,
-      sourceDocId: src,
-      dataStatus: debtStatus,
-      yoyVariancePct: calcYoyPct(row.fin?.total_debt_pkr_m, row.prevFin?.total_debt_pkr_m),
-      priorValueFormatted: row.prevFin ? formatPkrBLabeled(row.prevFin.total_debt_pkr_m) : null,
-      formulaOrNote:
-        'Enterprise interest-bearing obligations including commercial bank loans, CDLs, foreign re-lent loans, and guaranteed facilities.',
-      statutoryTriggers: ['FRDLA 2005 2% Flow / 10% Stock Cap', 'PFM Act Sec. 4(3)(a) Contingent Liabilities'],
-      formattedCitation: `[${row.soe.short_name} ${fyTag} Total Debt: ${val}; Source: ${src}]`,
-      tone: row.totalDebtM > 200_000 ? 'warning' : 'neutral',
-      components: debtComponents,
-      missingEvidenceNote: buildMissingEvidenceNote(row),
-    });
+  const inspectMetric = (row: PortfolioGridRow, metric: PortfolioMetric) => {
+    onInspect(buildMetricInspection(row, metric, activeYear));
   };
+
+  const hasTriage = rows.some((r) => r.soe.cmu_triage_tier !== null);
 
   const columns = useMemo<ColumnDef<PortfolioGridRow>[]>(
     () => [
@@ -343,7 +174,7 @@ export function PortfolioDataGrid({
         columns: [
           {
             id: 'soeName',
-            accessorFn: (row) => `${row.soe.short_name} ${row.soe.name} ${row.soe.cf_desk}`,
+            accessorFn: (row) => `${row.soe.short_name} ${row.soe.name}`,
             header: 'SOE',
             cell: ({ row }) => {
               const item = row.original;
@@ -370,8 +201,27 @@ export function PortfolioDataGrid({
                       )}
                     </div>
                     <div className="truncate text-[11px] text-[#475569]">
-                      {item.soe.cf_desk} · {item.soe.sector}
+                      {item.soe.cf_desk ? `${item.soe.cf_desk} · ` : ''}
+                      {item.soe.sector}
                     </div>
+                    {item.fin?.audit_opinion && item.fin.audit_opinion !== 'Unqualified' && (
+                      <div className="text-[10px] font-medium text-[#92400E]" title={item.fin.source_note ?? undefined}>
+                        {item.fin.audit_opinion} accounts
+                      </div>
+                    )}
+                    {(item.partYear || isWithheld(item.fin)) && (
+                      <div
+                        className="truncate text-[10px] text-[#475569]"
+                        title={
+                          (item.partYear ?? item.fin)?.source_note ??
+                          'Part-year figures are not shown or compared with full-year figures'
+                        }
+                      >
+                        {isWithheld(item.partYear ?? item.fin)
+                          ? 'Figures withheld'
+                          : `${item.partYear?.period_type} part-year statement only`}
+                      </div>
+                    )}
                   </div>
                 </button>
               );
@@ -385,7 +235,8 @@ export function PortfolioDataGrid({
         columns: [
           {
             id: 'revenueM',
-            accessorKey: 'revenueM',
+            accessorFn: (row) => sortable(row.revenueM),
+            sortUndefined: 'last',
             header: 'Revenue (PKR B)',
             cell: ({ row }) => (
               <button
@@ -400,11 +251,17 @@ export function PortfolioDataGrid({
           },
           {
             id: 'netProfitM',
-            accessorKey: 'netProfitM',
+            accessorFn: (row) => sortable(row.netProfitM),
+            sortUndefined: 'last',
             header: 'Net Profit/(Loss)',
             cell: ({ row }) => {
               const v = row.original.netProfitM;
-              const cls = v < 0 ? 'text-[#B91C1C] font-semibold' : 'text-[#15803D] font-semibold';
+              const cls =
+                v === null
+                  ? 'text-[#475569]'
+                  : v < 0
+                    ? 'text-[#B91C1C] font-semibold'
+                    : 'text-[#15803D] font-semibold';
               return (
                 <button
                   type="button"
@@ -435,11 +292,12 @@ export function PortfolioDataGrid({
         columns: [
           {
             id: 'netFiscalSupportM',
-            accessorKey: 'netFiscalSupportM',
+            accessorFn: (row) => sortable(row.netFiscalSupportM),
+            sortUndefined: 'last',
             header: 'Net Fiscal (PKR B)',
             cell: ({ row }) => {
               const v = row.original.netFiscalSupportM;
-              const cls = v > 0 ? 'text-[#B45309]' : 'text-[#15803D]';
+              const cls = v === null ? 'text-[#475569]' : v > 0 ? 'text-[#B45309]' : 'text-[#15803D]';
               return (
                 <button
                   type="button"
@@ -448,13 +306,17 @@ export function PortfolioDataGrid({
                   title="Inspect source & provenance"
                 >
                   {formatPkrB(v)}
+                  {v !== null && row.original.flow && row.original.flow.period_type !== 'FY' && (
+                    <span className="ml-1 text-[10px] text-[#475569]">({row.original.flow.period_type})</span>
+                  )}
                 </button>
               );
             },
           },
           {
             id: 'totalDebtM',
-            accessorKey: 'totalDebtM',
+            accessorFn: (row) => sortable(row.totalDebtM),
+            sortUndefined: 'last',
             header: 'Debt / Exp. (PKR B)',
             cell: ({ row }) => (
               <button
@@ -473,24 +335,28 @@ export function PortfolioDataGrid({
         id: 'governance_group',
         header: 'Governance & Compliance',
         columns: [
-          {
-            id: 'triage',
-            accessorFn: (row) => row.soe.cmu_triage_tier,
-            header: 'Triage',
-            cell: ({ row }) => (
-              <span
-                className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium ${getTriageBadgeClass(
-                  row.original.soe.cmu_triage_tier,
-                )}`}
-              >
-                {row.original.soe.cmu_triage_tier}
-              </span>
-            ),
-          },
+          ...(hasTriage
+            ? [
+                {
+                  id: 'triage',
+                  accessorFn: (row: PortfolioGridRow) => row.soe.cmu_triage_tier ?? undefined,
+                  header: 'Triage',
+                  cell: ({ row }: { row: { original: PortfolioGridRow } }) => (
+                    <span
+                      className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium ${getTriageBadgeClass(
+                        row.original.soe.cmu_triage_tier,
+                      )}`}
+                    >
+                      {row.original.soe.cmu_triage_tier ?? NOT_REPORTED}
+                    </span>
+                  ),
+                },
+              ]
+            : []),
           {
             id: 'ifrs',
             accessorFn: (row) => row.soe.ifrs_regime,
-            header: 'IFRS (Oct 2026)',
+            header: 'IFRS Regime',
             cell: ({ row }) => (
               <span className="font-mono text-[11px] text-[#475569]">
                 {formatIfrsRegimeLabel(row.original.soe.ifrs_regime)}
@@ -503,11 +369,17 @@ export function PortfolioDataGrid({
             header: 'Source',
             cell: ({ row }) => {
               const badge = getProvenanceBadge(row.original.provenance);
+              const fin = row.original.fin ?? row.original.partYear;
               return (
-                <span
-                  className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${badge.className}`}
-                >
-                  {badge.label}
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${badge.className}`}
+                  >
+                    {badge.label}
+                  </span>
+                  <span className="font-mono text-[10px] text-[#475569]">
+                    {formatSourceRef(fin?.source_doc_id, fin?.source_page)}
+                  </span>
                 </span>
               );
             },
@@ -515,7 +387,7 @@ export function PortfolioDataGrid({
         ],
       },
     ],
-    [activeYear, selectedSoeId, onSelectSoe, onInspect],
+    [activeYear, selectedSoeId, onSelectSoe, onInspect, hasTriage],
   );
 
   const table = useReactTable({
@@ -532,8 +404,8 @@ export function PortfolioDataGrid({
         s.short_name.toLowerCase().includes(q) ||
         s.name.toLowerCase().includes(q) ||
         s.sector.toLowerCase().includes(q) ||
-        s.cf_desk.toLowerCase().includes(q) ||
-        s.administrative_ministry.toLowerCase().includes(q)
+        (s.cf_desk ?? '').toLowerCase().includes(q) ||
+        (s.administrative_ministry ?? '').toLowerCase().includes(q)
       );
     },
     getCoreRowModel: getCoreRowModel(),
@@ -551,10 +423,14 @@ export function PortfolioDataGrid({
     'Revenue_PKR_B',
     'Net_Profit_Loss_PKR_B',
     'Net_Fiscal_Support_PKR_B',
+    'Flow_Period',
     'Total_Debt_PKR_B',
     'CMU_Triage',
-    'IFRS_Regime_Oct2026',
+    'IFRS_Regime',
     'Provenance',
+    'Source_Document',
+    'Audit_Opinion',
+    'Statement_Note',
   ] as const;
 
   const buildExportMatrix = (): readonly (readonly unknown[])[] =>
@@ -562,16 +438,20 @@ export function PortfolioDataGrid({
       r.original.soe.soe_id,
       r.original.soe.short_name,
       r.original.soe.name,
-      r.original.soe.cf_desk,
+      r.original.soe.cf_desk ?? NOT_REPORTED,
       r.original.soe.sector,
       activeYear,
-      Number((r.original.revenueM / 1000).toFixed(2)),
-      Number((r.original.netProfitM / 1000).toFixed(2)),
-      Number((r.original.netFiscalSupportM / 1000).toFixed(2)),
-      Number((r.original.totalDebtM / 1000).toFixed(2)),
-      r.original.soe.cmu_triage_tier,
+      exportBillions(r.original.revenueM),
+      exportBillions(r.original.netProfitM),
+      exportBillions(r.original.netFiscalSupportM),
+      r.original.flow?.period_type ?? NOT_REPORTED,
+      exportBillions(r.original.totalDebtM),
+      r.original.soe.cmu_triage_tier ?? NOT_REPORTED,
       formatIfrsRegimeLabel(r.original.soe.ifrs_regime),
       r.original.provenance,
+      formatSourceRef(r.original.fin?.source_doc_id, r.original.fin?.source_page),
+      r.original.fin?.audit_opinion ?? NOT_REPORTED,
+      (r.original.fin ?? r.original.partYear)?.source_note ?? '',
     ]);
 
   const numericColumnIds = new Set(['revenueM', 'netProfitM', 'netFiscalSupportM', 'totalDebtM']);
@@ -607,7 +487,7 @@ export function PortfolioDataGrid({
             </span>
           )}
           <span className="mr-1 font-mono text-[11px] text-[#475569]">
-            {table.getRowModel().rows.length} entities · FY{activeYear}
+            {table.getRowModel().rows.length} entities · FY{activeYear} full-year figures
           </span>
           <button
             type="button"
@@ -717,7 +597,7 @@ export function PortfolioDataGrid({
             {table.getRowModel().rows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length * 3}
+                  colSpan={table.getVisibleLeafColumns().length}
                   className="px-3 py-6 text-center text-[12px] text-[#475569]"
                 >
                   No SOEs match the current filter.

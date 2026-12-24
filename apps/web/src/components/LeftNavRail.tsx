@@ -225,7 +225,7 @@ export function LeftNavRail({
               <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                 Fiscal Year
               </div>
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-4 gap-1">
                 {fiscalYears.map((yr) => {
                   const isActive = yr === activeYear;
                   return (

@@ -3,10 +3,15 @@ import {
   computeFinancialRatios,
   computeSectorPeerBenchmarks,
   detectFinancialAnomalies,
+  findFlow,
+  isWithheld,
+  selectYearFlows,
+  listUncheckedDiagnostics,
   type MergedWorkbenchDataset,
   type RecordProvenance,
   type SoeMaster,
 } from '@cf-workbench/domain-rules';
+import { GovernanceChips } from './GovernanceChips';
 import {
   Bar,
   BarChart,
@@ -24,8 +29,10 @@ import {
   formatPct,
   formatPkrBLabeled,
   formatRatio,
+  formatSourceRef,
   getProvenanceBadge,
   getTriageBadgeClass,
+  NOT_REPORTED,
 } from '../../components/Formatters';
 
 interface EntityDossierPanelProps {
@@ -36,6 +43,10 @@ interface EntityDossierPanelProps {
   readonly onClose: () => void;
   readonly onDraftEccViews: (soeId: string) => void;
   readonly onPrepareBoardBrief: (soeId: string) => void;
+}
+
+function toChartBillions(millions: number | null | undefined): number | null {
+  return millions === null || millions === undefined ? null : Number((millions / 1000).toFixed(1));
 }
 
 export function EntityDossierPanel({
@@ -53,8 +64,7 @@ export function EntityDossierPanel({
         (f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear && f.period_type === 'FY',
       ) ?? null;
     const flow =
-      dataset.fiscal_flows.find((f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear) ??
-      null;
+      selectYearFlows(dataset.fiscal_flows, activeYear).find((f) => f.soe_id === soe.soe_id) ?? null;
     const gov =
       dataset.governance_compliance.find(
         (g) => g.soe_id === soe.soe_id && g.fiscal_year === activeYear,
@@ -66,10 +76,17 @@ export function EntityDossierPanel({
       dataset.soes_master,
       dataset.financials_annual,
       dataset.fiscal_flows,
+      soe.soe_id,
     );
 
     const ratios = fin ? computeFinancialRatios(fin, flow) : null;
     const anomalies = fin ? detectFinancialAnomalies(soe, fin, flow, peerBenchmarks) : [];
+    const unchecked = fin ? listUncheckedDiagnostics(fin, flow, peerBenchmarks) : [];
+    const partYear = fin
+      ? null
+      : (dataset.financials_annual.find(
+          (f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear && f.period_type !== 'FY',
+        ) ?? null);
 
     const years = Array.from(
       new Set([
@@ -86,22 +103,22 @@ export function EntityDossierPanel({
       const f = dataset.financials_annual.find(
         (row) => row.soe_id === soe.soe_id && row.fiscal_year === yr && row.period_type === 'FY',
       );
-      const fl = dataset.fiscal_flows.find(
-        (row) => row.soe_id === soe.soe_id && row.fiscal_year === yr,
-      );
+      // The chart compares years, so part-year flows are left as gaps.
+      const fl = findFlow(dataset, soe.soe_id, yr);
       return {
         year: `FY${yr}`,
-        netProfitB: f ? Number((f.net_profit_pkr_m / 1000).toFixed(1)) : 0,
-        fiscalSupportB: fl ? Number((fl.net_fiscal_support_pkr_m / 1000).toFixed(1)) : 0,
+        // null leaves a gap in the chart; a missing year is not a zero year.
+        netProfitB: toChartBillions(f?.net_profit_pkr_m),
+        fiscalSupportB: toChartBillions(fl?.net_fiscal_support_pkr_m),
       };
     });
 
     const provBadge = getProvenanceBadge(financialProvenance);
 
-    return { fin, flow, gov, ratios, anomalies, chartData, provBadge };
+    return { fin, flow, gov, ratios, anomalies, unchecked, partYear, chartData, provBadge };
   }, [soe, dataset, activeYear, financialProvenance]);
 
-  const { fin, gov, ratios, anomalies, chartData, provBadge } = analysis;
+  const { fin, flow, gov, ratios, anomalies, unchecked, partYear, chartData, provBadge } = analysis;
 
   return (
     <section className="rounded-sm border border-[#E2E8F0] border-t-2 border-t-[#0F294A] bg-[#FFFFFF]">
@@ -109,28 +126,52 @@ export function EntityDossierPanel({
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <h3 className="text-[14px] font-semibold text-[#0F294A]">{soe.name}</h3>
-            <span
-              className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${getTriageBadgeClass(soe.cmu_triage_tier)}`}
-            >
-              {soe.cmu_triage_tier}
-            </span>
+            {soe.cmu_triage_tier && (
+              <span
+                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${getTriageBadgeClass(soe.cmu_triage_tier)}`}
+              >
+                {soe.cmu_triage_tier}
+              </span>
+            )}
             <span
               className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${provBadge.className}`}
             >
               {provBadge.label}
             </span>
             {soe.in_pswf_schedule_i && (
-              <span className="rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#B91C1C]">
+              <span
+                title="Listed in Sovereign Wealth Fund Act 2023 Schedule I. s.50 exempts Fund-majority enterprises from the SOE Act, so its rules are not applied here."
+                className="rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#B91C1C]">
                 PSWF Schedule I
               </span>
             )}
           </div>
           <p className="mt-0.5 text-[11px] text-[#475569]">
-            <span className="font-mono">{soe.cf_desk}</span> · {soe.sector} ·{' '}
-            {soe.administrative_ministry} ·{' '}
-            <span className="font-mono">{formatIfrsRegimeLabel(soe.ifrs_regime)}</span> · Federal
-            stake {soe.federal_ownership_pct.toFixed(1)}%
+            <span className="font-mono">{soe.cf_desk ?? 'CF desk not assigned'}</span> · {soe.sector} ·{' '}
+            {soe.administrative_ministry ?? 'Ministry not reported'} · IFRS regime:{' '}
+            <span className="font-mono">{formatIfrsRegimeLabel(soe.ifrs_regime)}</span> · <span title="Shares held by the Government of Pakistan itself; holdings through other state entities are not counted">
+              Direct GoP shareholding {formatPct(soe.federal_ownership_pct)}
+            </span>
           </p>
+          <p className="mt-0.5 font-mono text-[10px] text-[#475569]">
+            Entity: {formatSourceRef(soe.source_doc_id, soe.source_page)} · Statement:{' '}
+            {formatSourceRef(fin?.source_doc_id, fin?.source_page)} · Flows:{' '}
+            {formatSourceRef(flow?.source_doc_id, flow?.source_page)}
+            {flow && flow.period_type !== 'FY' ? ` (${flow.period_type} part-year, not charted)` : ''}
+          </p>
+          {(fin ?? partYear)?.source_note && (
+            <p className="mt-1 text-[11px] text-[#475569]">
+              <span className="font-semibold text-[#0F172A]">Note on these accounts:</span> {(fin ?? partYear)?.source_note}
+            </p>
+          )}
+          {Object.keys(fin?.field_sources ?? {}).length > 0 && (
+            <p className="mt-0.5 font-mono text-[10px] text-[#475569]">
+              Values from other documents:{' '}
+              {Object.entries(fin?.field_sources ?? {})
+                .map(([field, ref]) => `${field.replace(/_pkr_m$/, '').replace(/_/g, ' ')}: ${ref}`)
+                .join(' · ')}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -170,7 +211,7 @@ export function EntityDossierPanel({
             </h4>
             {fin && (
               <span className="font-mono text-[10px] text-[#475569]">
-                Audit: {fin.audit_opinion}
+                Audit: {fin.audit_opinion ?? NOT_REPORTED}
               </span>
             )}
           </div>
@@ -192,7 +233,7 @@ export function EntityDossierPanel({
                 <ReferenceLine y={0} stroke="#475569" strokeWidth={1} />
                 <Tooltip
                   formatter={(value: unknown, name: unknown) => [
-                    `PKR ${Number(value).toFixed(1)}B`,
+                    value === null || value === undefined ? NOT_REPORTED : `PKR ${Number(value).toFixed(1)}B`,
                     name === 'netProfitB' ? 'Net Profit / Loss' : 'Net Fiscal Support',
                   ]}
                   contentStyle={{
@@ -272,7 +313,11 @@ export function EntityDossierPanel({
                 <dt className="text-[10px] uppercase text-[#64748B]">Equity Position</dt>
                 <dd
                   className={`font-mono text-[13px] font-semibold tabular-nums ${
-                    fin.total_equity_pkr_m < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
+                    fin.total_equity_pkr_m === null
+                      ? 'text-[#475569]'
+                      : fin.total_equity_pkr_m < 0
+                        ? 'text-[#B91C1C]'
+                        : 'text-[#15803D]'
                   }`}
                 >
                   {formatPkrBLabeled(fin.total_equity_pkr_m, { accounting: true })}
@@ -282,45 +327,36 @@ export function EntityDossierPanel({
           ) : (
             <p className="text-[12px] text-[#475569]">
               No FY{activeYear} annual statement available for {soe.short_name}.
+              {partYear
+                ? isWithheld(partYear)
+                  ? ' Its figures are withheld, for the reason given in the note above.'
+                  : ` A ${partYear.period_type} part-year statement is on record (${formatSourceRef(partYear.source_doc_id, partYear.source_page)}); it is not annualised or compared here.`
+                : ''}
             </p>
           )}
 
-          {gov && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-2 text-[10px] font-medium">
-              <span className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[#0F172A]">
-                CMU {gov.cmu_governance_score}/100
-              </span>
-              <span
-                className={`rounded-sm border px-1.5 py-0.5 ${
-                  gov.has_independent_majority
-                    ? 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]'
-                    : 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]'
-                }`}
-              >
-                Indep. Board {gov.independent_directors}/{gov.board_size}
-              </span>
-              <span
-                className={`rounded-sm border px-1.5 py-0.5 ${
-                  gov.internal_audit_sec19_20_compliant
-                    ? 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]'
-                    : 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]'
-                }`}
-              >
-                Sec. 19–20 Audit: {gov.internal_audit_sec19_20_compliant ? 'Yes' : 'No'}
-              </span>
-              <span
-                className={`rounded-sm border px-1.5 py-0.5 ${
-                  gov.ifrs_oct2026_compliant
-                    ? 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]'
-                    : 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]'
-                }`}
-              >
-                Oct 2026 IFRS: {gov.ifrs_oct2026_compliant ? 'Aligned' : 'Gap'}
-              </span>
-            </div>
+          {!gov && (
+            <p className="mt-2.5 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#475569]">
+              Governance: no verified governance record.
+            </p>
           )}
+
+          {gov && <GovernanceChips gov={gov} />}
         </div>
       </div>
+
+      {unchecked.length > 0 && (
+        <details className="border-t border-[#E2E8F0] px-3 py-2 text-[11px] text-[#475569]">
+          <summary className="cursor-pointer font-medium">
+            {unchecked.length} diagnostic(s) not checked
+          </summary>
+          <ul className="mt-1 list-disc pl-4">
+            {unchecked.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
+      )}
 
       {/* Anomaly list */}
       {anomalies.length > 0 && (

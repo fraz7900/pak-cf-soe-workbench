@@ -3,6 +3,9 @@ import {
   computeFinancialRatios,
   computeSectorPeerBenchmarks,
   detectFinancialAnomalies,
+  findFlow,
+  listUncheckedDiagnostics,
+  type AnomalySeverity,
   type FinancialAnnual,
   type MergedWorkbenchDataset,
 } from '@cf-workbench/domain-rules';
@@ -13,8 +16,9 @@ import {
   parseUploadedStatementCsv,
   SAMPLE_UPLOAD_STATEMENT_CSV,
 } from '../../lib/docParsers';
-import { formatPct, formatRatio } from '../../components/Formatters';
 import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
+import { buildRatioRows, ratioExportTable } from './ratioRows';
+import { blankStatement, unregisteredEntity } from './statementDraft';
 
 interface StatementAuditModuleProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -42,13 +46,19 @@ const EDITABLE_FIELDS: readonly {
   { key: 'unfunded_pension_pkr_m', label: 'Unfunded pension (PKR M)' },
 ];
 
+const ANOMALY_CLASSES: Readonly<Record<AnomalySeverity, string>> = {
+  critical: 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]',
+  warning: 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]',
+  info: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
+};
+
 export function StatementAuditModule({
   dataset,
   activeYear,
   onSendAuditToBrief,
 }: StatementAuditModuleProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedSoeId, setSelectedSoeId] = useState(dataset.soes_master[0]?.soe_id ?? 'pesco');
+  const [selectedSoeId, setSelectedSoeId] = useState(dataset.soes_master[0]?.soe_id ?? '');
   const [statement, setStatement] = useState<FinancialAnnual | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -57,13 +67,10 @@ export function StatementAuditModule({
   const handleLoadSample = () => {
     setErrorMessage(null);
     setExtractedPdfNote(null);
-    const parsed = parseUploadedStatementCsv(SAMPLE_UPLOAD_STATEMENT_CSV, 'pesco');
+    const parsed = parseUploadedStatementCsv(SAMPLE_UPLOAD_STATEMENT_CSV, selectedSoeId);
     if (parsed.financial) {
-      setSelectedSoeId(parsed.financial.soe_id);
       setStatement(parsed.financial);
-      setStatusMessage(
-        'Loaded sample FY2026 H1 management accounts for PESCO (DISCO unaudited sample).',
-      );
+      setStatusMessage('Loaded a fictitious example statement. These figures describe no real entity.');
     } else {
       setErrorMessage(parsed.error ?? 'Could not load sample statement.');
     }
@@ -108,18 +115,7 @@ export function StatementAuditModule({
             ? extracted.warning
             : `Extracted ${extracted.text.length.toLocaleString('en-US')} characters across ${extracted.pageCount} page(s). Verify or enter key figures below before auditing.`,
         );
-        const baseline =
-          dataset.financials_annual.find(
-            (f) => f.soe_id === selectedSoeId && f.fiscal_year === activeYear && f.period_type === 'FY',
-          ) ?? null;
-        if (baseline) {
-          setStatement({
-            ...baseline,
-            data_status: 'internal_overlay',
-            source_doc_id: file.name,
-            source_note: `Manual verification from PDF: ${file.name}`,
-          });
-        }
+        setStatement(blankStatement(selectedSoeId, activeYear, file.name));
       } else {
         setErrorMessage('Please upload a .csv, .xlsx, or .pdf financial statement.');
       }
@@ -130,8 +126,8 @@ export function StatementAuditModule({
 
   const handleFieldEdit = (key: keyof FinancialAnnual, rawVal: string) => {
     if (!statement) return;
-    if (rawVal.trim() === '' && key === 'payroll_expense_pkr_m') {
-      setStatement({ ...statement, payroll_expense_pkr_m: null });
+    if (rawVal.trim() === '') {
+      setStatement({ ...statement, [key]: null });
       return;
     }
     const parsedNum = Number(rawVal);
@@ -141,79 +137,35 @@ export function StatementAuditModule({
 
   const auditResult = useMemo(() => {
     if (!statement) return null;
-    const soe =
-      dataset.soes_master.find((s) => s.soe_id === statement.soe_id) ??
-      dataset.soes_master.find((s) => s.soe_id === selectedSoeId) ??
-      null;
-    if (!soe) return null;
-
-    const flow =
-      dataset.fiscal_flows.find(
-        (f) => f.soe_id === soe.soe_id && f.fiscal_year === statement.fiscal_year,
-      ) ??
-      dataset.fiscal_flows.find((f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear) ??
-      null;
-
-    const peerYear = dataset.financials_annual.some(
-      (f) => f.fiscal_year === statement.fiscal_year && f.period_type === 'FY',
-    )
-      ? statement.fiscal_year
-      : activeYear;
-
+    const registered = dataset.soes_master.find((s) => s.soe_id === statement.soe_id);
+    const soe = registered ?? unregisteredEntity(statement.soe_id);
+    const flow = findFlow(dataset, soe.soe_id, statement.fiscal_year, statement.period_type);
     const peerBenchmarks = computeSectorPeerBenchmarks(
       soe.sector,
-      peerYear,
+      statement.fiscal_year,
       dataset.soes_master,
       dataset.financials_annual,
       dataset.fiscal_flows,
+      soe.soe_id,
     );
-
     const ratios = computeFinancialRatios(statement, flow);
-    const anomalies = detectFinancialAnomalies(soe, statement, flow, peerBenchmarks);
 
-    return { soe, ratios, peerBenchmarks, anomalies };
-  }, [statement, selectedSoeId, dataset, activeYear]);
-
-  const buildRatioExport = () => {
-    if (!auditResult || !statement) return null;
-    const headers = ['Ratio', 'Statement', 'Sector Median', 'Sector P75'];
-    const rows = [
-      [
-        'DSCR',
-        formatRatio(auditResult.ratios.dscr),
-        formatRatio(auditResult.peerBenchmarks.dscr.median),
-        formatRatio(auditResult.peerBenchmarks.dscr.p75),
-      ],
-      [
-        'Interest coverage',
-        formatRatio(auditResult.ratios.interestCoverage),
-        formatRatio(auditResult.peerBenchmarks.interestCoverage.median),
-        formatRatio(auditResult.peerBenchmarks.interestCoverage.p75),
-      ],
-      [
-        'Current ratio',
-        formatRatio(auditResult.ratios.currentRatio),
-        formatRatio(auditResult.peerBenchmarks.currentRatio.median),
-        formatRatio(auditResult.peerBenchmarks.currentRatio.p75),
-      ],
-      [
-        'Payroll / revenue',
-        formatPct(auditResult.ratios.payrollToRevenuePct),
-        formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.median),
-        formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.p75),
-      ],
-      [
-        'Net margin',
-        formatPct(auditResult.ratios.netMarginPct),
-        formatPct(auditResult.peerBenchmarks.netMarginPct.median),
-        formatPct(auditResult.peerBenchmarks.netMarginPct.p75),
-      ],
-    ];
     return {
-      headers,
-      rows,
-      baseName: `statement-audit-${auditResult.soe.short_name.toLowerCase()}-fy${statement.fiscal_year}`,
+      soe,
+      isRegistered: Boolean(registered),
+      ratios,
+      peerBenchmarks,
+      ratioRows: buildRatioRows(ratios, peerBenchmarks),
+      anomalies: detectFinancialAnomalies(soe, statement, flow, peerBenchmarks),
+      unchecked: listUncheckedDiagnostics(statement, flow, peerBenchmarks),
     };
+  }, [statement, dataset]);
+
+  const exportRatios = (write: (base: string, headers: string[], rows: (string | number)[][]) => void) => {
+    if (!auditResult || !statement) return;
+    const table = ratioExportTable(auditResult.ratioRows);
+    const base = `statement-audit-${auditResult.soe.short_name.toLowerCase()}-fy${statement.fiscal_year}`;
+    write(base, table.headers, table.rows);
   };
 
   return (
@@ -237,7 +189,7 @@ export function StatementAuditModule({
             onClick={handleLoadSample}
             className="rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1.5 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
           >
-            Load sample FY26 DISCO statement
+            Load fictitious example statement
           </button>
         </div>
 
@@ -308,13 +260,21 @@ export function StatementAuditModule({
                   {statement.period_type})
                 </h3>
                 <p className="text-[11px] text-[#475569]">
-                  Adjust any value inline before sending to the ECC / CCoSOE Drafter.
+                  Adjust any value inline before sending to the ECC / CCoSOE Drafter. A blank field
+                  means not reported.
                 </p>
+                {!auditResult.isRegistered && (
+                  <p className="text-[11px] text-[#B45309]">
+                    "{statement.soe_id}" is not in the SOE register: no peer comparison, and it cannot
+                    be sent to a brief.
+                  </p>
+                )}
               </div>
               <button
                 type="button"
                 onClick={() => onSendAuditToBrief(statement)}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
+                disabled={!auditResult.isRegistered}
+                className="disabled:opacity-40 inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Send statement audit to brief
@@ -344,16 +304,15 @@ export function StatementAuditModule({
           <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[12px] font-semibold text-[#0F172A]">
-                Computed Ratios vs. {auditResult.peerBenchmarks.sector} Peer Medians (n=
+                Computed Ratios vs. Other {auditResult.peerBenchmarks.sector} Companies (n=
                 {auditResult.peerBenchmarks.peerCount})
               </h3>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    const p = buildRatioExport();
-                    if (p) exportRowsToCsv(`${p.baseName}.csv`, p.headers, p.rows);
-                  }}
+                  onClick={() =>
+                    exportRatios((base, headers, rows) => exportRowsToCsv(`${base}.csv`, headers, rows))
+                  }
                   className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
                 >
                   <Download className="h-3 w-3" />
@@ -361,10 +320,11 @@ export function StatementAuditModule({
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    const p = buildRatioExport();
-                    if (p) exportRowsToXlsx(`${p.baseName}.xlsx`, 'Ratio Comparison', p.headers, p.rows);
-                  }}
+                  onClick={() =>
+                    exportRatios((base, headers, rows) =>
+                      exportRowsToXlsx(`${base}.xlsx`, 'Ratio Comparison', headers, rows),
+                    )
+                  }
                   className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
                 >
                   <Download className="h-3 w-3" />
@@ -384,86 +344,51 @@ export function StatementAuditModule({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]">
-                  <tr className="even:bg-[#F8FAFC]/60">
-                    <td className="px-2.5 py-1.5">DSCR</td>
-                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
-                      {formatRatio(auditResult.ratios.dscr)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.dscr.median)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.dscr.p75)}
-                    </td>
-                  </tr>
-                  <tr className="even:bg-[#F8FAFC]/60">
-                    <td className="px-2.5 py-1.5">Interest coverage</td>
-                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
-                      {formatRatio(auditResult.ratios.interestCoverage)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.interestCoverage.median)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.interestCoverage.p75)}
-                    </td>
-                  </tr>
-                  <tr className="even:bg-[#F8FAFC]/60">
-                    <td className="px-2.5 py-1.5">Current ratio</td>
-                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
-                      {formatRatio(auditResult.ratios.currentRatio)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.currentRatio.median)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatRatio(auditResult.peerBenchmarks.currentRatio.p75)}
-                    </td>
-                  </tr>
-                  <tr className="even:bg-[#F8FAFC]/60">
-                    <td className="px-2.5 py-1.5">Payroll / revenue</td>
-                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
-                      {formatPct(auditResult.ratios.payrollToRevenuePct)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.median)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.p75)}
-                    </td>
-                  </tr>
-                  <tr className="even:bg-[#F8FAFC]/60">
-                    <td className="px-2.5 py-1.5">Net margin</td>
-                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
-                      {formatPct(auditResult.ratios.netMarginPct)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatPct(auditResult.peerBenchmarks.netMarginPct.median)}
-                    </td>
-                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                      {formatPct(auditResult.peerBenchmarks.netMarginPct.p75)}
-                    </td>
-                  </tr>
+                  {auditResult.ratioRows.map((row) => (
+                    <tr key={row.label} className="even:bg-[#F8FAFC]/60">
+                      <td className="px-2.5 py-1.5">{row.label}</td>
+                      <td
+                        className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums"
+                        title={row.unavailableReason ?? undefined}
+                      >
+                        {row.value}
+                      </td>
+                      <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
+                        {row.median} <span className="text-[10px]">(n={row.peerCount})</span>
+                      </td>
+                      <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
+                        {row.p75}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
+
+            {auditResult.ratios.notes.length > 0 && (
+              <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[11px] text-[#475569]">
+                {auditResult.ratios.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
 
             <div className="mt-3">
               <h4 className="mb-1.5 text-[11px] font-semibold uppercase text-[#475569]">
                 Detected Anomalies ({auditResult.anomalies.length})
               </h4>
               {auditResult.anomalies.length === 0 ? (
-                <p className="text-[12px] text-[#475569]">No anomaly thresholds triggered.</p>
+                <p className="text-[12px] text-[#475569]">
+                  {auditResult.unchecked.length === 0
+                    ? 'No anomaly thresholds triggered.'
+                    : 'No flags from the checks that could run.'}
+                </p>
               ) : (
                 <ul className="space-y-1">
                   {auditResult.anomalies.map((flag) => (
                     <li
                       key={flag.code}
-                      className={`flex items-start gap-2 rounded-sm border px-2.5 py-1.5 text-[12px] ${
-                        flag.severity === 'critical'
-                          ? 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]'
-                          : 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]'
-                      }`}
+                      className={`flex items-start gap-2 rounded-sm border px-2.5 py-1.5 text-[12px] ${ANOMALY_CLASSES[flag.severity]}`}
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <div>
@@ -472,6 +397,16 @@ export function StatementAuditModule({
                     </li>
                   ))}
                 </ul>
+              )}
+              {auditResult.unchecked.length > 0 && (
+                <div className="mt-2 text-[11px] text-[#475569]">
+                  <span className="font-semibold">Not checked:</span>
+                  <ul className="list-disc pl-4">
+                    {auditResult.unchecked.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
           </section>

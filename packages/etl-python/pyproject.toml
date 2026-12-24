@@ -12,6 +12,11 @@ dev = [
     "pytest>=8.3",
 ]
 
+# Only needed to re-read the source PDFs.
+extract = [
+    "pdfplumber>=0.11",
+]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

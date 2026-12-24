@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateFrdlaHeadroom, simulateMacroStress } from '../src/frdla.js';
+import { evaluateFrdlaHeadroom, selectDefaultFrdlaMacro } from '../src/frdla.js';
+import { simulateMacroStress } from '../src/stress.js';
 import type { DebtGuaranteeRecord, MacroFrdlaParams, SoeMaster } from '../src/schema.js';
 
 const macro: MacroFrdlaParams = {
@@ -17,6 +18,9 @@ const macro: MacroFrdlaParams = {
   total_risk_weighted_guarantee_stock_pkr_b: 5000, // 50% utilized
   ppp_contingent_exposure_pkr_b: 400,
   source_doc_id: 'TEST-MACRO',
+  total_public_debt_pkr_b: null,
+  total_guarantee_stock_pkr_b: 4000,
+  field_sources: {},
 };
 
 describe('evaluateFrdlaHeadroom', () => {
@@ -77,6 +81,9 @@ describe('simulateMacroStress', () => {
       in_pswf_schedule_i: false,
       federal_ownership_pct: 100,
       cmu_triage_tier: 'Amber',
+      incorporation: null,
+      source_doc_id: 'TEST',
+      source_page: 1,
     },
     {
       soe_id: 'soe-cdl',
@@ -93,6 +100,9 @@ describe('simulateMacroStress', () => {
       in_pswf_schedule_i: false,
       federal_ownership_pct: 100,
       cmu_triage_tier: 'Red',
+      incorporation: null,
+      source_doc_id: 'TEST',
+      source_page: 1,
     },
   ];
 
@@ -115,6 +125,10 @@ describe('simulateMacroStress', () => {
       status: 'Active',
       data_status: 'verified_public',
       source_doc_id: 'TEST',
+      as_of_date: '2025-06-30',
+      guarantee_limit_pkr_m: null,
+      source_page: 1,
+      source_note: '',
     },
     {
       facility_id: 'FAC-KIBOR-1',
@@ -134,6 +148,10 @@ describe('simulateMacroStress', () => {
       status: 'Rolled_Over',
       data_status: 'verified_public',
       source_doc_id: 'TEST',
+      as_of_date: '2025-06-30',
+      guarantee_limit_pkr_m: null,
+      source_page: 1,
+      source_note: '',
     },
     {
       facility_id: 'FAC-CDL-1',
@@ -153,6 +171,10 @@ describe('simulateMacroStress', () => {
       status: 'Active',
       data_status: 'verified_public',
       source_doc_id: 'TEST',
+      as_of_date: '2025-06-30',
+      guarantee_limit_pkr_m: null,
+      source_page: 1,
+      source_note: '',
     },
     {
       facility_id: 'FAC-SETTLED',
@@ -172,8 +194,14 @@ describe('simulateMacroStress', () => {
       status: 'Settled',
       data_status: 'verified_public',
       source_doc_id: 'TEST',
+      as_of_date: '2025-06-30',
+      guarantee_limit_pkr_m: null,
+      source_page: 1,
+      source_note: '',
     },
   ];
+
+  const shocks = { fxDepreciationPct: 10, kiborShockBps: 200, sofrShockBps: 100, cdlDefaultRatePct: 20 };
 
   it('accurately computes FX revaluation, KIBOR/SOFR rate shock, CDL default burden, and ignores settled facilities', () => {
     const res = simulateMacroStress(facilities, soes, macro, {
@@ -192,5 +220,70 @@ describe('simulateMacroStress', () => {
     expect(res.top10Soes[0]?.soe_id).toBe('soe-usd');
     expect(res.top10Soes[0]?.totalIncrementalPkrB).toBeCloseTo(2.42, 4);
     expect(res.byInstrumentType.length).toBe(3);
+  });
+
+  it('disables FX and rate tests when no record states currency or rate type', () => {
+    const blank = facilities.map((f) => ({ ...f, currency: null, rate_type: null, status: null }));
+    const res = simulateMacroStress(blank, soes, { ...macro, kibor_6m_pct: null, sofr_6m_pct: null, usd_pkr_avg: null }, shocks);
+    expect(res.availability.fx.available).toBe(false);
+    expect(res.availability.fx.reason).toContain('currency');
+    expect(res.availability.rate.available).toBe(false);
+    expect(res.availability.rate.reason).toContain('KIBOR');
+    expect(res.fxRevaluationTotalPkrB).toBeNull();
+    expect(res.interestRateShockTotalPkrB).toBeNull();
+    // CDL principal and markup are reported, so that test alone runs.
+    expect(res.cdlDefaultBurdenTotalPkrB).not.toBeNull();
+    expect(res.isPartial).toBe(true);
+  });
+
+  it('reports no total at all when no test can run', () => {
+    const blank = facilities
+      .filter((f) => f.instrument_type !== 'CDL')
+      .map((f) => ({ ...f, currency: null, rate_type: null }));
+    const res = simulateMacroStress(blank, soes, macro, shocks);
+    expect(res.totalIncrementalCostPkrB).toBeNull();
+    expect(res.pctOfGdpImpact).toBeNull();
+    expect(res.top10Soes).toEqual([]);
+  });
+});
+
+describe('FRDLA headroom with missing figures', () => {
+  it('is UNAVAILABLE, not PASS, when GDP is not reported', () => {
+    const res = evaluateFrdlaHeadroom({ ...macro, nominal_gdp_pkr_b: null }, { amountPkrB: 10 });
+    expect(res.status).toBe('UNAVAILABLE');
+    expect(res.flow.capPkrB).toBeNull();
+    expect(res.flow.headroomRemainingPkrB).toBeNull();
+    expect(res.stock.unavailableReason).toContain('GDP');
+  });
+
+  it('checks stock but not flow when the annual flow is not reported', () => {
+    const res = evaluateFrdlaHeadroom({ ...macro, total_new_guarantees_flow_pkr_b: null });
+    expect(res.flow.status).toBe('UNAVAILABLE');
+    expect(res.flow.postProposalPkrB).toBeNull();
+    expect(res.stock.status).toBe('PASS');
+    expect(res.status).toBe('UNAVAILABLE');
+  });
+
+  it('uses the nominal national stock and labels it when no risk-weighted figure exists', () => {
+    const res = evaluateFrdlaHeadroom({ ...macro, total_risk_weighted_guarantee_stock_pkr_b: null });
+    expect(res.stockBasis).toBe('nominal');
+    expect(res.stock.baselinePkrB).toBe(4000);
+    expect(res.warnings.join(' ')).toContain('not risk-weighted');
+  });
+
+  it('does not substitute a figure when both stock measures are missing', () => {
+    const res = evaluateFrdlaHeadroom({
+      ...macro,
+      total_risk_weighted_guarantee_stock_pkr_b: null,
+      total_guarantee_stock_pkr_b: null,
+    });
+    expect(res.stock.status).toBe('UNAVAILABLE');
+    expect(res.stock.baselinePkrB).toBeNull();
+  });
+
+  it('defaults to the latest year with GDP, flow and stock', () => {
+    const later = { ...macro, fiscal_year: 2027, total_new_guarantees_flow_pkr_b: null };
+    expect(selectDefaultFrdlaMacro([later, macro])?.fiscal_year).toBe(2025);
+    expect(selectDefaultFrdlaMacro([])).toBeNull();
   });
 });

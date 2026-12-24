@@ -60,63 +60,61 @@ describe('Canonical JSON Schema parity', () => {
 });
 
 describe('Public baseline datasets validate against Zod schemas', () => {
-  it('validates soes_master.json (25 SOEs across CF-I to CF-IV)', () => {
+  it('validates soes_master.json (25 SOEs, no unverified desk or triage assignment)', () => {
     const parsed = z.array(SoeMasterSchema).parse(loadJson('soes_master.json'));
     expect(parsed.length).toBe(25);
-    const desks = new Set(parsed.map((s) => s.cf_desk));
-    expect(desks).toEqual(new Set(['CF-I', 'CF-II', 'CF-III', 'CF-IV']));
+    expect(parsed.every((s) => s.cf_desk === null && s.cmu_triage_tier === null)).toBe(true);
   });
 
-  it('validates financials_annual.json (FY2023–FY2025)', () => {
+  it('validates financials_annual.json (FY2023–FY2025, all with a source document)', () => {
     const parsed = z.array(FinancialAnnualSchema).parse(loadJson('financials_annual.json'));
     expect(parsed.length).toBe(75);
     for (const row of parsed) {
-      const diff = Math.abs(row.total_assets_pkr_m - (row.total_liabilities_pkr_m + row.total_equity_pkr_m));
-      const relDiff = diff / Math.max(Math.abs(row.total_assets_pkr_m), 1);
-      expect(relDiff).toBeLessThanOrEqual(0.01);
+      expect(row.data_status).toBe('verified_public');
+      expect(row.source_doc_id).toBeTruthy();
+      expect(row.source_page).not.toBeNull();
+      const { total_assets_pkr_m: assets, total_liabilities_pkr_m: liabilities, total_equity_pkr_m: equity } = row;
+      if (assets === null || liabilities === null || equity === null) continue;
+      expect(Math.abs(assets - (liabilities + equity)) / Math.max(Math.abs(assets), 1)).toBeLessThanOrEqual(0.01);
     }
   });
 
-  it('validates fiscal_flows.json', () => {
+  it('validates fiscal_flows.json and reconciles rows with complete inputs', () => {
     const parsed = z.array(FiscalFlowSchema).parse(loadJson('fiscal_flows.json'));
-    expect(parsed.length).toBe(75);
+    expect(parsed.length).toBe(61);
+    let reconciled = 0;
     for (const row of parsed) {
-      const outflows =
-        row.subsidy_tds_pkr_m +
-        row.subsidy_commodity_pkr_m +
-        row.subsidy_other_pkr_m +
-        row.grants_pkr_m +
-        row.equity_injection_pkr_m +
-        row.cdl_disbursed_pkr_m +
-        row.guarantee_called_pkr_m;
-      const inflows =
-        row.dividends_paid_pkr_m +
-        row.taxes_paid_pkr_m +
-        row.cdl_principal_repaid_pkr_m +
-        row.cdl_markup_paid_pkr_m +
-        row.guarantee_fee_paid_pkr_m;
-      expect(Math.abs(row.net_fiscal_support_pkr_m - (outflows - inflows))).toBeLessThanOrEqual(0.5);
+      const outflows = [row.subsidies_pkr_m, row.grants_pkr_m, row.equity_injection_pkr_m, row.govt_loans_pkr_m];
+      const inflows = [row.other_tax_contribution_pkr_m, row.taxes_paid_pkr_m, row.dividends_paid_pkr_m, row.markup_accrued_pkr_m];
+      const net = row.net_fiscal_support_pkr_m;
+      if (net === null || [...outflows, ...inflows].some((v) => v === null)) continue;
+      const sum = (values: readonly (number | null)[]) => values.reduce<number>((a, v) => a + (v as number), 0);
+      expect(Math.abs(net - (sum(outflows) - sum(inflows)))).toBeLessThanOrEqual(2.0);
+      reconciled += 1;
     }
+    expect(reconciled).toBeGreaterThan(0);
   });
 
   it('validates debt_and_guarantees.json', () => {
     const parsed = z.array(DebtGuaranteeRecordSchema).parse(loadJson('debt_and_guarantees.json'));
-    expect(parsed.length).toBeGreaterThanOrEqual(25);
+    expect(parsed.length).toBe(36);
+    expect(parsed.every((r) => r.source_doc_id !== '' && r.source_page !== null)).toBe(true);
   });
 
-  it('validates governance_compliance.json', () => {
+  it('validates governance_compliance.json (empty: no verified source)', () => {
     const parsed = z.array(GovernanceComplianceSchema).parse(loadJson('governance_compliance.json'));
-    expect(parsed.length).toBe(75);
+    expect(parsed).toEqual([]);
   });
 
   it('validates macro_frdla_params.json', () => {
     const parsed = z.array(MacroFrdlaParamsSchema).parse(loadJson('macro_frdla_params.json'));
-    expect(parsed.length).toBeGreaterThanOrEqual(3);
+    expect(parsed.map((m) => m.fiscal_year)).toEqual([2023, 2024, 2025, 2026]);
   });
 
-  it('validates statutory_corpus.json (>= 22 clauses)', () => {
+  it('validates statutory_corpus.json (every clause page-cited)', () => {
     const parsed = z.array(StatutoryClauseSchema).parse(loadJson('statutory_corpus.json'));
-    expect(parsed.length).toBeGreaterThanOrEqual(22);
+    expect(parsed.length).toBe(68);
+    expect(parsed.every((c) => c.source_doc_id && c.source_page !== null)).toBe(true);
   });
 
   it('validates provenance.json manifest', () => {

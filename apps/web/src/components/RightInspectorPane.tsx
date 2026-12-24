@@ -6,7 +6,7 @@ import type {
 } from '@cf-workbench/domain-rules';
 import { AlertTriangle, FileText, Info, PlusCircle, ShieldCheck } from 'lucide-react';
 import type { InspectionRecord, InspectorTab } from '../types/workbench';
-import { getProvenanceBadge } from './Formatters';
+import { formatPct, getProvenanceBadge, NOT_REPORTED } from './Formatters';
 import { BriefingSheetPane } from '../modules/analyst/BriefingSheetPane';
 
 interface RightInspectorPaneProps {
@@ -25,6 +25,7 @@ interface RightInspectorPaneProps {
   readonly onDraftNotesChange: (next: string) => void;
   readonly insertedCitations: readonly string[];
   readonly onRemoveCitation: (index: number) => void;
+  readonly onOpenClause: (clauseId: string) => void;
 }
 
 const MIN_WIDTH = 420;
@@ -46,6 +47,7 @@ export function RightInspectorPane({
   onDraftNotesChange,
   insertedCitations,
   onRemoveCitation,
+  onOpenClause,
 }: RightInspectorPaneProps) {
   const draggingRef = useRef(false);
 
@@ -346,19 +348,21 @@ export function RightInspectorPane({
                       <div className="flex justify-between">
                         <dt className="text-[#475569]">Nominal GDP Baseline</dt>
                         <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
-                          PKR {macro.nominal_gdp_pkr_b.toLocaleString('en-US')}B
+                          {macro.nominal_gdp_pkr_b === null
+                            ? NOT_REPORTED
+                            : `PKR ${macro.nominal_gdp_pkr_b.toLocaleString('en-US')}B`}
                         </dd>
                       </div>
                       <div className="flex justify-between">
                         <dt className="text-[#475569]">USD / PKR (EoP)</dt>
                         <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
-                          {macro.usd_pkr_eop.toFixed(1)}
+                          {macro.usd_pkr_eop?.toFixed(1) ?? NOT_REPORTED}
                         </dd>
                       </div>
                       <div className="flex justify-between">
-                        <dt className="text-[#475569]">6M KIBOR / 6M SOFR</dt>
+                        <dt className="text-[#475569]">6M KIBOR / SOFR 180-day avg</dt>
                         <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
-                          {macro.kibor_6m_pct.toFixed(2)}% / {macro.sofr_6m_pct.toFixed(2)}%
+                          {formatPct(macro.kibor_6m_pct, 2)} / {formatPct(macro.sofr_6m_pct, 2)}
                         </dd>
                       </div>
                       <div className="flex justify-between">
@@ -367,6 +371,12 @@ export function RightInspectorPane({
                           {macro.source_doc_id}
                         </dd>
                       </div>
+                      {Object.entries(macro.field_sources).map(([field, ref]) => (
+                        <div key={field} className="flex justify-between gap-2">
+                          <dt className="truncate text-[#475569]">{field}</dt>
+                          <dd className="shrink-0 font-mono text-[11px] text-[#0F294A]">{ref}</dd>
+                        </div>
+                      ))}
                     </dl>
                   )}
                 </section>
@@ -384,6 +394,7 @@ export function RightInspectorPane({
               onDraftNotesChange={onDraftNotesChange}
               insertedCitations={insertedCitations}
               onRemoveCitation={onRemoveCitation}
+              onOpenClause={onOpenClause}
             />
           )}
         </div>

@@ -7,12 +7,16 @@ import type {
   IfrsRegime,
   RecordProvenance,
 } from '@cf-workbench/domain-rules';
+import { formatSourceRef, isReported, type MaybeNumber } from '@cf-workbench/domain-rules';
+
+export const NOT_REPORTED = 'Not reported';
+export { formatSourceRef };
 
 export function formatPkrB(
-  millions: number,
+  millions: MaybeNumber,
   options?: { accounting?: boolean; showSign?: boolean; decimals?: number },
 ): string {
-  if (!Number.isFinite(millions)) return 'N/A';
+  if (!isReported(millions)) return NOT_REPORTED;
   const decimals = options?.decimals ?? 1;
   const billions = millions / 1000;
   const absFormatted = Math.abs(billions).toLocaleString('en-US', {
@@ -27,10 +31,10 @@ export function formatPkrB(
 }
 
 export function formatPkrBLabeled(
-  millions: number,
+  millions: MaybeNumber,
   options?: { accounting?: boolean; showSign?: boolean; decimals?: number },
 ): string {
-  if (!Number.isFinite(millions)) return 'N/A';
+  if (!isReported(millions)) return NOT_REPORTED;
   const decimals = options?.decimals ?? 1;
   const billions = millions / 1000;
   const absFormatted = Math.abs(billions).toLocaleString('en-US', {
@@ -44,8 +48,8 @@ export function formatPkrBLabeled(
   return `${sign}PKR ${absFormatted}B`;
 }
 
-export function formatPkrBDirect(billions: number, decimals = 1): string {
-  if (!Number.isFinite(billions)) return 'N/A';
+export function formatPkrBDirect(billions: MaybeNumber, decimals = 1): string {
+  if (!isReported(billions)) return NOT_REPORTED;
   const absFormatted = Math.abs(billions).toLocaleString('en-US', {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
@@ -53,41 +57,52 @@ export function formatPkrBDirect(billions: number, decimals = 1): string {
   return billions < 0 ? `-PKR ${absFormatted}B` : `PKR ${absFormatted}B`;
 }
 
-export function formatPkrM(millions: number): string {
-  if (!Number.isFinite(millions)) return 'N/A';
+export function formatPkrM(millions: MaybeNumber): string {
+  if (!isReported(millions)) return NOT_REPORTED;
   return `PKR ${millions.toLocaleString('en-US', { maximumFractionDigits: 0 })}M`;
 }
 
-export function formatPct(val: number | null | undefined, decimals = 1): string {
-  if (val === null || val === undefined || !Number.isFinite(val)) return 'N/A';
+export function formatPct(val: MaybeNumber, decimals = 1): string {
+  if (!isReported(val)) return NOT_REPORTED;
   return `${val.toFixed(decimals)}%`;
 }
 
-export function formatYoyPct(current: number, prior: number | null | undefined): number | null {
-  if (prior === null || prior === undefined || !Number.isFinite(prior) || Math.abs(prior) < 1e-6) {
+export function formatYoyPct(current: MaybeNumber, prior: MaybeNumber): number | null {
+  if (!isReported(current) || !isReported(prior) || Math.abs(prior) < 1e-6) {
     return null;
   }
+  // A percentage across a change of sign (support turning into inflow, profit into loss) misleads.
+  if (current * prior < 0) return null;
   return ((current - prior) / Math.abs(prior)) * 100;
 }
 
 export function formatRatio(val: number | null | undefined, suffix = 'x', decimals = 2): string {
-  if (val === null || val === undefined || !Number.isFinite(val)) return 'N/A';
+  if (!isReported(val)) return NOT_REPORTED;
   return `${val.toFixed(decimals)}${suffix}`;
 }
 
-export function formatIfrsRegimeLabel(regime: IfrsRegime): string {
+/** The corpus leaves a date null when the source document does not establish it. */
+export function formatEffectiveDate(date: string | null): string {
+  return date ?? 'date not established';
+}
+
+export function formatIfrsRegimeLabel(regime: IfrsRegime | null): string {
   switch (regime) {
+    case null:
+      return NOT_REPORTED;
     case 'SECP_IFRS':
       return 'SECP IFRS';
     case 'SBP_BCO1962':
       return 'SBP BCO 1962';
     case 'AGP_Statutory':
-      return 'AGP Statutory';
+      return 'Statutory SOE';
   }
 }
 
-export function getTriageBadgeClass(tier: CmuTriageTier): string {
+export function getTriageBadgeClass(tier: CmuTriageTier | null): string {
   switch (tier) {
+    case null:
+      return 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]';
     case 'Red':
       return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
     case 'Amber':
@@ -139,6 +154,12 @@ export function getVerdictStyle(verdict: AnalystVerdict): {
   readonly borderColor: string;
 } {
   switch (verdict) {
+    case 'NOT_DETERMINED':
+      return {
+        label: 'NOT DETERMINED',
+        className: 'bg-[#F8FAFC] text-[#475569] border-[#64748B]/50',
+        borderColor: '#64748B',
+      };
     case 'SUPPORTED':
       return {
         label: 'SUPPORTED',
@@ -157,9 +178,9 @@ export function getVerdictStyle(verdict: AnalystVerdict): {
         className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/40',
         borderColor: '#B91C1C',
       };
-    case 'ESCALATE_NOMINEE_VETO':
+    case 'ESCALATE_SPECIAL_MAJORITY':
       return {
-        label: 'ESCALATE: NOMINEE VETO REQUIRED',
+        label: 'ESCALATE: THREE-FOURTHS MAJORITY REQUIRED',
         className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/50',
         borderColor: '#B91C1C',
       };
@@ -171,6 +192,11 @@ export function getFrdlaStatusStyle(status: FrdlaStatus): {
   readonly badgeClass: string;
 } {
   switch (status) {
+    case 'UNAVAILABLE':
+      return {
+        barColor: '#94A3B8',
+        badgeClass: 'border-[#64748B]/40 bg-[#F8FAFC] text-[#475569]',
+      };
     case 'BREACH':
       return {
         barColor: '#B91C1C',
@@ -191,7 +217,11 @@ export function getFrdlaStatusStyle(status: FrdlaStatus): {
 
 export function getGateStatusClass(status: ComplianceGateStatus): string {
   switch (status) {
-    case 'ESCALATE_VETO':
+    case 'NOT_APPLICABLE':
+      return 'border-[#64748B]/30 bg-[#FFFFFF] text-[#64748B]';
+    case 'NOT_CHECKED':
+      return 'border-dashed border-[#64748B]/50 bg-[#F8FAFC] text-[#475569]';
+    case 'ESCALATE_SPECIAL_MAJORITY':
     case 'FAIL':
       return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
     case 'WARNING':

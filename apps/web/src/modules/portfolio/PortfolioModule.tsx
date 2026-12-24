@@ -1,39 +1,31 @@
 import { useCallback, useMemo, useState } from 'react';
-import type {
-  CfDesk,
-  MergedWorkbenchDataset,
-  ProvenanceMap,
+import {
+  scopeToDesk,
+  findFlow,
+  periodLabel,
+  selectYearFlows,
+  type CfDesk,
+  type MergedWorkbenchDataset,
+  type ProvenanceMap,
 } from '@cf-workbench/domain-rules';
 import type { InspectionRecord, WaterfallBucketKey } from '../../types/workbench';
 import { EntityDossierPanel } from './EntityDossierPanel';
+import { flowContributes } from './fiscalBuckets';
 import { FiscalWaterfallChart } from './FiscalWaterfallChart';
 import { PortfolioDataGrid, type PortfolioGridRow } from './PortfolioDataGrid';
 
 function doesRowContributeToBucket(row: PortfolioGridRow, bucket: WaterfallBucketKey): boolean {
-  const fl = row.flow;
-  if (!fl) return false;
-  switch (bucket) {
-    case 'tds':
-      return Math.abs(fl.subsidy_tds_pkr_m) > 0;
-    case 'commodity_other':
-      return Math.abs(fl.subsidy_commodity_pkr_m + fl.subsidy_other_pkr_m) > 0;
-    case 'grants_equity':
-      return Math.abs(fl.grants_pkr_m + fl.equity_injection_pkr_m) > 0;
-    case 'cdl_called':
-      return Math.abs(fl.cdl_disbursed_pkr_m + fl.guarantee_called_pkr_m) > 0;
-    case 'inflows':
-      return (
-        Math.abs(
-          fl.dividends_paid_pkr_m +
-            fl.taxes_paid_pkr_m +
-            fl.cdl_principal_repaid_pkr_m +
-            fl.cdl_markup_paid_pkr_m +
-            fl.guarantee_fee_paid_pkr_m,
-        ) > 0
-      );
-    case 'net_support':
-      return Math.abs(fl.net_fiscal_support_pkr_m) > 0;
-  }
+  return flowContributes(row.flow, bucket);
+}
+
+function reportedTrajectory(dataset: MergedWorkbenchDataset, soeId: string) {
+  return dataset.financials_annual
+    .filter((f) => f.soe_id === soeId && f.period_type === 'FY')
+    .sort((a, b) => a.fiscal_year - b.fiscal_year)
+    .flatMap((f) =>
+      f.net_profit_pkr_m === null ? [] : [{ year: f.fiscal_year, netProfitM: f.net_profit_pkr_m }],
+    )
+    .slice(-3);
 }
 
 interface PortfolioModuleProps {
@@ -49,7 +41,7 @@ interface PortfolioModuleProps {
 }
 
 const DESK_TITLES: Record<CfDesk | 'ALL', string> = {
-  ALL: 'Wing Overview — All 25 Federal SOEs',
+  ALL: 'Wing Overview — Federal SOEs',
   'CF-I': 'CF-I: Energy & Power Sector',
   'CF-II': 'CF-II: Transport & Infrastructure',
   'CF-III': 'CF-III: Commodities & Industry',
@@ -67,12 +59,14 @@ export function PortfolioModule({
   onPrepareBoardBrief,
   onInspect,
 }: PortfolioModuleProps) {
-  const rows = useMemo<readonly PortfolioGridRow[]>(() => {
-    const deskSoes = dataset.soes_master.filter((s) =>
-      activeDesk === 'ALL' ? true : s.cf_desk === activeDesk,
-    );
+  const scope = useMemo(
+    () => scopeToDesk(dataset.soes_master, activeDesk === 'ALL' ? undefined : activeDesk),
+    [dataset, activeDesk],
+  );
 
-    return deskSoes.map((soe) => {
+  const rows = useMemo<readonly PortfolioGridRow[]>(() => {
+    const yearFlows = selectYearFlows(dataset.fiscal_flows, activeYear);
+    return scope.soes.map((soe) => {
       const fin =
         dataset.financials_annual.find(
           (f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear && f.period_type === 'FY',
@@ -82,26 +76,23 @@ export function PortfolioModule({
           (f) =>
             f.soe_id === soe.soe_id && f.fiscal_year === activeYear - 1 && f.period_type === 'FY',
         ) ?? null;
-      const flow =
-        dataset.fiscal_flows.find((f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear) ??
-        null;
+      const flow = yearFlows.find((f) => f.soe_id === soe.soe_id) ?? null;
+      // A part-year flow is never compared with a full year.
       const prevFlow =
-        dataset.fiscal_flows.find(
-          (f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear - 1,
-        ) ?? null;
+        flow?.period_type === 'FY' ? findFlow(dataset, soe.soe_id, activeYear - 1) : null;
       const gov =
         dataset.governance_compliance.find(
           (g) => g.soe_id === soe.soe_id && g.fiscal_year === activeYear,
         ) ?? null;
 
-      const trajectory = dataset.financials_annual
-        .filter((f) => f.soe_id === soe.soe_id && f.period_type === 'FY')
-        .sort((a, b) => a.fiscal_year - b.fiscal_year)
-        .slice(-3)
-        .map((f) => ({ year: f.fiscal_year, netProfitM: f.net_profit_pkr_m }));
+      const partYear = fin
+        ? null
+        : (dataset.financials_annual.find(
+            (f) => f.soe_id === soe.soe_id && f.fiscal_year === activeYear && f.period_type !== 'FY',
+          ) ?? null);
 
       const finKey = `${soe.soe_id}::${activeYear}::FY`;
-      const flowKey = `${soe.soe_id}::${activeYear}`;
+      const flowKey = `${soe.soe_id}::${activeYear}::${flow?.period_type ?? 'FY'}`;
       const govKey = `${soe.soe_id}::${activeYear}`;
       const isOverlay =
         provenance.soes_master[soe.soe_id] === 'internal_overlay' ||
@@ -116,16 +107,17 @@ export function PortfolioModule({
         flow,
         prevFlow,
         gov,
-        revenueM: fin?.revenue_pkr_m ?? 0,
-        netProfitM: fin?.net_profit_pkr_m ?? 0,
-        netFiscalSupportM: flow?.net_fiscal_support_pkr_m ?? 0,
-        totalDebtM: fin?.total_debt_pkr_m ?? 0,
-        trajectory,
+        revenueM: fin?.revenue_pkr_m ?? null,
+        netProfitM: fin?.net_profit_pkr_m ?? null,
+        netFiscalSupportM: flow?.net_fiscal_support_pkr_m ?? null,
+        totalDebtM: fin?.total_debt_pkr_m ?? null,
+        trajectory: reportedTrajectory(dataset, soe.soe_id),
         provenance: isOverlay ? 'internal_overlay' : 'public',
-        dataStatus: fin?.data_status ?? 'indicative_estimate',
+        dataStatus: fin?.data_status ?? null,
+        partYear,
       };
     });
-  }, [dataset, provenance, activeDesk, activeYear]);
+  }, [dataset, provenance, scope, activeYear]);
 
   const [pinnedBucket, setPinnedBucket] = useState<WaterfallBucketKey | null>(null);
   const [hoveredBucket, setHoveredBucket] = useState<WaterfallBucketKey | null>(null);
@@ -158,6 +150,15 @@ export function PortfolioModule({
           Click any numeric cell for Audit &amp; Provenance · Click SOE name for Dossier
         </span>
       </div>
+
+      {scope.note && (
+        <p
+          role="note"
+          className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[12px] text-[#475569]"
+        >
+          {scope.note}
+        </p>
+      )}
 
       {/* Inline Compact Entity Dossier (when SOE selected) */}
       {selectedRow && (
@@ -199,7 +200,7 @@ export function PortfolioModule({
             ? {
                 shortName: hoveredRow.soe.short_name,
                 netFiscalSupportM: hoveredRow.netFiscalSupportM,
-                fiscalYear: activeYear,
+                periodLabel: periodLabel(activeYear, hoveredRow.flow?.period_type ?? 'FY'),
               }
             : null
         }

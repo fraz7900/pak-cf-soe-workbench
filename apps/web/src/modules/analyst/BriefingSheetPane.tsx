@@ -8,10 +8,12 @@ import type {
   MergedWorkbenchDataset,
   MissionType,
 } from '@cf-workbench/domain-rules';
+import { PSWF_SOE_ID, reservedAgendaItems } from '@cf-workbench/domain-rules';
 import { Check, ChevronDown, ChevronRight, Copy, FileDown, Printer, X } from 'lucide-react';
 import { downloadBriefDocx } from '../../lib/docxExport';
+import { FundAssetControl } from './FundAssetControl';
+import { GateList } from './GateList';
 import {
-  getGateStatusClass,
   getProvenanceBadge,
   getVerdictStyle,
 } from '../../components/Formatters';
@@ -25,6 +27,7 @@ interface BriefingSheetPaneProps {
   readonly onDraftNotesChange: (next: string) => void;
   readonly insertedCitations: readonly string[];
   readonly onRemoveCitation: (index: number) => void;
+  readonly onOpenClause: (clauseId: string) => void;
 }
 
 const MISSION_OPTIONS: readonly { readonly value: MissionType; readonly label: string }[] = [
@@ -51,6 +54,7 @@ const BOARD_AGENDA_OPTIONS: readonly {
   { value: 'SCI_Business_Plan', label: 'SCI / 3-Year Business Plan', reserved: true },
   { value: 'Annual_Budget', label: 'Annual Budget', reserved: true },
   { value: 'Sale_Sizeable_Assets', label: 'Sale of Sizeable Assets', reserved: true },
+  { value: 'Sale_Company_Assets', label: 'Sale of Company Assets', reserved: true },
   { value: 'Routine_Operations', label: 'Routine Operations', reserved: false },
 ];
 
@@ -63,15 +67,25 @@ export function BriefingSheetPane({
   onDraftNotesChange,
   insertedCitations,
   onRemoveCitation,
+  onOpenClause,
 }: BriefingSheetPaneProps) {
   const [auditOpen, setAuditOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [keywordInput, setKeywordInput] = useState((mission.queryKeywords ?? []).join(', '));
 
   const verdictStyle = getVerdictStyle(result.verdict);
+  const scopeSection = result.brief.sections.find((sec) => sec.heading.startsWith('0.'));
+  const recommendationSection = result.brief.sections.find((sec) => sec.heading.startsWith('3.'));
+  const sourceCitations = result.brief.citations.filter((c) => c.startsWith('[source document]'));
   const selectedAgenda = mission.boardAgendaItems ?? [];
-  const hasReservedChecked = selectedAgenda.some((item) => item !== 'Routine_Operations');
+  const hasReservedChecked = reservedAgendaItems(selectedAgenda).length > 0;
+  const targetSoe = dataset.soes_master.find((s) => s.soe_id === mission.soeId);
+  const isFundEntity = Boolean(targetSoe?.in_pswf_schedule_i) || targetSoe?.soe_id === PSWF_SOE_ID;
+
+  const draftOwner =
+    mission.missionType === 'desk_brief' ? `${mission.desk ?? 'all desks'} portfolio` : (targetSoe?.short_name ?? 'no company');
 
   const toggleAgendaItem = (item: BoardAgendaItem) => {
     const next = selectedAgenda.includes(item)
@@ -99,6 +113,7 @@ export function BriefingSheetPane({
       ...result,
       brief: {
         ...result.brief,
+        citations: [...result.brief.citations, ...insertedCitations.map((c) => `[inserted by officer] ${c}`)],
         executiveSummary: appendedSummary,
         markdown: appendedMd,
       },
@@ -110,8 +125,10 @@ export function BriefingSheetPane({
       await navigator.clipboard.writeText(buildCombinedResult().brief.markdown);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      setExportError(null);
     } catch {
       setCopied(false);
+      setExportError('Copy failed: the clipboard still holds what it held before.');
     }
   };
 
@@ -119,6 +136,9 @@ export function BriefingSheetPane({
     setExporting(true);
     try {
       await downloadBriefDocx(buildCombinedResult());
+      setExportError(null);
+    } catch {
+      setExportError('Word export failed: no file was saved.');
     } finally {
       setExporting(false);
     }
@@ -166,10 +186,11 @@ export function BriefingSheetPane({
             <label className="block text-[10.5px] font-medium text-[#475569]">
               Target desk
               <select
-                value={mission.desk ?? 'CF-I'}
-                onChange={(e) => onMissionChange({ desk: e.target.value as CfDesk })}
+                value={mission.desk ?? ''}
+                onChange={(e) => onMissionChange({ desk: (e.target.value || undefined) as CfDesk | undefined })}
                 className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
+                <option value="">All desks</option>
                 <option value="CF-I">CF-I</option>
                 <option value="CF-II">CF-II</option>
                 <option value="CF-III">CF-III</option>
@@ -186,7 +207,7 @@ export function BriefingSheetPane({
               >
                 {dataset.soes_master.map((s) => (
                   <option key={s.soe_id} value={s.soe_id}>
-                    {s.short_name} ({s.cf_desk})
+                    {s.cf_desk ? `${s.short_name} (${s.cf_desk})` : s.short_name}
                   </option>
                 ))}
               </select>
@@ -212,13 +233,25 @@ export function BriefingSheetPane({
             </label>
           )}
 
+          {mission.missionType !== 'desk_brief' && isFundEntity && (
+            <FundAssetControl
+              value={mission.fundAssetUse}
+              onChange={(fundAssetUse) => onMissionChange({ fundAssetUse })}
+            />
+          )}
+
           {mission.missionType === 'board_brief' && (
             <div className="sm:col-span-2">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-[10.5px]">
                 <span className="font-medium text-[#475569]">Board agenda items</span>
-                {hasReservedChecked && (
+                {targetSoe?.in_pswf_schedule_i && selectedAgenda.includes('CEO_Appointment_Removal') && (
+                  <span className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#92400E]">
+                    SOE Policy para 26: three-fourths majority for CEO
+                  </span>
+                )}
+                {hasReservedChecked && !isFundEntity && (
                   <span className="rounded-sm border border-[#B91C1C]/40 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#B91C1C]">
-                    Sec. 22(2) 3/4 + Nominee Veto
+                    Sec. 22(2): three-fourths majority required
                   </span>
                 )}
               </div>
@@ -229,7 +262,7 @@ export function BriefingSheetPane({
                     <label
                       key={opt.value}
                       className={`flex cursor-pointer items-center gap-1.5 rounded-sm border px-2 py-1 text-[11px] ${
-                        checked && opt.reserved
+                        checked && opt.reserved && !isFundEntity
                           ? 'border-[#B91C1C]/40 bg-[#FEF2F2] text-[#B91C1C]'
                           : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]'
                       }`}
@@ -267,6 +300,12 @@ export function BriefingSheetPane({
           </label>
         </div>
 
+        {exportError && (
+          <p role="alert" className="rounded-sm border border-[#B91C1C]/40 bg-[#FEF2F2] p-2 text-[12px] text-[#B91C1C]">
+            {exportError}
+          </p>
+        )}
+
         {/* Live Officer Draft Notes & Inserted Citations Strip */}
         <div className="mt-2.5 border-t border-[#E2E8F0] pt-2.5">
           <div className="mb-1 flex items-center justify-between">
@@ -274,7 +313,7 @@ export function BriefingSheetPane({
               htmlFor="officer-draft-notes"
               className="text-[10.5px] font-semibold uppercase tracking-wide text-[#0F294A]"
             >
-              Officer&apos;s Draft Notes / Cabinet Summary
+              Officer&apos;s Draft Notes / Cabinet Summary — kept for {draftOwner}
             </label>
             <span className="font-mono text-[9.5px] text-[#64748B]">14px prose</span>
           </div>
@@ -400,6 +439,13 @@ export function BriefingSheetPane({
           <p className="mt-1.5 text-[12px] leading-relaxed text-[#0F172A]">
             {result.brief.executiveSummary.replace(/\*\*/g, '')}
           </p>
+          {insertedCitations.length > 0 && (
+            <ul className="mt-2 hidden list-disc pl-4 text-[11px] text-[#0F172A] print:block">
+              {insertedCitations.map((c) => (
+                <li key={c}>Inserted citation: {c}</li>
+              ))}
+            </ul>
+          )}
           {draftNotes.trim() && (
             <div className="mt-2 rounded-sm border border-[#065F46]/30 bg-[#F0FDF4]/60 p-2 text-[12px] leading-relaxed text-[#0F172A]">
               <div className="mb-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#065F46]">
@@ -410,40 +456,60 @@ export function BriefingSheetPane({
           )}
         </div>
 
+        {/* Data gaps: what the brief could not use or check */}
+        {(scopeSection || result.uncheckedDiagnostics.length > 0) && (
+          <div className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
+              Data gaps and diagnostics not checked
+            </h3>
+            {scopeSection && (
+              <p className="mt-1.5 whitespace-pre-line text-[11px] text-[#475569]">{scopeSection.body}</p>
+            )}
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[11px] text-[#475569]">
+              {result.uncheckedDiagnostics.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {/* Compliance Gates */}
         <div className="mt-3">
           <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
             Statutory and internal circular gates
           </h3>
-          <ul className="mt-1.5 space-y-1">
-            {result.compliance.gates.map((g) => (
-              <li
-                key={g.gateId}
-                className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="font-semibold text-[#0F172A]">
-                    {g.statute}{' '}
-                    <span className="font-mono font-normal text-[#475569]">({g.sectionRef})</span>
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {g.sourceLayer === 'internal_om' && (
-                      <span className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-1 py-0.2 font-mono text-[9px] text-[#B45309]">
-                        Internal OM
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-sm border px-1 py-0.2 font-mono text-[9px] font-semibold ${getGateStatusClass(g.status)}`}
-                    >
-                      {g.status}
-                    </span>
-                  </div>
-                </div>
-                <p className="mt-0.5 text-[#475569]">{g.finding}</p>
-              </li>
-            ))}
-          </ul>
+          <GateList gates={result.compliance.gates} onOpenClause={onOpenClause} />
         </div>
+
+        {/* Flags and required actions: printed, so they must be on the page */}
+        {result.anomalies.length > 0 && (
+          <div className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
+              Financial risk flags
+            </h3>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[11px] text-[#0F172A]">
+              {result.anomalies.map((a) => (
+                <li key={`${a.title}-${a.detail}`}>
+                  <span className="font-semibold">
+                    [{a.severity.toUpperCase()}] {a.title}:
+                  </span>{' '}
+                  {a.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {recommendationSection && (
+          <div className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
+              Recommendation and required actions
+            </h3>
+            <p className="mt-1.5 whitespace-pre-line text-[11px] text-[#0F172A]">
+              {recommendationSection.body.replace(/\*\*/g, '')}
+            </p>
+          </div>
+        )}
 
         {/* Bordered Financial Tables */}
         {result.brief.tables.map((tbl) => (
@@ -482,6 +548,19 @@ export function BriefingSheetPane({
             </div>
           </div>
         ))}
+
+        {sourceCitations.length > 0 && (
+          <div className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
+              Source documents
+            </h3>
+            <ul className="mt-1.5 space-y-0.5 font-mono text-[10px] text-[#475569]">
+              {sourceCitations.map((cite) => (
+                <li key={cite}>{cite.replace('[source document] ', '')}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Citations */}
         {result.legalHits.length > 0 && (

@@ -1,0 +1,6732 @@
+[
+ {
+  "soe_id": "nbp",
+  "fiscal_year": 2025,
+  "period_type": "CY",
+  "period_end": "2025-12-31",
+  "basis": "unconsolidated",
+  "source_type": "audit_opinion_only",
+  "source_doc": "NBP_Annual_Report_2025.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 40,
+   "doc": "NBP_Annual_Report_2025.pdf"
+  },
+  "revenue_line": null,
+  "revenue": null,
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Calendar-year accounts; the dataset is on a July-June basis, so money fields are deliberately null. fiscal_year here is the calendar year of the accounts, not a June year-end.",
+   "Joint auditors A.F. Ferguson and BDO Ebrahim. The consolidated opinion (PDF page 182) is also unqualified."
+  ],
+  "reconciliation": {
+   "status": "not_comparable",
+   "dataset_period_type": "FY",
+   "reason": "Calendar-year accounts against a July-June dataset (CMU pro-rated NBP; PIAHCL's dataset row is a part-year)."
+  }
+ },
+ {
+  "soe_id": "ogdcl",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "OGDCL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 104,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Revenue from contracts with customers, net of general sales tax, petroleum levy and excise duty (note 28, PDF page 135). Royalty is charged in cost of sales.",
+  "revenue": {
+   "value": 449190.752,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 202426.866,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Royalty + operating expenses + transportation (the statement's subtotal above gross profit)."
+  },
+  "operating_expenses": {
+   "value": 39843.992,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "general and administration",
+     "value": 11063.481,
+     "page": 108
+    },
+    {
+     "label": "exploration and prospecting",
+     "value": 28780.511,
+     "page": 108
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 13639.816,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Workers' profit participation fund."
+  },
+  "other_income": {
+   "value": 54385.326,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Finance and other income."
+  },
+  "finance_cost": {
+   "value": 5100.614,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 259134.869,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 16761.223,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 242373.646,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1852828.189,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1231837.88,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 333278.025,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 153488.898,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 1519550.164,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 1441247.229,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 2015.17,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "short term lease liability (long term portion is nil)",
+     "value": 2015.17,
+     "page": 107
+    }
+   ],
+   "note": "Lease liabilities only; the company states it has no borrowings (PDF page 143)."
+  },
+  "cash_and_bank": {
+   "value": 62143.448,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 37568.69,
+   "page": 109,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation",
+     "value": 11243.493,
+     "page": 109
+    },
+    {
+     "label": "amortisation of development and production assets",
+     "value": 26325.197,
+     "page": 109
+    }
+   ]
+  },
+  "payroll": {
+   "value": 93313.772,
+   "page": 139,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Total salaries, wages and benefits (note 37), before allocation to capital and cost centres."
+  },
+  "notes": [
+   "Share of profit of associates (Rs 16,591.713m, PDF page 108) is not in any field above."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  },
+  "profit_before_levies": {
+   "value": 259156.503,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  }
+ },
+ {
+  "soe_id": "ogdcl",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "OGDCL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue from contracts with customers, net of general sales tax, petroleum levy and excise duty (note 28, PDF page 135). Royalty is charged in cost of sales.",
+  "revenue": {
+   "value": 401177.969,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 169570.03,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Royalty + operating expenses + transportation (the statement's subtotal above gross profit)."
+  },
+  "operating_expenses": {
+   "value": 26281.781,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "general and administration",
+     "value": 7514.99,
+     "page": 108
+    },
+    {
+     "label": "exploration and prospecting",
+     "value": 18766.791,
+     "page": 108
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 14700.782,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Workers' profit participation fund."
+  },
+  "other_income": {
+   "value": 81821.097,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Finance and other income."
+  },
+  "finance_cost": {
+   "value": 5806.27,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 279314.861,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 109411.247,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 169903.614,
+   "page": 108,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1654606.07,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1123383.935,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 306368.374,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 125278.122,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 1348237.696,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 1271319.016,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 3039.61,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long term lease liability",
+     "value": 2056.059,
+     "page": 107
+    },
+    {
+     "label": "short term lease liability",
+     "value": 983.551,
+     "page": 107
+    }
+   ],
+   "note": "Lease liabilities only; no borrowings."
+  },
+  "cash_and_bank": {
+   "value": 52813.573,
+   "page": 107,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 33754.661,
+   "page": 109,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation",
+     "value": 10696.09,
+     "page": 109
+    },
+    {
+     "label": "amortisation of development and production assets",
+     "value": 23058.571,
+     "page": 109
+    }
+   ]
+  },
+  "payroll": {
+   "value": 68884.247,
+   "page": 139,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "note": "Total salaries, wages and benefits (note 37), before allocation to capital and cost centres."
+  },
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "Share of profit of associates (Rs 12,674.658m, PDF page 108) is not in any field above."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 401177.969,
+     "dataset": 401178.0,
+     "difference": -0.031,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 169903.614,
+     "dataset": 169903.0,
+     "difference": 0.614,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1654606.07,
+     "dataset": 1654606.0,
+     "difference": 0.07,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 1348237.696,
+     "dataset": 1348237.0,
+     "difference": 0.696,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "ogdcl",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "OGDCL_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales, six years' performance table.",
+  "revenue": {
+   "value": 463700.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": {
+   "value": 293790.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": null,
+  "net_profit": {
+   "value": 208980.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1604250.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1060490.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 353760.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 172900.0,
+     "page": 40
+    },
+    {
+     "label": "current liabilities",
+     "value": 180860.0,
+     "page": 40
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 180860.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 1250500.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "share capital",
+     "value": 43010.0,
+     "page": 40
+    },
+    {
+     "label": "reserves and unappropriated profit",
+     "value": 1207490.0,
+     "page": 40
+    }
+   ]
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Printed in Rs billion to two decimals, so precision is Rs 10 million."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 10.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 463700.0,
+     "dataset": 463698.0,
+     "difference": 2.0,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 208980.0,
+     "dataset": 208976.0,
+     "difference": 4.0,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1604250.0,
+     "dataset": 1604254.0,
+     "difference": -4.0,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 1250500.0,
+     "dataset": 1250496.0,
+     "difference": 4.0,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "ogdcl",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "OGDCL_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales, six years' performance table.",
+  "revenue": {
+   "value": 413590.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": {
+   "value": 383770.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": null,
+  "net_profit": {
+   "value": 224620.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1424070.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 959120.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 341160.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 180200.0,
+     "page": 40
+    },
+    {
+     "label": "current liabilities",
+     "value": 160960.0,
+     "page": 40
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 160960.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 1082900.0,
+   "page": 40,
+   "doc": "OGDCL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "share capital",
+     "value": 43010.0,
+     "page": 40
+    },
+    {
+     "label": "reserves and unappropriated profit",
+     "value": 1039890.0,
+     "page": 40
+    }
+   ]
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Printed in Rs billion to two decimals, so precision is Rs 10 million."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 10.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 413590.0,
+     "dataset": 413594.0,
+     "difference": -4.0,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 224620.0,
+     "dataset": 224620.0,
+     "difference": 0.0,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1424070.0,
+     "dataset": 1424065.0,
+     "difference": 5.0,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 1082900.0,
+     "dataset": 1082898.0,
+     "difference": 2.0,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "pak-post",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "departmental_cash",
+  "source_type": "departmental_report",
+  "source_doc": "PakPost_Departmental_Report_2025-26.pdf",
+  "audit_status": "no_auditor_report",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross revenue receipts (postage, other receipts, agency receipts).",
+  "revenue": {
+   "value": 9404.458,
+   "page": 58,
+   "doc": "PakPost_Departmental_Report_2025-26.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 24218.089,
+   "page": 58,
+   "doc": "PakPost_Departmental_Report_2025-26.pdf",
+   "note": "Working expenses (all object heads)."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "departmental_deficit": {
+    "value": 14813.63,
+    "page": 58,
+    "doc": "PakPost_Departmental_Report_2025-26.pdf"
+   },
+   "employees_related_expenses_A01": {
+    "value": 19756.466,
+    "page": 65,
+    "doc": "PakPost_Departmental_Report_2025-26.pdf"
+   },
+   "employees_retirement_benefits_A04": {
+    "value": 440.959,
+    "page": 65,
+    "doc": "PakPost_Departmental_Report_2025-26.pdf"
+   }
+  },
+  "notes": [
+   "Departmental annual report, not accounts: cash revenue receipts and working expenditure. No balance sheet and no auditor's opinion.",
+   "Net profit is null on purpose: the departmental deficit is not an accrual profit; it is under departmental_figures.",
+   "Payroll null: the object heads A01 (employee related) and A04 (retirement benefits) are under departmental_figures; the report does not say they are the full employee cost."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "pak-post",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "departmental_cash",
+  "source_type": "departmental_report",
+  "source_doc": "PakPost_Departmental_Report_2024-25.pdf",
+  "audit_status": "no_auditor_report",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross revenue receipts (postage, other receipts, agency receipts).",
+  "revenue": {
+   "value": 10145.68,
+   "page": 58,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 29437.03,
+   "page": 58,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf",
+   "note": "Working expenses (all object heads)."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "departmental_deficit": {
+    "value": 19291.35,
+    "page": 58,
+    "doc": "PakPost_Departmental_Report_2024-25.pdf"
+   },
+   "employees_related_expenses_A01": {
+    "value": 18053.125,
+    "page": 64,
+    "doc": "PakPost_Departmental_Report_2024-25.pdf"
+   },
+   "employees_retirement_benefits_A04": {
+    "value": 369.776,
+    "page": 64,
+    "doc": "PakPost_Departmental_Report_2024-25.pdf"
+   }
+  },
+  "notes": [
+   "Departmental annual report, not accounts: cash revenue receipts and working expenditure. No balance sheet and no auditor's opinion.",
+   "Net profit is null on purpose: the departmental deficit is not an accrual profit; it is under departmental_figures.",
+   "Payroll null: the object heads A01 (employee related) and A04 (retirement benefits) are under departmental_figures; the report does not say they are the full employee cost.",
+   "Working expenses include Rs 6,000m 'Miscellaneous Expenditure' (PDF page 65)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 10145.68,
+     "dataset": 11033.0,
+     "difference": -887.32,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -19322.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 126061.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 521.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -19291.35,
+     "dataset": -19322.0,
+     "difference": 30.65,
+     "status": "differs"
+    }
+   },
+   "reason": "Different source basis: departmental cash receipts and deficit against CMU's figures, which also carry a balance sheet the departmental report does not have."
+  }
+ },
+ {
+  "soe_id": "pak-post",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "departmental_cash",
+  "source_type": "departmental_report",
+  "source_doc": "PakPost_Departmental_Report_2024-25.pdf",
+  "audit_status": "no_auditor_report",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross revenue receipts (postage, other receipts, agency receipts).",
+  "revenue": {
+   "value": 9255.757,
+   "page": 58,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 22756.99,
+   "page": 67,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf",
+   "note": "Working expenses (all object heads)."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "departmental_deficit": {
+    "value": 13501.233,
+    "page": 58,
+    "doc": "PakPost_Departmental_Report_2024-25.pdf"
+   }
+  },
+  "notes": [
+   "Departmental annual report, not accounts: cash revenue receipts and working expenditure. No balance sheet and no auditor's opinion.",
+   "Net profit is null on purpose: the departmental deficit is not an accrual profit; it is under departmental_figures.",
+   "Payroll null: the object heads A01 (employee related) and A04 (retirement benefits) are under departmental_figures; the report does not say they are the full employee cost."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 9255.757,
+     "dataset": 9905.0,
+     "difference": -649.243,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -13429.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 235145.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 461.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -13501.233,
+     "dataset": -13429.0,
+     "difference": -72.233,
+     "status": "differs"
+    }
+   },
+   "reason": "Different source basis: departmental cash receipts and deficit against CMU's figures."
+  }
+ },
+ {
+  "soe_id": "pak-post",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "departmental_cash",
+  "source_type": "departmental_report",
+  "source_doc": "PakPost_Departmental_Report_2024-25.pdf",
+  "audit_status": "no_auditor_report",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross revenue receipts (postage, other receipts, agency receipts).",
+  "revenue": {
+   "value": 7106.389,
+   "page": 67,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 18697.639,
+   "page": 67,
+   "doc": "PakPost_Departmental_Report_2024-25.pdf",
+   "note": "Working expenses (all object heads)."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "departmental_deficit": {
+    "value": 11591.25,
+    "page": 67,
+    "doc": "PakPost_Departmental_Report_2024-25.pdf"
+   }
+  },
+  "notes": [
+   "Departmental annual report, not accounts: cash revenue receipts and working expenditure. No balance sheet and no auditor's opinion.",
+   "Net profit is null on purpose: the departmental deficit is not an accrual profit; it is under departmental_figures.",
+   "Payroll null: the object heads A01 (employee related) and A04 (retirement benefits) are under departmental_figures; the report does not say they are the full employee cost."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 7106.389,
+     "dataset": 7513.0,
+     "difference": -406.611,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -11752.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 235145.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 461.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -11591.25,
+     "dataset": -11752.0,
+     "difference": 160.75,
+     "status": "differs"
+    }
+   },
+   "reason": "Different source basis: departmental cash receipts and deficit against CMU's figures."
+  }
+ },
+ {
+  "soe_id": "pak-railways",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "departmental",
+  "source_type": "provisional_year_book",
+  "source_doc": "Railways_Yearbook_FY2025.pdf",
+  "audit_status": "provisional_unaudited",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross earnings, comparative statement.",
+  "revenue": {
+   "value": 93601.081,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 89180.539,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf",
+   "note": "Working expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "net_earnings": {
+    "value": -60136.221,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   },
+   "gain_or_loss": {
+    "value": -62419.408,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   }
+  },
+  "notes": [
+   "Year book. Its own note (PDF page 165) says the data are provisional, not final until the Auditor General's audit report, and not usable as evidence.",
+   "No balance sheet, so assets, liabilities, equity, debt and cash are null. Net profit is null; the year book's 'net earnings' and 'gain/loss' are under departmental_figures.",
+   "Payroll null: the year book gives operating staff cost only.",
+   "The year book is inconsistent: total earnings are Rs 92,727.574m on PDF page 153 and Rs 93,601.081m on page 160."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 93601.081,
+     "dataset": 93601.0,
+     "difference": 0.081,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -60317.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 515330.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 405075.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -62419.408,
+     "dataset": -60317.0,
+     "difference": -2102.408,
+     "status": "differs"
+    }
+   },
+   "reason": "Revenue agrees with the comparative statement. The dataset's net loss (60,317) matches neither the year book's net earnings nor its gain/loss line."
+  }
+ },
+ {
+  "soe_id": "pak-railways",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "departmental",
+  "source_type": "provisional_year_book",
+  "source_doc": "Railways_Yearbook_FY2025.pdf",
+  "audit_status": "provisional_unaudited",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross earnings, comparative statement.",
+  "revenue": {
+   "value": 88728.423,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 88307.702,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf",
+   "note": "Working expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "net_earnings": {
+    "value": -50072.136,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   },
+   "gain_or_loss": {
+    "value": -53315.663,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   }
+  },
+  "notes": [
+   "Year book. Its own note (PDF page 165) says the data are provisional, not final until the Auditor General's audit report, and not usable as evidence.",
+   "No balance sheet, so assets, liabilities, equity, debt and cash are null. Net profit is null; the year book's 'net earnings' and 'gain/loss' are under departmental_figures.",
+   "Payroll null: the year book gives operating staff cost only.",
+   "The year book is inconsistent: total earnings are Rs 88,792.473m on PDF page 153 and Rs 88,728.423m on page 160."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 88728.423,
+     "dataset": 88792.0,
+     "difference": -63.577,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -51375.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 468540.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 366556.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -53315.663,
+     "dataset": -51375.0,
+     "difference": -1940.663,
+     "status": "differs"
+    }
+   },
+   "reason": "Dataset revenue 88,792 is the figure on PDF page 153; the comparative statement on page 160 prints 88,728.423. The dataset's net loss matches neither year-book loss line."
+  }
+ },
+ {
+  "soe_id": "pak-railways",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "departmental",
+  "source_type": "provisional_year_book",
+  "source_doc": "Railways_Yearbook_FY2025.pdf",
+  "audit_status": "provisional_unaudited",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gross earnings, comparative statement.",
+  "revenue": {
+   "value": 63286.296,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 72115.704,
+   "page": 160,
+   "doc": "Railways_Yearbook_FY2025.pdf",
+   "note": "Working expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "departmental_figures": {
+   "net_earnings": {
+    "value": -48396.678,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   },
+   "gain_or_loss": {
+    "value": -47767.056,
+    "page": 160,
+    "doc": "Railways_Yearbook_FY2025.pdf"
+   }
+  },
+  "notes": [
+   "Year book. Its own note (PDF page 165) says the data are provisional, not final until the Auditor General's audit report, and not usable as evidence.",
+   "No balance sheet, so assets, liabilities, equity, debt and cash are null. Net profit is null; the year book's 'net earnings' and 'gain/loss' are under departmental_figures.",
+   "Payroll null: the year book gives operating staff cost only."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 63286.296,
+     "dataset": 63286.0,
+     "difference": 0.296,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": -48534.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 441851.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": null,
+     "dataset": 334198.0,
+     "status": "not_verifiable_from_document"
+    },
+    "departmental_loss_vs_dataset_net_profit": {
+     "verified": -47767.056,
+     "dataset": -48534.0,
+     "difference": 766.944,
+     "status": "differs"
+    }
+   },
+   "reason": "Revenue agrees. The dataset's net loss matches neither year-book loss line."
+  }
+ },
+ {
+  "soe_id": "passco",
+  "fiscal_year": 2023,
+  "period_type": "FY_ending_31_March",
+  "period_end": "2023-03-31",
+  "basis": "standalone",
+  "source_type": "financial_statements_without_auditor_report",
+  "source_doc": "PASSCO_Financials_Summary_2022-23.pdf",
+  "audit_status": "no_auditor_report_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "'Revenue' (sale of wheat) only. Allowance for incidentals (Rs 27,078.609m) and cost differential (Rs 16,637.815m) are shown separately below gross profit and are not included.",
+  "revenue": {
+   "value": 268799.683,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "cost_of_sales": {
+   "value": 264088.262,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "operating_expenses": {
+   "value": 10708.226,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf",
+   "components": [
+    {
+     "label": "operating expenses",
+     "value": 8698.915,
+     "page": 4
+    },
+    {
+     "label": "head office administrative",
+     "value": 754.205,
+     "page": 4
+    },
+    {
+     "label": "field office administrative",
+     "value": 1255.106,
+     "page": 4
+    }
+   ]
+  },
+  "operating_profit": {
+   "value": 37719.619,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "other_expenses": null,
+  "other_income": {
+   "value": 1350.355,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "finance_cost": {
+   "value": 34995.743,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "profit_before_tax": {
+   "value": 4074.231,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "tax_expense": {
+   "value": 3655.567,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "net_profit": {
+   "value": 418.664,
+   "page": 4,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "total_assets": {
+   "value": 352040.327,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "current_assets": {
+   "value": 351255.101,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "total_liabilities": {
+   "value": 332486.26,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 614.243,
+     "page": 3
+    },
+    {
+     "label": "current liabilities",
+     "value": 331872.017,
+     "page": 3
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 331872.017,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "total_equity": {
+   "value": 19554.067,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "accumulated_profit": {
+   "value": 18991.067,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 302322.803,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf",
+   "note": "Short term borrowings; accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 499.443,
+   "page": 3,
+   "doc": "PASSCO_Financials_Summary_2022-23.pdf"
+  },
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Scanned extract (7 pages): cover and the five statements signed by management. The auditor's report and the notes (the set runs to 33 pages) are missing, so no opinion, depreciation or payroll.",
+   "Year ends 31 March, not 30 June."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 268799.683,
+     "dataset": 312517.0,
+     "difference": -43717.317,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 418.664,
+     "dataset": 418.0,
+     "difference": 0.664,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 352040.327,
+     "dataset": 352040.0,
+     "difference": 0.327,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 19554.067,
+     "dataset": 19554.0,
+     "difference": 0.067,
+     "status": "match"
+    }
+   },
+   "reason": "Revenue presentation: the dataset adds allowance for incidentals and cost differential to sale of wheat (268,799.683 + 27,078.609 + 16,637.815 = 312,516.107). Profit, assets and equity agree."
+  }
+ },
+ {
+  "soe_id": "piahcla",
+  "fiscal_year": 2025,
+  "period_type": "CY",
+  "period_end": "2025-12-31",
+  "basis": "unconsolidated",
+  "source_type": "audit_opinion_only",
+  "source_doc": "PIAHCL_Annual_Report_2025.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Qualified",
+  "audit_opinion_source": {
+   "page": 43,
+   "doc": "PIAHCL_Annual_Report_2025.pdf"
+  },
+  "revenue_line": null,
+  "revenue": null,
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "additional_audit_reports": [
+   {
+    "period": "2025-01-01 to 2025-04-30",
+    "kind": "special purpose financial statements (restructuring)",
+    "opinion": "Qualified",
+    "auditor": "Grant Thornton Anjum Rahman",
+    "page": 1,
+    "doc": "PIAHCL_Special_Audited_Accounts_Apr2025.pdf",
+    "basis": "PEC balances and operations could not be verified (net loss Rs 426.796m)."
+   }
+  ],
+  "notes": [
+   "Calendar-year accounts; the dataset is on a July-June basis, so money fields are deliberately null. fiscal_year here is the calendar year of the accounts, not a June year-end.",
+   "Qualified over Precision Engineering Complex (PEC): the auditor was not given information to verify the PEC transactions (net loss Rs 429.93m). Emphasis of Matter: going concern depends on GoP support; unacknowledged claims; mark-up on GoP loans."
+  ],
+  "reconciliation": {
+   "status": "not_comparable",
+   "dataset_period_type": "6M",
+   "reason": "Calendar-year accounts against a July-June dataset (CMU pro-rated NBP; PIAHCL's dataset row is a part-year)."
+  }
+ },
+ {
+  "soe_id": "piahcla",
+  "fiscal_year": 2024,
+  "period_type": "CY",
+  "period_end": "2024-12-31",
+  "basis": "unconsolidated",
+  "source_type": "audit_opinion_only",
+  "source_doc": "PIAHCL_Annual_Report_2024.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Qualified",
+  "audit_opinion_source": {
+   "page": 49,
+   "doc": "PIAHCL_Annual_Report_2024.pdf"
+  },
+  "revenue_line": null,
+  "revenue": null,
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": null,
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Calendar-year accounts; the dataset is on a July-June basis, so money fields are deliberately null. fiscal_year here is the calendar year of the accounts, not a June year-end.",
+   "Period is 21 March 2024 to 31 December 2024.",
+   "Qualified over Precision Engineering Complex (PEC): the auditor was not given information to verify PEC assets (Rs 524.629m), liabilities (Rs 3,003.452m) and net loss (Rs 382.316m). Emphasis of Matter on going concern and claims. The consolidated opinion (PDF page 81) is also qualified."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 254,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Revenue from contracts with customers plus rental income (total revenue line).",
+  "revenue": {
+   "value": 17719.08,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 13751.153,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure: fleet + vessel management + real estate."
+  },
+  "operating_expenses": {
+   "value": 686.813,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": {
+   "value": 9121.055,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 671.029,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 6409.845,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2303.893,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 6029.861,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "After levies."
+  },
+  "tax_expense": {
+   "value": 783.887,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 5245.974,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 143853.307,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 69956.602,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 130011.13,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 90230.272,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 13842.177,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 10016.161,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 43733.145,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 38465.347,
+     "page": 260
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 5257.168,
+     "page": 260
+    },
+    {
+     "label": "lease liabilities",
+     "value": 8.173,
+     "page": 260
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 2.457,
+     "page": 260
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 7394.45,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 164.632,
+   "page": 312,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 123.712,
+     "page": 312
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1.802,
+     "page": 312
+    },
+    {
+     "label": "intangibles",
+     "value": 39.118,
+     "page": 312
+    }
+   ]
+  },
+  "payroll": {
+   "value": 1291.537,
+   "page": 306,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "vessel management salaries",
+     "value": 841.025,
+     "page": 306
+    },
+    {
+     "label": "real estate salaries",
+     "value": 66.393,
+     "page": 307
+    },
+    {
+     "label": "administrative salaries",
+     "value": 384.119,
+     "page": 307
+    }
+   ],
+   "note": "Sum of the three 'salaries, benefits and allowances' lines (notes 36-38); the report prints no unconsolidated total."
+  },
+  "notes": [
+   "Unqualified with Emphasis of Matter (tax demand of Rs 5,333.965m; Rs 4bn contribution to the PM's Austerity Programme), PDF pages 254-255."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 179,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Revenue from contracts with customers plus rental income (total revenue line, PDF page 185).",
+  "revenue": {
+   "value": 59547.449,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 38039.583,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure: fleet + real estate."
+  },
+  "operating_expenses": {
+   "value": 2166.551,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": {
+   "value": 25562.328,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 877.496,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 6920.491,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2313.96,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 22331.41,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "After levies."
+  },
+  "tax_expense": {
+   "value": 784.447,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 21546.963,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 182848.352,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 82223.198,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 68360.513,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 28579.655,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 114487.839,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 110637.636,
+   "page": 186,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Revenue reserves (general reserve plus unappropriated profit), the CMU basis."
+  },
+  "interest_bearing_debt": {
+   "value": 43733.145,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 38465.347,
+     "page": 184
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 5257.168,
+     "page": 184
+    },
+    {
+     "label": "lease liabilities",
+     "value": 8.173,
+     "page": 184
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 2.457,
+     "page": 184
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 7396.205,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 5452.948,
+   "page": 238,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 5412.028,
+     "page": 238
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1.802,
+     "page": 238
+    },
+    {
+     "label": "intangibles",
+     "value": 39.118,
+     "page": 238
+    }
+   ]
+  },
+  "payroll": {
+   "value": 4144.075,
+   "page": 233,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "fleet salaries",
+     "value": 2852.538,
+     "page": 233
+    },
+    {
+     "label": "real estate salaries",
+     "value": 66.393,
+     "page": 233
+    },
+    {
+     "label": "administrative salaries",
+     "value": 1225.144,
+     "page": 234
+    }
+   ],
+   "note": "Sum of the 'salaries, benefits and allowances' lines in fleet, real estate and administrative expenses; agrees with 'Salaries' in the value added statement (PDF page 165)."
+  },
+  "notes": [
+   "Unqualified with Emphasis of Matter (tax demand of Rs 5,333.965m; Rs 4bn contribution to the PM's Austerity Programme), PDF page 179."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  },
+  "profit_before_levies": {
+   "value": 23248.368,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue from contracts with customers plus rental income (total revenue line).",
+  "revenue": {
+   "value": 6924.379,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 6394.712,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure: fleet + vessel management + real estate."
+  },
+  "operating_expenses": {
+   "value": 453.51,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": {
+   "value": 9563.013,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 464.547,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 8629.808,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 419.732,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 8231.022,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "After levies."
+  },
+  "tax_expense": {
+   "value": 1552.105,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 6678.917,
+   "page": 261,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 128358.487,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 72646.985,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 109198.796,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 106944.628,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 19159.691,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 15285.158,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 1966.251,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1084.698,
+     "page": 260
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 868.8,
+     "page": 260
+    },
+    {
+     "label": "lease liabilities",
+     "value": 10.271,
+     "page": 260
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 2.482,
+     "page": 260
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 6030.196,
+   "page": 260,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 152.985,
+   "page": 312,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 113.533,
+     "page": 312
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1.802,
+     "page": 312
+    },
+    {
+     "label": "intangibles",
+     "value": 37.65,
+     "page": 312
+    }
+   ]
+  },
+  "payroll": {
+   "value": 1280.866,
+   "page": 306,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "vessel management salaries",
+     "value": 1000.759,
+     "page": 306
+    },
+    {
+     "label": "real estate salaries",
+     "value": 71.718,
+     "page": 307
+    },
+    {
+     "label": "administrative salaries",
+     "value": 208.389,
+     "page": 307
+    }
+   ],
+   "note": "Sum of the three 'salaries, benefits and allowances' lines (notes 36-38); the report prints no unconsolidated total."
+  },
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "The FY2026 report presents FY2025 expenditure as Rs 6,394.712m in the statement and Rs 6,395.972m in the six-year table (PDF page 172); the statement is used."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 6924.379,
+     "dataset": 37637.0,
+     "difference": -30712.621,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 6678.917,
+     "dataset": 20449.0,
+     "difference": -13770.083,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 128358.487,
+     "dataset": 113823.0,
+     "difference": 14535.487,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 19159.691,
+     "dataset": 103504.0,
+     "difference": -84344.309,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset carries the CONSOLIDATED (group) figures; see the consolidated record for this year. This record is unconsolidated.",
+   "consolidated_figures_in_report": {
+    "doc": "PNSC_Annual_Report_FY2026.pdf",
+    "page": "184-185",
+    "revenue": 37637.416,
+    "net_profit": 20448.741,
+    "total_assets": 113823.143,
+    "total_equity": 103504.364
+   }
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue from contracts with customers plus rental income (total revenue line, PDF page 185).",
+  "revenue": {
+   "value": 37637.416,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 26421.702,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure: fleet + real estate."
+  },
+  "operating_expenses": {
+   "value": 2072.965,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": {
+   "value": 23711.192,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 514.652,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 13249.171,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 430.4,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 22001.79,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "After levies."
+  },
+  "tax_expense": {
+   "value": 1553.049,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 20448.741,
+   "page": 185,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 113823.143,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 77842.199,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 10318.779,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 8064.611,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 103504.364,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 99477.109,
+   "page": 186,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Unappropriated profit, statement of changes in equity."
+  },
+  "interest_bearing_debt": {
+   "value": 1966.251,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1084.698,
+     "page": 184
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 868.8,
+     "page": 184
+    },
+    {
+     "label": "lease liabilities",
+     "value": 10.271,
+     "page": 184
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 2.482,
+     "page": 184
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 6032.924,
+   "page": 184,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 4163.17,
+   "page": 238,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 4123.718,
+     "page": 238
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1.802,
+     "page": 238
+    },
+    {
+     "label": "intangibles",
+     "value": 37.65,
+     "page": 238
+    }
+   ]
+  },
+  "payroll": {
+   "value": 4081.69,
+   "page": 233,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "fleet salaries",
+     "value": 2800.824,
+     "page": 233
+    },
+    {
+     "label": "real estate salaries",
+     "value": 71.718,
+     "page": 233
+    },
+    {
+     "label": "administrative salaries",
+     "value": 1209.148,
+     "page": 234
+    }
+   ],
+   "note": "Sum of the 'salaries, benefits and allowances' lines in fleet, real estate and administrative expenses; agrees with 'Salaries' in the value added statement (PDF page 165)."
+  },
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 37637.416,
+     "dataset": 37637.0,
+     "difference": 0.416,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 20448.741,
+     "dataset": 20449.0,
+     "difference": -0.259,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 113823.143,
+     "dataset": 113823.0,
+     "difference": 0.143,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 103504.364,
+     "dataset": 103504.0,
+     "difference": 0.364,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue, six years at a glance (PNSC standalone).",
+  "revenue": {
+   "value": 9181.834,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 6918.339,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure."
+  },
+  "operating_expenses": {
+   "value": 1269.667,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "'Administrative & other expenses' - includes other expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": {
+   "value": 7683.076,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 1003.486,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 4984.407,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 105077.103,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 51049.4,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 87324.387,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 3093.246,
+     "page": 172
+    },
+    {
+     "label": "current liabilities",
+     "value": 84231.141,
+     "page": 172
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 84231.141,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 17752.716,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax null: the summary shows it only before levies (FY2024 Rs 7,413.897m, FY2023 Rs 6,109.367m)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 9181.834,
+     "dataset": 46076.0,
+     "difference": -36894.166,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 4984.407,
+     "dataset": 20182.0,
+     "difference": -15197.593,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 105077.103,
+     "dataset": 99894.0,
+     "difference": 5183.103,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 17752.716,
+     "dataset": 88328.0,
+     "difference": -70575.284,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset is on the group basis: see the consolidated record for this year (group horizontal analysis, PDF page 169). This record is unconsolidated."
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "consolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenues, group horizontal analysis (PDF pages 168-169).",
+  "revenue": {
+   "value": 46363.49,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 27561.069,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure."
+  },
+  "operating_expenses": {
+   "value": 2003.503,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 752.394,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 7899.179,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 1014.771,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 20181.735,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 99894.034,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 58576.97,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "trade debts",
+     "value": 3825.726,
+     "page": 169
+    },
+    {
+     "label": "cash and bank balances",
+     "value": 7172.765,
+     "page": 169
+    },
+    {
+     "label": "other current assets",
+     "value": 47578.479,
+     "page": 169
+    }
+   ]
+  },
+  "total_liabilities": {
+   "value": 11566.47,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "employee benefits",
+     "value": 1128.785,
+     "page": 169
+    },
+    {
+     "label": "long-term financing",
+     "value": 1952.583,
+     "page": 169
+    },
+    {
+     "label": "lease liabilities",
+     "value": 11.878,
+     "page": 169
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 868.8,
+     "page": 169
+    },
+    {
+     "label": "other current liabilities (includes any current lease liability)",
+     "value": 7604.424,
+     "page": 169
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 8473.224,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "current portion of long-term financing",
+     "value": 868.8,
+     "page": 169
+    },
+    {
+     "label": "other current liabilities (includes any current lease liability)",
+     "value": 7604.424,
+     "page": 169
+    }
+   ]
+  },
+  "total_equity": {
+   "value": 88327.564,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 84951.628,
+   "page": 186,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 2833.261,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1952.583,
+     "page": 169
+    },
+    {
+     "label": "lease liabilities, non-current",
+     "value": 11.878,
+     "page": 169
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 868.8,
+     "page": 169
+    }
+   ],
+   "note": "The summary does not show the current portion of lease liabilities separately, so it is not included."
+  },
+  "cash_and_bank": {
+   "value": 7172.765,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 3693.454,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation",
+     "value": 3693.128,
+     "page": 169
+    },
+    {
+     "label": "amortisation",
+     "value": 0.326,
+     "page": 169
+    }
+   ],
+   "note": "As shown in the summary; right-of-use depreciation is not shown separately."
+  },
+  "payroll": null,
+  "notes": [
+   "From the group horizontal analysis (summary figures, not audited statements).",
+   "Profit before tax and tax expense null: the summary shows profit only before levies and taxation, with levies and tax combined.",
+   "Operating profit null: the summary's EBIT is not the statement's operating profit. Payroll null: not in the summary.",
+   "Accumulated profit is the unappropriated profit at 1 July 2024 in the FY2026 consolidated statement of changes in equity (PDF page 186)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 46363.49,
+     "dataset": 46076.0,
+     "difference": 287.49,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 20181.735,
+     "dataset": 20182.0,
+     "difference": -0.265,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 99894.034,
+     "dataset": 99894.0,
+     "difference": 0.034,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 88327.564,
+     "dataset": 88328.0,
+     "difference": -0.436,
+     "status": "match"
+    }
+   },
+   "reason": "Revenue only: the group horizontal analysis (PDF page 169) prints Rs 46,363.490m. Net profit, assets and equity tie. The supplied report does not explain the revenue gap."
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue, six years at a glance (PNSC standalone).",
+  "revenue": {
+   "value": 11832.051,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 8459.722,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure."
+  },
+  "operating_expenses": {
+   "value": 788.126,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "'Administrative & other expenses' - includes other expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": {
+   "value": 5633.656,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 1402.093,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 4834.078,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 91077.421,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 38298.932,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 75370.858,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 3650.18,
+     "page": 172
+    },
+    {
+     "label": "current liabilities",
+     "value": 71720.678,
+     "page": 172
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 71720.678,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 15706.563,
+   "page": 172,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax null: the summary shows it only before levies (FY2024 Rs 7,413.897m, FY2023 Rs 6,109.367m)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 11832.051,
+     "dataset": 54771.0,
+     "difference": -42938.949,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 4834.078,
+     "dataset": 29993.0,
+     "difference": -25158.922,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 91077.421,
+     "dataset": 85990.0,
+     "difference": 5087.421,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 15706.563,
+     "dataset": 71080.0,
+     "difference": -55373.437,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset is on the group basis: see the consolidated record for this year (group horizontal analysis, PDF page 169). This record is unconsolidated."
+  }
+ },
+ {
+  "soe_id": "pnsc",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "consolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PNSC_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenues, group horizontal analysis (PDF pages 168-169).",
+  "revenue": {
+   "value": 54597.184,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 27615.796,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Expenditure."
+  },
+  "operating_expenses": {
+   "value": 1608.239,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "note": "Administrative expenses."
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 449.022,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 9486.391,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 1411.03,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 29994.295,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 85990.188,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 45784.01,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "trade debts",
+     "value": 5969.078,
+     "page": 169
+    },
+    {
+     "label": "cash and bank balances",
+     "value": 8383.959,
+     "page": 169
+    },
+    {
+     "label": "other current assets",
+     "value": 31430.973,
+     "page": 169
+    }
+   ]
+  },
+  "total_liabilities": {
+   "value": 14910.294,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "employee benefits",
+     "value": 739.613,
+     "page": 169
+    },
+    {
+     "label": "long-term financing",
+     "value": 2822.02,
+     "page": 169
+    },
+    {
+     "label": "lease liabilities",
+     "value": 88.547,
+     "page": 169
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 4422.203,
+     "page": 169
+    },
+    {
+     "label": "other current liabilities (includes any current lease liability)",
+     "value": 6837.911,
+     "page": 169
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 11260.114,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "current portion of long-term financing",
+     "value": 4422.203,
+     "page": 169
+    },
+    {
+     "label": "other current liabilities (includes any current lease liability)",
+     "value": 6837.911,
+     "page": 169
+    }
+   ]
+  },
+  "total_equity": {
+   "value": 71079.894,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": {
+   "value": 7332.77,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 2822.02,
+     "page": 169
+    },
+    {
+     "label": "lease liabilities, non-current",
+     "value": 88.547,
+     "page": 169
+    },
+    {
+     "label": "current portion of long-term financing",
+     "value": 4422.203,
+     "page": 169
+    }
+   ],
+   "note": "The summary does not show the current portion of lease liabilities separately, so it is not included."
+  },
+  "cash_and_bank": {
+   "value": 8383.959,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 3066.96,
+   "page": 169,
+   "doc": "PNSC_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation",
+     "value": 3066.96,
+     "page": 169
+    },
+    {
+     "label": "amortisation",
+     "value": 0.0,
+     "page": 169
+    }
+   ],
+   "note": "As shown in the summary; right-of-use depreciation is not shown separately."
+  },
+  "payroll": null,
+  "notes": [
+   "From the group horizontal analysis (summary figures, not audited statements).",
+   "Profit before tax and tax expense null: the summary shows profit only before levies and taxation, with levies and tax combined.",
+   "Operating profit null: the summary's EBIT is not the statement's operating profit. Payroll null: not in the summary."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 54597.184,
+     "dataset": 54771.0,
+     "difference": -173.816,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 29994.295,
+     "dataset": 29993.0,
+     "difference": 1.295,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 85990.188,
+     "dataset": 85990.0,
+     "difference": 0.188,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 71079.894,
+     "dataset": 71080.0,
+     "difference": -0.106,
+     "status": "match"
+    }
+   },
+   "reason": "Revenue (Rs 54,597.184m printed, PDF page 169) and net profit (Rs 29,994.295m, Rs 1.3m above the dataset) differ; assets and equity tie. The supplied report does not explain either gap."
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 136,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Revenue from contracts with customers, net of sales tax, excise duty and petroleum levy (gross Rs 300,781m less levies Rs 36,767m, PDF page 128). Royalties and windfall levy are charged in cost of sales.",
+  "revenue": {
+   "value": 264014.554,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 104008.496,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Operating expenses + royalties and other levies (statement subtotal)."
+  },
+  "operating_expenses": {
+   "value": 19083.419,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "exploration",
+     "value": 11104.585,
+     "page": 139
+    },
+    {
+     "label": "administrative",
+     "value": 7978.834,
+     "page": 139
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 14601.148,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 13142.523,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2000.468,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 136699.307,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 38166.009,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 98533.298,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1024629.695,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 745745.293,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 245094.186,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 164491.814,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 779535.509,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 682152.185,
+   "page": 160,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 2490.117,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1177.255,
+     "page": 139
+    },
+    {
+     "label": "current maturity of long-term financing",
+     "value": 291.885,
+     "page": 139
+    },
+    {
+     "label": "lease liabilities",
+     "value": 883.083,
+     "page": 139
+    },
+    {
+     "label": "current maturity of lease liabilities",
+     "value": 137.894,
+     "page": 139
+    }
+   ]
+  },
+  "cash_and_bank": {
+   "value": 7166.285,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 19028.854,
+   "page": 154,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation / amortisation charge",
+     "value": 18937.433,
+     "page": 154
+    },
+    {
+     "label": "amortisation of intangible assets",
+     "value": 91.421,
+     "page": 165
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "Payroll null: salaries are shown by function (operating Rs 20,187.680m; administrative Rs 12,470.153m before allocation to capital and operating expenditure; PDF page 165) with no company total."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 177,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Revenue from contracts with customers, net of federal excise duty, sales tax, petroleum levy and discounts (note 27, PDF page 203). Royalties and windfall levy are charged in cost of sales.",
+  "revenue": {
+   "value": 266305.532,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 106148.847,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Operating expenses + royalties and other levies (statement subtotal)."
+  },
+  "operating_expenses": {
+   "value": 20221.849,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "exploration",
+     "value": 12069.114,
+     "page": 180
+    },
+    {
+     "label": "administrative",
+     "value": 8152.735,
+     "page": 180
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 14572.996,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 13362.147,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2070.148,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 135889.6,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 38208.509,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 97681.091,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1025259.548,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 751001.18,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 247494.892,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 165948.235,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 777764.656,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 675006.504,
+   "page": 199,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 2490.117,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1177.255,
+     "page": 180
+    },
+    {
+     "label": "current maturity of long-term financing",
+     "value": 291.885,
+     "page": 180
+    },
+    {
+     "label": "lease liabilities",
+     "value": 883.083,
+     "page": 180
+    },
+    {
+     "label": "current maturity of lease liabilities",
+     "value": 137.894,
+     "page": 180
+    }
+   ]
+  },
+  "cash_and_bank": {
+   "value": 7270.018,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 19512.335,
+   "page": 192,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation / amortisation charge, operating assets and right-of-use assets",
+     "value": 19420.914,
+     "page": 192
+    },
+    {
+     "label": "amortisation of intangible assets",
+     "value": 91.421,
+     "page": 204
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "Payroll null: salaries are shown by function (operating Rs 20,187.680m; administrative Rs 12,470.153m before Rs 9,016.670m of administrative cost is allocated to capital and operating expenditure; PDF page 204) with no group total, so adding them could double count."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue from contracts with customers, net of sales tax, excise duty and petroleum levy (gross Rs 300,781m less levies Rs 36,767m, PDF page 128). Royalties and windfall levy are charged in cost of sales.",
+  "revenue": {
+   "value": 242516.363,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 90718.393,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Operating expenses + royalties and other levies (statement subtotal)."
+  },
+  "operating_expenses": {
+   "value": 22362.293,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "exploration",
+     "value": 15682.554,
+     "page": 139
+    },
+    {
+     "label": "administrative",
+     "value": 6679.739,
+     "page": 139
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 11761.503,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 24168.549,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2415.754,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 139082.519,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 47055.069,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 92027.45,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 927146.471,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 696506.001,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 221311.161,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 144868.047,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 705835.31,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 607667.484,
+   "page": 160,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 1617.389,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1369.419,
+     "page": 139
+    },
+    {
+     "label": "current maturity of long-term financing",
+     "value": 247.97,
+     "page": 139
+    }
+   ],
+   "note": "Lease liabilities are nil."
+  },
+  "cash_and_bank": {
+   "value": 6199.269,
+   "page": 139,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 17088.429,
+   "page": 154,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation / amortisation charge",
+     "value": 17039.962,
+     "page": 154
+    },
+    {
+     "label": "amortisation of intangible assets",
+     "value": 48.467,
+     "page": 165
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "Payroll null: salaries are shown by function (operating Rs 16,528.689m; administrative Rs 10,750.005m before allocation to capital and operating expenditure; PDF page 165) with no company total."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 242516.363,
+     "dataset": 244977.0,
+     "difference": -2460.637,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 92027.45,
+     "dataset": 89949.0,
+     "difference": 2078.45,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 927146.471,
+     "dataset": 929394.0,
+     "difference": -2247.529,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 705835.31,
+     "dataset": 705023.0,
+     "difference": 812.31,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset carries the CONSOLIDATED (group) figures; see the consolidated record for this year. This record is unconsolidated.",
+   "consolidated_figures_in_report": {
+    "doc": "PPL_Annual_Report_FY2026.pdf",
+    "page": 180,
+    "revenue": 244977.029,
+    "net_profit": 89949.341,
+    "total_assets": 929393.611,
+    "total_equity": 705023.483
+   }
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Revenue from contracts with customers, net of federal excise duty, sales tax, petroleum levy and discounts (note 27, PDF page 203). Royalties and windfall levy are charged in cost of sales.",
+  "revenue": {
+   "value": 244977.029,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 92363.736,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Operating expenses + royalties and other levies (statement subtotal)."
+  },
+  "operating_expenses": {
+   "value": 25339.879,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "exploration",
+     "value": 18544.855,
+     "page": 180
+    },
+    {
+     "label": "administrative",
+     "value": 6795.024,
+     "page": 180
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 11763.047,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 24185.533,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 2483.379,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 136868.071,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": {
+   "value": 46918.73,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 89949.341,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 929393.611,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 701985.881,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 224370.128,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 146953.403,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 705023.483,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 601374.01,
+   "page": 199,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 1617.389,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term financing",
+     "value": 1369.419,
+     "page": 180
+    },
+    {
+     "label": "current maturity of long-term financing",
+     "value": 247.97,
+     "page": 180
+    }
+   ],
+   "note": "Lease liabilities are nil."
+  },
+  "cash_and_bank": {
+   "value": 6364.518,
+   "page": 180,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 17145.092,
+   "page": 192,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "depreciation / amortisation charge, operating assets and right-of-use assets",
+     "value": 17096.625,
+     "page": 192
+    },
+    {
+     "label": "amortisation of intangible assets",
+     "value": 48.467,
+     "page": 204
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "Payroll null: salaries are shown by function (operating Rs 16,528.689m; administrative Rs 10,750.005m before Rs 7,839.981m of administrative cost is allocated to capital and operating expenditure; PDF page 204) with no group total, so adding them could double count."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 244977.029,
+     "dataset": 244977.0,
+     "difference": 0.029,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 89949.341,
+     "dataset": 89949.0,
+     "difference": 0.341,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 929393.611,
+     "dataset": 929394.0,
+     "difference": -0.389,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 705023.483,
+     "dataset": 705023.0,
+     "difference": 0.483,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Sales - Net (excluding Government levies), six years' summary.",
+  "revenue": {
+   "value": 288797.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": {
+   "value": 159782.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": null,
+  "net_profit": {
+   "value": 114309.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 907448.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "shareholders' funds",
+     "value": 639573.0,
+     "page": 126
+    },
+    {
+     "label": "non-current liabilities",
+     "value": 71334.0,
+     "page": 126
+    },
+    {
+     "label": "current liabilities",
+     "value": 196541.0,
+     "page": 126
+    }
+   ]
+  },
+  "current_assets": {
+   "value": 705349.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 267875.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 71334.0,
+     "page": 126
+    },
+    {
+     "label": "current liabilities",
+     "value": 196541.0,
+     "page": 126
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 196541.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 639573.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": {
+   "value": 7074.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Current assets and liabilities exclude GDS (summary footnote 7)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 288797.0,
+     "dataset": 291241.0,
+     "difference": -2444.0,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 114309.0,
+     "dataset": 115477.0,
+     "difference": -1168.0,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 907448.0,
+     "dataset": 913041.0,
+     "difference": -5593.0,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 639573.0,
+     "dataset": 640732.0,
+     "difference": -1159.0,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset's equity equals the group position at 30 June 2024 (consolidated statement of changes in equity, PDF page 182); its other FY2024 figures are presumably on the group basis too (inference)."
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_statement_of_changes_in_equity",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": null,
+  "revenue": null,
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": {
+   "value": 640731.856,
+   "page": 182,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Partial record: only the group's closing position at 30 June 2024, taken from the opening balance in the FY2026 consolidated statement of changes in equity. The supplied report has no consolidated FY2024 profit or loss, statement of financial position or multi-year summary."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": null,
+     "dataset": 291241.0,
+     "status": "not_verifiable_from_document"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": 115477.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 913041.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": 640731.856,
+     "dataset": 640732.0,
+     "difference": -0.144,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "ppl",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PPL_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Sales - Net (excluding Government levies), six years' summary.",
+  "revenue": {
+   "value": 286480.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": {
+   "value": 165601.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "tax_expense": null,
+  "net_profit": {
+   "value": 97937.0,
+   "page": 125,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 790110.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "shareholders' funds",
+     "value": 540747.0,
+     "page": 126
+    },
+    {
+     "label": "non-current liabilities",
+     "value": 71605.0,
+     "page": 126
+    },
+    {
+     "label": "current liabilities",
+     "value": 177758.0,
+     "page": 126
+    }
+   ]
+  },
+  "current_assets": {
+   "value": 594749.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 249363.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 71605.0,
+     "page": 126
+    },
+    {
+     "label": "current liabilities",
+     "value": 177758.0,
+     "page": 126
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 177758.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 540747.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": {
+   "value": 6106.0,
+   "page": 126,
+   "doc": "PPL_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Current assets and liabilities exclude GDS (summary footnote 7)."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 286480.0,
+     "dataset": 288053.0,
+     "difference": -1573.0,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 97937.0,
+     "dataset": 97223.0,
+     "difference": 714.0,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 790110.0,
+     "dataset": 790111.0,
+     "difference": -1.0,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 540747.0,
+     "dataset": 540747.0,
+     "difference": 0.0,
+     "status": "match"
+    }
+   },
+   "reason": "Total assets and equity agree with the company-only summary; revenue and net profit differ. The supplied report does not show whether this is consolidated income or a later restatement."
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 164,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Net sales = gross sales less discounts, sales tax and inland freight equalisation margin (note 31, PDF page 219).",
+  "revenue": {
+   "value": 3050025.916,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 2950087.793,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 31410.756,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "distribution and marketing",
+     "value": 23006.003,
+     "page": 169
+    },
+    {
+     "label": "administrative",
+     "value": 8404.753,
+     "page": 169
+    }
+   ]
+  },
+  "operating_profit": {
+   "value": 79857.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "From the six-year analysis (not a line on the face of the statement); PSO's definition includes other income and share of associates."
+  },
+  "other_expenses": {
+   "value": 6075.847,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 17516.323,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 25654.667,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 46861.04,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "After minimum tax differential and final taxes."
+  },
+  "tax_expense": {
+   "value": 31793.27,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 15067.77,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 992103.075,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 898659.838,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 731248.148,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 696638.425,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 260854.927,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 226753.3,
+   "page": 209,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 408018.162,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "short-term borrowings",
+     "value": 384257.298,
+     "page": 168
+    },
+    {
+     "label": "lease liabilities",
+     "value": 23126.856,
+     "page": 168
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 634.008,
+     "page": 168
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 11906.396,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 6338.752,
+   "page": 224,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 3608.576,
+     "page": 224
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 2328.288,
+     "page": 224
+    },
+    {
+     "label": "intangibles",
+     "value": 401.888,
+     "page": 224
+    }
+   ]
+  },
+  "payroll": {
+   "value": 14957.871,
+   "page": 220,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "salaries, wages and benefits - distribution",
+     "value": 10549.881,
+     "page": 220
+    },
+    {
+     "label": "salaries, wages and benefits - administrative",
+     "value": 4407.99,
+     "page": 220
+    }
+   ],
+   "note": "Agrees to 'employees' remuneration' Rs 14,958m in the value added statement (PDF page 156)."
+  },
+  "notes": [],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 240,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "revenue_line": "Net sales = gross sales less discounts and allowances, sales tax and inland freight equalisation margin (note 33, PDF page 304).",
+  "revenue": {
+   "value": 3212350.95,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 3079103.467,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 34248.039,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "distribution and marketing",
+     "value": 23810.322,
+     "page": 245
+    },
+    {
+     "label": "administrative",
+     "value": 10437.717,
+     "page": 245
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 8345.496,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 18312.551,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 29708.723,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 71801.436,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "After minimum tax differential and final taxes."
+  },
+  "tax_expense": {
+   "value": 40219.616,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 31581.82,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes the non-controlling interest's share."
+  },
+  "total_assets": {
+   "value": 1090408.977,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 981742.507,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 800011.608,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 759182.085,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 290397.369,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes non-controlling interest."
+  },
+  "accumulated_profit": {
+   "value": 243989.103,
+   "page": 288,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 421588.293,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term borrowings",
+     "value": 6000.0,
+     "page": 244
+    },
+    {
+     "label": "short-term borrowings",
+     "value": 391703.851,
+     "page": 244
+    },
+    {
+     "label": "lease liabilities",
+     "value": 23233.286,
+     "page": 244
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 651.156,
+     "page": 244
+    }
+   ],
+   "note": "Short-term borrowings include the current portion of long-term borrowings. Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 17681.335,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 7977.63,
+   "page": 310,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 5231.424,
+     "page": 310
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 2342.948,
+     "page": 310
+    },
+    {
+     "label": "intangibles",
+     "value": 403.258,
+     "page": 310
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "Operating profit null: the consolidated statement prints no such line.",
+   "Payroll null: only distribution (Rs 10,691.382m) and administrative (Rs 5,335.506m) salaries are disclosed (PDF page 306); salaries inside the refinery and lubricant manufacturing cost in cost of products sold are not shown."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  },
+  "profit_before_levies": {
+   "value": 79142.98,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net sales = gross sales less discounts, sales tax and inland freight equalisation margin (note 31, PDF page 219).",
+  "revenue": {
+   "value": 3149389.439,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 3052679.352,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 28509.399,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "distribution and marketing",
+     "value": 21077.696,
+     "page": 169
+    },
+    {
+     "label": "administrative",
+     "value": 7431.703,
+     "page": 169
+    }
+   ]
+  },
+  "operating_profit": {
+   "value": 86511.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "From the six-year analysis (not a line on the face of the statement); PSO's definition includes other income and share of associates."
+  },
+  "other_expenses": {
+   "value": 4134.807,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 22130.657,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 33718.202,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 41027.975,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "After minimum tax differential and final taxes."
+  },
+  "tax_expense": {
+   "value": 20116.529,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 20911.446,
+   "page": 169,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1019078.036,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 937648.203,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 768786.845,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 745047.204,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 250291.191,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 215371.897,
+   "page": 209,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 369073.947,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "short-term borrowings",
+     "value": 356064.24,
+     "page": 168
+    },
+    {
+     "label": "lease liabilities",
+     "value": 12464.605,
+     "page": 168
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 545.102,
+     "page": 168
+    }
+   ],
+   "note": "Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 53997.293,
+   "page": 168,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 4820.241,
+   "page": 224,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 2933.238,
+     "page": 224
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1655.78,
+     "page": 224
+    },
+    {
+     "label": "intangibles",
+     "value": 231.223,
+     "page": 224
+    }
+   ]
+  },
+  "payroll": {
+   "value": 14543.084,
+   "page": 220,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "salaries, wages and benefits - distribution",
+     "value": 10414.885,
+     "page": 220
+    },
+    {
+     "label": "salaries, wages and benefits - administrative",
+     "value": 4128.199,
+     "page": 220
+    }
+   ],
+   "note": "Agrees to 'employees' remuneration' Rs 14,543m in the value added statement (PDF page 156)."
+  },
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 3149389.439,
+     "dataset": 3318784.0,
+     "difference": -169394.561,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 20911.446,
+     "dataset": 14242.0,
+     "difference": 6669.446,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 1019078.036,
+     "dataset": 1095611.0,
+     "difference": -76532.964,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 250291.191,
+     "dataset": 262935.0,
+     "difference": -12643.809,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset carries the CONSOLIDATED (group) figures; see the consolidated record for this year. This record is unconsolidated.",
+   "consolidated_figures_in_report": {
+    "doc": "PSO_Annual_Report_FY2026.pdf",
+    "page": "244-245",
+    "revenue": 3318783.84,
+    "net_profit": 14241.917,
+    "total_assets": 1095611.255,
+    "total_equity": 262934.862
+   }
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net sales = gross sales less discounts and allowances, sales tax and inland freight equalisation margin (note 33, PDF page 304).",
+  "revenue": {
+   "value": 3318783.84,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 3221632.883,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 30967.944,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "distribution and marketing",
+     "value": 21955.481,
+     "page": 245
+    },
+    {
+     "label": "administrative",
+     "value": 9012.463,
+     "page": 245
+    }
+   ]
+  },
+  "operating_profit": null,
+  "other_expenses": {
+   "value": 6584.375,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 24365.022,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 37413.932,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 33274.693,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "After minimum tax differential and final taxes."
+  },
+  "tax_expense": {
+   "value": 19032.776,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 14241.917,
+   "page": 245,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes the non-controlling interest's share."
+  },
+  "total_assets": {
+   "value": 1095611.255,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 999496.146,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 832676.393,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "current_liabilities": {
+   "value": 799250.693,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 262934.862,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes non-controlling interest."
+  },
+  "accumulated_profit": {
+   "value": 221944.909,
+   "page": 288,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 393883.203,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "long-term borrowings",
+     "value": 9200.0,
+     "page": 244
+    },
+    {
+     "label": "short-term borrowings",
+     "value": 371537.732,
+     "page": 244
+    },
+    {
+     "label": "lease liabilities",
+     "value": 12588.181,
+     "page": 244
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 557.29,
+     "page": 244
+    }
+   ],
+   "note": "Short-term borrowings include the current portion of long-term borrowings. Accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 60896.001,
+   "page": 244,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 6425.903,
+   "page": 310,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "property, plant and equipment",
+     "value": 4522.349,
+     "page": 310
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 1670.961,
+     "page": 310
+    },
+    {
+     "label": "intangibles",
+     "value": 232.593,
+     "page": 310
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "Operating profit null: the consolidated statement prints no such line.",
+   "Payroll null: only distribution (Rs 10,607.406m) and administrative (Rs 4,945.447m) salaries are disclosed (PDF page 306); salaries inside the refinery and lubricant manufacturing cost in cost of products sold are not shown."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 3318783.84,
+     "dataset": 3318784.0,
+     "difference": -0.16,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 14241.917,
+     "dataset": 14242.0,
+     "difference": -0.083,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1095611.255,
+     "dataset": 1095611.0,
+     "difference": 0.255,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 262934.862,
+     "dataset": 262935.0,
+     "difference": -0.138,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales, six-year analysis of financial performance.",
+  "revenue": {
+   "value": 3571750.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 24815.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Marketing and administrative expenses."
+  },
+  "operating_profit": {
+   "value": 93755.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "From the six-year analysis (not a line on the face of the statement); PSO's definition includes other income and share of associates."
+  },
+  "other_expenses": {
+   "value": 3908.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 25187.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes share of profit/loss of associates."
+  },
+  "finance_cost": {
+   "value": 52338.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 15863.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 974448.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current assets",
+     "value": 68126.0,
+     "page": 142
+    },
+    {
+     "label": "current assets",
+     "value": 906322.0,
+     "page": 142
+    }
+   ]
+  },
+  "current_assets": {
+   "value": 906322.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 743140.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 18001.0,
+     "page": 142
+    },
+    {
+     "label": "current liabilities",
+     "value": 725139.0,
+     "page": 142
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 725139.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 231309.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax null: the summary shows it only before minimum tax differential and final taxes (FY2024 Rs 41,417m, FY2023 Rs 24,366m), a different basis from FY2025-26."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 3571750.0,
+     "dataset": 3742082.0,
+     "difference": -170332.0,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 15863.0,
+     "dataset": 19650.0,
+     "difference": -3787.0,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 974448.0,
+     "dataset": 1063519.0,
+     "difference": -89071.0,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 231309.0,
+     "dataset": 251033.0,
+     "difference": -19724.0,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset's equity equals the group position at 30 June 2024 (consolidated statement of changes in equity, PDF page 247); its other FY2024 figures are presumably on the group basis too (inference)."
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "consolidated",
+  "source_type": "audited_statement_of_changes_in_equity",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": null,
+  "revenue": null,
+  "cost_of_sales": null,
+  "operating_expenses": null,
+  "operating_profit": null,
+  "other_expenses": null,
+  "other_income": null,
+  "finance_cost": null,
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": null,
+  "total_assets": null,
+  "current_assets": null,
+  "total_liabilities": null,
+  "current_liabilities": null,
+  "total_equity": {
+   "value": 251032.529,
+   "page": 247,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 209669.351,
+   "page": 247,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Partial record: only the group's closing position at 30 June 2024, taken from the opening balance in the FY2026 consolidated statement of changes in equity. The supplied report has no consolidated FY2024 profit or loss, statement of financial position or multi-year summary."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": null,
+     "dataset": 3742082.0,
+     "status": "not_verifiable_from_document"
+    },
+    "net_profit": {
+     "verified": null,
+     "dataset": 19650.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_assets": {
+     "verified": null,
+     "dataset": 1063519.0,
+     "status": "not_verifiable_from_document"
+    },
+    "total_equity": {
+     "verified": 251032.529,
+     "dataset": 251033.0,
+     "difference": -0.471,
+     "status": "match"
+    }
+   }
+  }
+ },
+ {
+  "soe_id": "pso",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "PSO_Annual_Report_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales, six-year analysis of financial performance.",
+  "revenue": {
+   "value": 3391112.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 20478.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Marketing and administrative expenses."
+  },
+  "operating_profit": {
+   "value": 64701.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "From the six-year analysis (not a line on the face of the statement); PSO's definition includes other income and share of associates."
+  },
+  "other_expenses": {
+   "value": 2317.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "other_income": {
+   "value": 12648.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "note": "Includes share of profit/loss of associates."
+  },
+  "finance_cost": {
+   "value": 40335.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 5662.0,
+   "page": 143,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 983396.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current assets",
+     "value": 60047.0,
+     "page": 142
+    },
+    {
+     "label": "current assets",
+     "value": 923349.0,
+     "page": 142
+    }
+   ]
+  },
+  "current_assets": {
+   "value": 923349.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 766836.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 18491.0,
+     "page": 142
+    },
+    {
+     "label": "current liabilities",
+     "value": 748345.0,
+     "page": 142
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 748345.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 216560.0,
+   "page": 142,
+   "doc": "PSO_Annual_Report_FY2026.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax null: the summary shows it only before minimum tax differential and final taxes (FY2024 Rs 41,417m, FY2023 Rs 24,366m), a different basis from FY2025-26."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 3391112.0,
+     "dataset": 3539155.0,
+     "difference": -148043.0,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 5662.0,
+     "dataset": 9816.0,
+     "difference": -4154.0,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 983396.0,
+     "dataset": 1067454.0,
+     "difference": -84058.0,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 216560.0,
+     "dataset": 232344.0,
+     "difference": -15784.0,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset appears to be on the consolidated basis, as its FY2025 is; consolidated statements for this year are not in the supplied report, so this is an inference."
+  }
+ },
+ {
+  "soe_id": "sngpl",
+  "fiscal_year": 2026,
+  "period_type": "FY",
+  "period_end": "2026-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 134,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "revenue_line": "'Revenue and tariff adjustment': gas sales net of sales tax (note 33) plus/minus the OGRA tariff adjustment. Gas sales alone: FY2026 Rs 1,154,921.660m, FY2025 Rs 1,332,287.311m.",
+  "revenue": {
+   "value": 1113072.594,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 1044854.774,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Cost of gas sales."
+  },
+  "operating_expenses": {
+   "value": 27066.102,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "selling",
+     "value": 13160.767,
+     "page": 140
+    },
+    {
+     "label": "administrative",
+     "value": 13905.335,
+     "page": 140
+    }
+   ]
+  },
+  "operating_profit": {
+   "value": 59887.272,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 1954.103,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Impairment on financial assets and prior-period items are shown separately in the statement and are not included."
+  },
+  "other_income": {
+   "value": 26257.869,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 25230.897,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 26214.051,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "After minimum tax differential (levy)."
+  },
+  "tax_expense": {
+   "value": 11405.348,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 14808.703,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1696590.979,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1308119.093,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 1617671.512,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 244416.013,
+     "page": 138
+    },
+    {
+     "label": "current liabilities",
+     "value": 1373255.499,
+     "page": 138
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 1373255.499,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 78919.467,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 67969.618,
+   "page": 161,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 218337.941,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "long term financing - secured",
+     "value": 22254.146,
+     "page": 138
+    },
+    {
+     "label": "long term financing - unsecured",
+     "value": 29.917,
+     "page": 138
+    },
+    {
+     "label": "lease liabilities",
+     "value": 17136.675,
+     "page": 138
+    },
+    {
+     "label": "current long term financing - secured",
+     "value": 5535.542,
+     "page": 138
+    },
+    {
+     "label": "current long term financing - unsecured",
+     "value": 68.668,
+     "page": 138
+    },
+    {
+     "label": "current lease liabilities",
+     "value": 3681.676,
+     "page": 138
+    },
+    {
+     "label": "short term borrowings",
+     "value": 169631.317,
+     "page": 138
+    }
+   ],
+   "note": "Security deposits and accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 13235.455,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 25446.214,
+   "page": 214,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "operating fixed assets",
+     "value": 21820.145,
+     "page": 214
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 3416.545,
+     "page": 214
+    },
+    {
+     "label": "intangibles",
+     "value": 209.524,
+     "page": 214
+    }
+   ]
+  },
+  "payroll": {
+   "value": 36104.312,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "salaries - cost of gas sales",
+     "value": 16100.684,
+     "page": 210
+    },
+    {
+     "label": "salaries - selling",
+     "value": 9969.096,
+     "page": 211
+    },
+    {
+     "label": "salaries - administrative",
+     "value": 10034.532,
+     "page": 211
+    }
+   ],
+   "note": "Agrees to 'Employees as remuneration' Rs 36,104,312 thousand in the value added statement (PDF page 121)."
+  },
+  "notes": [
+   "Unqualified with Emphasis of Matter on settlement of circular debt and tariff adjustment (PDF page 134)."
+  ],
+  "reconciliation": {
+   "status": "no_dataset_record"
+  },
+  "profit_before_levies": {
+   "value": 34656.375,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  }
+ },
+ {
+  "soe_id": "sngpl",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "'Revenue and tariff adjustment': gas sales net of sales tax (note 33) plus/minus the OGRA tariff adjustment. Gas sales alone: FY2026 Rs 1,154,921.660m, FY2025 Rs 1,332,287.311m.",
+  "revenue": {
+   "value": 1408517.267,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 1328067.638,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Cost of gas sales."
+  },
+  "operating_expenses": {
+   "value": 22972.018,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "selling",
+     "value": 11052.548,
+     "page": 140
+    },
+    {
+     "label": "administrative",
+     "value": 11919.47,
+     "page": 140
+    }
+   ]
+  },
+  "operating_profit": {
+   "value": 54913.307,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 1702.184,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Impairment on financial assets and prior-period items are shown separately in the statement and are not included."
+  },
+  "other_income": {
+   "value": 29800.398,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 30467.014,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "profit_before_tax": {
+   "value": 24446.293,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "After minimum tax differential (levy)."
+  },
+  "tax_expense": {
+   "value": 9854.346,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "net_profit": {
+   "value": 14591.947,
+   "page": 140,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1681646.028,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1310821.057,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 1610999.918,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 213453.31,
+     "page": 138
+    },
+    {
+     "label": "current liabilities",
+     "value": 1397546.608,
+     "page": 138
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 1397546.608,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 70646.11,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "accumulated_profit": {
+   "value": 59696.261,
+   "page": 161,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 206670.52,
+   "page": 138,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "long term financing - secured",
+     "value": 15183.905,
+     "page": 138
+    },
+    {
+     "label": "long term financing - unsecured",
+     "value": 53.031,
+     "page": 138
+    },
+    {
+     "label": "lease liabilities",
+     "value": 20683.413,
+     "page": 138
+    },
+    {
+     "label": "current long term financing - secured",
+     "value": 7818.583,
+     "page": 138
+    },
+    {
+     "label": "current long term financing - unsecured",
+     "value": 56.907,
+     "page": 138
+    },
+    {
+     "label": "current lease liabilities",
+     "value": 3461.254,
+     "page": 138
+    },
+    {
+     "label": "short term borrowings",
+     "value": 159413.427,
+     "page": 138
+    }
+   ],
+   "note": "Security deposits and accrued mark-up excluded."
+  },
+  "cash_and_bank": {
+   "value": 13053.344,
+   "page": 139,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 23126.524,
+   "page": 214,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "operating fixed assets",
+     "value": 19444.085,
+     "page": 214
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 3484.783,
+     "page": 214
+    },
+    {
+     "label": "intangibles",
+     "value": 197.656,
+     "page": 214
+    }
+   ]
+  },
+  "payroll": {
+   "value": 28867.556,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "salaries - cost of gas sales",
+     "value": 12819.725,
+     "page": 210
+    },
+    {
+     "label": "salaries - selling",
+     "value": 7979.587,
+     "page": 211
+    },
+    {
+     "label": "salaries - administrative",
+     "value": 8068.244,
+     "page": 211
+    }
+   ],
+   "note": "Agrees to 'Employees as remuneration' Rs 28,867,556 thousand in the value added statement (PDF page 121)."
+  },
+  "notes": [
+   "FY2025 figures are the comparatives in the FY2026 report; the FY2025 auditor's report is not in the supplied document, so no opinion is recorded.",
+   "Comparatives reclassified (note 56, PDF page 232): Rs 33,970 thousand moved from revenue to other income; Rs 2,871,746 thousand moved from cash and bank to other receivables."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 1408517.267,
+     "dataset": 1408551.0,
+     "difference": -33.733,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 14591.947,
+     "dataset": 14592.0,
+     "difference": -0.053,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1681646.028,
+     "dataset": 1681646.0,
+     "difference": 0.028,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 70646.11,
+     "dataset": 70646.0,
+     "difference": 0.11,
+     "status": "match"
+    }
+   },
+   "reason": "Reclassification of the comparative: Rs 33.970m of recovery against packing and purging moved from revenue to other income (note 56, PDF page 232). Old revenue = 1,408,517.267 + 33.970 = 1,408,551.237, the dataset figure."
+  }
+ },
+ {
+  "soe_id": "sngpl",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales (gas sales plus tariff adjustment), ten years at a glance.",
+  "revenue": {
+   "value": 1532911.219,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 1488496.758,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 23353.252,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "operating_profit": {
+   "value": 67884.744,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 2686.234,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 54643.106,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 38041.446,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 18976.54,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1642407.924,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1323680.958,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 1578215.106,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "total assets",
+     "value": 1642407.924,
+     "page": 126
+    },
+    {
+     "label": "less share capital",
+     "value": -6342.167,
+     "page": 126
+    },
+    {
+     "label": "less revenue reserves",
+     "value": -57850.651,
+     "page": 126
+    }
+   ],
+   "note": "Total assets less equity."
+  },
+  "current_liabilities": {
+   "value": 1373000.202,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 64192.818,
+   "page": 126,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "share capital",
+     "value": 6342.167,
+     "page": 126
+    },
+    {
+     "label": "revenue reserves",
+     "value": 57850.651,
+     "page": 126
+    }
+   ]
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": {
+   "value": 31752.852,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "'Employees as remuneration', value added statement."
+  },
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax and tax null: the summary gives profit before minimum tax and income tax (FY2024 Rs 29,843.298m, FY2023 Rs 15,772.145m) and levy and tax combined."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 1532911.219,
+     "dataset": 1233544.0,
+     "difference": 299367.219,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 18976.54,
+     "dataset": 10724.0,
+     "difference": 8252.54,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 1642407.924,
+     "dataset": 1975634.0,
+     "difference": -333226.076,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 64192.818,
+     "dataset": 55358.0,
+     "difference": 8834.818,
+     "status": "differs"
+    }
+   },
+   "reason": "The company's latest ten-year table (PDF page 126) shows different FY2024 figures. The dataset probably predates a restatement or reclassification (inference); the supplied report does not explain the change."
+  }
+ },
+ {
+  "soe_id": "sngpl",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net Sales (gas sales plus tariff adjustment), ten years at a glance.",
+  "revenue": {
+   "value": 1365758.788,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "cost_of_sales": {
+   "value": 1331585.491,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "operating_expenses": {
+   "value": 19457.936,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "operating_profit": {
+   "value": 43008.13,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "other_expenses": {
+   "value": 6021.539,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "Other charges."
+  },
+  "other_income": {
+   "value": 36287.769,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "finance_cost": {
+   "value": 27235.985,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 10563.704,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_assets": {
+   "value": 1467191.13,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "current_assets": {
+   "value": 1182523.863,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_liabilities": {
+   "value": 1421605.535,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "total assets",
+     "value": 1467191.13,
+     "page": 127
+    },
+    {
+     "label": "less share capital",
+     "value": -6342.167,
+     "page": 127
+    },
+    {
+     "label": "less revenue reserves",
+     "value": -39243.428,
+     "page": 127
+    }
+   ],
+   "note": "Total assets less equity."
+  },
+  "current_liabilities": {
+   "value": 1220931.912,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf"
+  },
+  "total_equity": {
+   "value": 45585.595,
+   "page": 127,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "components": [
+    {
+     "label": "share capital",
+     "value": 6342.167,
+     "page": 127
+    },
+    {
+     "label": "revenue reserves",
+     "value": 39243.428,
+     "page": 127
+    }
+   ]
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": null,
+  "cash_and_bank": null,
+  "depreciation_amortisation": null,
+  "payroll": {
+   "value": 26288.131,
+   "page": 121,
+   "doc": "SNGPL_Audited_Accounts_FY2026.pdf",
+   "note": "'Employees as remuneration', value added statement."
+  },
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null.",
+   "Profit before tax and tax null: the summary gives profit before minimum tax and income tax (FY2024 Rs 29,843.298m, FY2023 Rs 15,772.145m) and levy and tax combined."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 1365758.788,
+     "dataset": 1459044.0,
+     "difference": -93285.212,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 10563.704,
+     "dataset": 10564.0,
+     "difference": -0.296,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1467191.13,
+     "dataset": 1684716.0,
+     "difference": -217524.87,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 45585.595,
+     "dataset": 45585.0,
+     "difference": 0.595,
+     "status": "match"
+    }
+   },
+   "reason": "Net profit and equity agree. Revenue and total assets differ from the company's latest ten-year table (PDF page 127), probably later restatement; the supplied report does not explain it."
+  }
+ },
+ {
+  "soe_id": "ssgc",
+  "fiscal_year": 2025,
+  "period_type": "FY",
+  "period_end": "2025-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "SSGC_Annual_Report_FY2025.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Qualified",
+  "audit_opinion_source": {
+   "page": 81,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "revenue_line": "Gas sales net of GST (note 37) less/plus tariff adjustment (note 38).",
+  "revenue": {
+   "value": 435073.67,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "cost_of_sales": {
+   "value": 424084.077,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Cost of gas sales."
+  },
+  "operating_expenses": {
+   "value": 7378.093,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Administrative and selling expenses."
+  },
+  "operating_profit": {
+   "value": 19240.795,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "other_expenses": {
+   "value": 3131.415,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Other operating expenses; allowance for expected credit loss is shown separately and not included."
+  },
+  "other_income": {
+   "value": 24477.027,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "finance_cost": {
+   "value": 12142.883,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "profit_before_tax": {
+   "value": 2689.308,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "After minimum tax differential and final tax."
+  },
+  "tax_expense": {
+   "value": 0.0,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Taxation line shows '-'."
+  },
+  "net_profit": {
+   "value": 2689.308,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_assets": {
+   "value": 1114507.599,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "current_assets": {
+   "value": 872249.543,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_liabilities": {
+   "value": 1106239.15,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "current_liabilities": {
+   "value": 1024565.176,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_equity": {
+   "value": 8268.449,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "accumulated_profit": {
+   "value": -65700.834,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Accumulated loss."
+  },
+  "interest_bearing_debt": {
+   "value": 136300.19,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "long term financing",
+     "value": 11049.039,
+     "page": 87
+    },
+    {
+     "label": "current portion of long term financing",
+     "value": 42354.518,
+     "page": 87
+    },
+    {
+     "label": "lease liabilities",
+     "value": 11.732,
+     "page": 87
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 78.527,
+     "page": 87
+    },
+    {
+     "label": "short term borrowings",
+     "value": 82806.374,
+     "page": 87
+    }
+   ],
+   "note": "Security deposits, payable for pipeline transfer and accrued interest excluded."
+  },
+  "cash_and_bank": {
+   "value": 1187.075,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 10375.992,
+   "page": 177,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "operating fixed assets",
+     "value": 10271.397,
+     "page": 177
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 92.044,
+     "page": 177
+    },
+    {
+     "label": "intangibles",
+     "value": 98.712,
+     "page": 177
+    },
+    {
+     "label": "less depreciation capitalised",
+     "value": -86.161,
+     "page": 177
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "Qualified opinion (PDF page 81): (1) recoverability of receivables from K-Electric (Rs 28,539m) and Pakistan Steel Mills (Rs 21,770m) could not be determined; (2) IFRS 14 Regulatory Deferral Accounts not applied, effect indeterminable. Emphasis of Matter (PDF page 82): litigation, and unrecognised accrued mark-up of government-controlled E&P companies.",
+   "Payroll null: employee cost is spread over several notes (PDF pages 160, 162-166) with no company total."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "9M",
+   "fields": {
+    "revenue": {
+     "verified": 435073.67,
+     "dataset": 347950.0,
+     "difference": 87123.67,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 2689.308,
+     "dataset": 7492.0,
+     "difference": -4802.692,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 1114507.599,
+     "dataset": 1125573.0,
+     "difference": -11065.401,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 8268.449,
+     "dataset": 16723.0,
+     "difference": -8454.551,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset's FY2025 is a NINE-MONTH figure; this record is the audited full year to 30 June 2025 (qualified opinion)."
+  },
+  "profit_before_levies": {
+   "value": 7097.912,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  }
+ },
+ {
+  "soe_id": "ssgc",
+  "fiscal_year": 2024,
+  "period_type": "FY",
+  "period_end": "2024-06-30",
+  "basis": "unconsolidated",
+  "source_type": "audited_financial_statements",
+  "source_doc": "SSGC_Annual_Report_FY2025.pdf",
+  "audit_status": "audited_comparative_opinion_not_in_document",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Gas sales net of GST (note 37) less/plus tariff adjustment (note 38).",
+  "revenue": {
+   "value": 465869.723,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "cost_of_sales": {
+   "value": 455487.214,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Cost of gas sales."
+  },
+  "operating_expenses": {
+   "value": 7184.811,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Administrative and selling expenses."
+  },
+  "operating_profit": {
+   "value": 22584.906,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "other_expenses": {
+   "value": 22851.64,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Other operating expenses; allowance for expected credit loss is shown separately and not included."
+  },
+  "other_income": {
+   "value": 44189.145,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "finance_cost": {
+   "value": 13374.738,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "profit_before_tax": {
+   "value": 6839.126,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "After minimum tax differential and final tax."
+  },
+  "tax_expense": {
+   "value": 0.0,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Taxation line shows '-'."
+  },
+  "net_profit": {
+   "value": 6839.126,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_assets": {
+   "value": 1179186.273,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "current_assets": {
+   "value": 961866.254,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_liabilities": {
+   "value": 1173269.067,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "current_liabilities": {
+   "value": 1080961.128,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_equity": {
+   "value": 5917.206,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "accumulated_profit": {
+   "value": -67854.673,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Accumulated loss."
+  },
+  "interest_bearing_debt": {
+   "value": 80401.654,
+   "page": 87,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "long term financing",
+     "value": 34561.766,
+     "page": 87
+    },
+    {
+     "label": "current portion of long term financing",
+     "value": 7978.924,
+     "page": 87
+    },
+    {
+     "label": "lease liabilities",
+     "value": 17.886,
+     "page": 87
+    },
+    {
+     "label": "current portion of lease liabilities",
+     "value": 68.292,
+     "page": 87
+    },
+    {
+     "label": "short term borrowings",
+     "value": 37774.786,
+     "page": 87
+    }
+   ],
+   "note": "Security deposits, payable for pipeline transfer and accrued interest excluded."
+  },
+  "cash_and_bank": {
+   "value": 1123.182,
+   "page": 86,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 8883.85,
+   "page": 177,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "operating fixed assets",
+     "value": 8752.741,
+     "page": 177
+    },
+    {
+     "label": "right-of-use assets",
+     "value": 82.894,
+     "page": 177
+    },
+    {
+     "label": "intangibles",
+     "value": 137.07,
+     "page": 177
+    },
+    {
+     "label": "less depreciation capitalised",
+     "value": -88.855,
+     "page": 177
+    }
+   ]
+  },
+  "payroll": null,
+  "notes": [
+   "FY2024 figures are the comparatives in the FY2025 report; the FY2024 auditor's report is not in the supplied document.",
+   "Payroll null: employee cost is spread over several notes (PDF pages 160, 162-166) with no company total."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 465869.723,
+     "dataset": 466652.0,
+     "difference": -782.277,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": 6839.126,
+     "dataset": 2765.0,
+     "difference": 4074.126,
+     "status": "differs"
+    },
+    "total_assets": {
+     "verified": 1179186.273,
+     "dataset": 1182630.0,
+     "difference": -3443.727,
+     "status": "differs"
+    },
+    "total_equity": {
+     "verified": 5917.206,
+     "dataset": 182.0,
+     "difference": 5735.206,
+     "status": "differs"
+    }
+   },
+   "reason": "The dataset differs from the FY2024 comparative in the FY2025 audited report. No restatement is disclosed there; the dataset probably used figures that preceded the final FY2024 accounts (inference)."
+  },
+  "profit_before_levies": {
+   "value": 9210.168,
+   "page": 88,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  }
+ },
+ {
+  "soe_id": "ssgc",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "unconsolidated",
+  "source_type": "company_multi_year_summary",
+  "source_doc": "SSGC_Annual_Report_FY2025.pdf",
+  "audit_status": "summary_not_audited_statements",
+  "audit_opinion": null,
+  "audit_opinion_source": null,
+  "revenue_line": "Net sales, ten years summary.",
+  "revenue": {
+   "value": 451479.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Net sales; the six-year highlights (PDF page 29) print 451,480."
+  },
+  "cost_of_sales": null,
+  "operating_expenses": {
+   "value": 5698.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Administrative and selling expenses; this table shows depreciation separately."
+  },
+  "operating_profit": {
+   "value": 7028.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Profit before interest and taxation."
+  },
+  "other_expenses": {
+   "value": 36657.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Other operating expenses."
+  },
+  "other_income": {
+   "value": 21580.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "finance_cost": {
+   "value": 8619.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "profit_before_tax": {
+   "value": -1591.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "tax_expense": {
+   "value": 10.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "net_profit": {
+   "value": -1601.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_assets": {
+   "value": 1065614.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "current_assets": {
+   "value": 867617.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_liabilities": {
+   "value": 1068302.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "non-current liabilities",
+     "value": 81512.0,
+     "page": 327
+    },
+    {
+     "label": "current liabilities",
+     "value": 986790.0,
+     "page": 327
+    }
+   ]
+  },
+  "current_liabilities": {
+   "value": 986790.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "total_equity": {
+   "value": -2688.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "accumulated_profit": null,
+  "interest_bearing_debt": {
+   "value": 66351.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "components": [
+    {
+     "label": "long term financing",
+     "value": 27335.0,
+     "page": 327
+    },
+    {
+     "label": "current portion",
+     "value": 4854.0,
+     "page": 327
+    },
+    {
+     "label": "short term borrowings",
+     "value": 34096.0,
+     "page": 327
+    },
+    {
+     "label": "lease liability",
+     "value": 13.0,
+     "page": 327
+    },
+    {
+     "label": "current lease liability",
+     "value": 53.0,
+     "page": 327
+    }
+   ]
+  },
+  "cash_and_bank": {
+   "value": 384.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf"
+  },
+  "depreciation_amortisation": {
+   "value": 7099.0,
+   "page": 327,
+   "doc": "SSGC_Annual_Report_FY2025.pdf",
+   "note": "Depreciation line of the ten-year income statement."
+  },
+  "payroll": null,
+  "notes": [
+   "Taken from the company's multi-year summary, not from audited statements. No opinion recorded. Fields the summary does not give are null."
+  ],
+  "reconciliation": {
+   "status": "differs",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 451479.0,
+     "dataset": 449501.0,
+     "difference": 1978.0,
+     "status": "differs"
+    },
+    "net_profit": {
+     "verified": -1601.0,
+     "dataset": -1601.0,
+     "difference": 0.0,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1065614.0,
+     "dataset": 1065614.0,
+     "difference": 0.0,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": -2688.0,
+     "dataset": -2688.0,
+     "difference": 0.0,
+     "status": "match"
+    }
+   },
+   "reason": "Only revenue differs, probably a later reclassification in the company's ten-year table."
+  }
+ },
+ {
+  "soe_id": "wapda",
+  "fiscal_year": 2023,
+  "period_type": "FY",
+  "period_end": "2023-06-30",
+  "basis": "standalone_hydroelectric_regulated_business",
+  "source_type": "audited_financial_statements",
+  "source_doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+  "audit_status": "audited",
+  "audit_opinion": "Unqualified",
+  "audit_opinion_source": {
+   "page": 14,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "revenue_line": "Revenue from contract with customer - net of sales tax (note 25, PDF page 66); hydel levies are not revenue.",
+  "revenue": {
+   "value": 74793.564,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "cost_of_sales": {
+   "value": 28910.734,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "operating_expenses": {
+   "value": 2734.081,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "operating_profit": {
+   "value": 43148.749,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "other_expenses": null,
+  "other_income": {
+   "value": 12558.619,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "finance_cost": {
+   "value": 49038.697,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+   "note": "Finance and other costs."
+  },
+  "profit_before_tax": null,
+  "tax_expense": null,
+  "net_profit": {
+   "value": 7517.034,
+   "page": 19,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "total_assets": {
+   "value": 1429727.558,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+   "note": "Includes regulatory deferral account debit balances."
+  },
+  "current_assets": {
+   "value": 499949.025,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "total_liabilities": {
+   "value": 1179779.787,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "current_liabilities": {
+   "value": 652540.217,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "total_equity": {
+   "value": 249947.771,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "accumulated_profit": {
+   "value": 186947.055,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf"
+  },
+  "interest_bearing_debt": {
+   "value": 718411.132,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+   "components": [
+    {
+     "label": "long term financing",
+     "value": 224911.452,
+     "page": 18
+    },
+    {
+     "label": "current portion of long term financing",
+     "value": 311029.838,
+     "page": 18
+    },
+    {
+     "label": "short term borrowings",
+     "value": 182469.842,
+     "page": 18
+    }
+   ],
+   "note": "Retention money and accrued interest excluded."
+  },
+  "cash_and_bank": {
+   "value": 158726.506,
+   "page": 18,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+   "note": "Bank balances."
+  },
+  "depreciation_amortisation": {
+   "value": 7501.978,
+   "page": 22,
+   "doc": "WAPDA_Power_Wing_Report_FY2023.pdf",
+   "note": "Depreciation of operating fixed assets."
+  },
+  "payroll": null,
+  "notes": [
+   "Accounts of WAPDA Hydroelectric (NEPRA regulated business) only, not the whole Authority. Auditor: Crowe Hussain Chaudhury.",
+   "Profit before tax and tax null: the statement has no tax line.",
+   "Payroll null: cost of revenue shows salaries Rs 7,410.649m and retirement benefits Rs 10,803.980m (PDF page 66), but head-office cost sits inside 'management service charges' (PDF page 69). Note 26.2 totals Rs 10,617.139m, not 10,803.980m."
+  ],
+  "reconciliation": {
+   "status": "matches",
+   "tolerance_pkr_m": 1.0,
+   "dataset_period_type": "FY",
+   "fields": {
+    "revenue": {
+     "verified": 74793.564,
+     "dataset": 74793.0,
+     "difference": 0.564,
+     "status": "match"
+    },
+    "net_profit": {
+     "verified": 7517.034,
+     "dataset": 7517.0,
+     "difference": 0.034,
+     "status": "match"
+    },
+    "total_assets": {
+     "verified": 1429727.558,
+     "dataset": 1429728.0,
+     "difference": -0.442,
+     "status": "match"
+    },
+    "total_equity": {
+     "verified": 249947.771,
+     "dataset": 249947.0,
+     "difference": 0.771,
+     "status": "match"
+    }
+   }
+  }
+ }
+]

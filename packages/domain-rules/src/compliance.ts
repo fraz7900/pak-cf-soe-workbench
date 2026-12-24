@@ -1,6 +1,29 @@
-import { evaluateFrdlaHeadroom, type FrdlaHeadroomResult, type ProposedGuaranteeInput } from './frdla.js';
+import { evaluateFrdlaHeadroom, type ProposedGuaranteeInput } from './frdla.js';
+import type { FrdlaHeadroomResult } from './frdla.js';
+import {
+  evaluateFrdlaGate,
+  evaluateFundAssetGate,
+  evaluatePfmGate,
+  type FundAssetUse,
+} from './fiscalGates.js';
+import {
+  soeActExempt,
+  withinSoeActScope,
+  type ComplianceActionType,
+  type ComplianceGateCheck,
+  type ComplianceGateStatus,
+} from './gates.js';
+import {
+  evaluateIfrsGate,
+  evaluateCeoPolicyGate,
+  evaluatePsoGate,
+  evaluatePsoPolicyGate,
+  evaluateReservedMattersGate,
+  type BoardAgendaItem,
+} from './soeActGates.js';
 import type { CustomComplianceRule } from './merge.js';
 import type {
+  CfDesk,
   GovernanceCompliance,
   InternalCircular,
   MacroFrdlaParams,
@@ -8,34 +31,9 @@ import type {
   SoeMaster,
 } from './schema.js';
 
-export type ComplianceActionType =
-  | 'Sovereign_Guarantee'
-  | 'PSO_Subsidy'
-  | 'Equity_Injection'
-  | 'CDL_Restructuring'
-  | 'Board_Agenda'
-  | 'Portfolio_Review';
-
-export type BoardAgendaItem =
-  | 'CEO_Appointment_Removal'
-  | 'SCI_Business_Plan'
-  | 'Annual_Budget'
-  | 'Sale_Sizeable_Assets'
-  | 'Routine_Operations';
-
-export type ComplianceGateStatus = 'PASS' | 'WARNING' | 'FAIL' | 'ESCALATE_VETO';
-
-export interface ComplianceGateCheck {
-  readonly gateId: string;
-  readonly statute: string;
-  readonly sectionRef: string;
-  readonly status: ComplianceGateStatus;
-  readonly title: string;
-  readonly finding: string;
-  readonly requiredAction: string | null;
-  readonly sourceLayer: 'public_statute' | 'internal_om';
-  readonly sensitivity: 'Public' | SensitivityLevel;
-}
+export type { ComplianceActionType, ComplianceGateCheck, ComplianceGateStatus } from './gates.js';
+export type { BoardAgendaItem } from './soeActGates.js';
+export type { FundAssetUse } from './fiscalGates.js';
 
 export interface MatchedInternalCircular {
   readonly circular_id: string;
@@ -47,7 +45,13 @@ export interface MatchedInternalCircular {
   readonly precedenceBoost: number;
 }
 
+/** A portfolio brief covers every entity; `desk` is the desk it was requested for, if any. */
+export interface PortfolioScope {
+  readonly desk?: CfDesk;
+}
+
 export interface ComplianceGateInput {
+  readonly portfolio?: PortfolioScope;
   readonly actionType: ComplianceActionType;
   readonly soe?: SoeMaster | null;
   readonly governance?: GovernanceCompliance | null;
@@ -55,6 +59,10 @@ export interface ComplianceGateInput {
   readonly proposedGuarantee?: ProposedGuaranteeInput;
   readonly boardAgendaItems?: readonly BoardAgendaItem[];
   readonly isUncompensatedMandate?: boolean;
+  /** Set only when the action would put Sovereign Wealth Fund assets up. */
+  readonly fundAssetUse?: FundAssetUse;
+  /** The date the action would be taken; defaults to today. */
+  readonly asOf?: Date;
   readonly internalCirculars?: readonly InternalCircular[];
   readonly customRules?: readonly CustomComplianceRule[];
   readonly keywords?: readonly string[];
@@ -62,327 +70,229 @@ export interface ComplianceGateInput {
 
 export interface ComplianceGateResult {
   readonly overallStatus: ComplianceGateStatus;
-  readonly requiresNomineeVetoCheck: boolean;
+  readonly requiresSpecialMajority: boolean;
   readonly hasRestrictedInternalCircular: boolean;
   readonly gates: readonly ComplianceGateCheck[];
+  /** Gates that could not be checked. A non-empty list means the result is incomplete. */
+  readonly uncheckedGateIds: readonly string[];
+  readonly isComplete: boolean;
   readonly matchedCirculars: readonly MatchedInternalCircular[];
   readonly frdlaEvaluation: FrdlaHeadroomResult | null;
   readonly requiredActions: readonly string[];
 }
 
-const RESERVED_AGENDA_ITEMS: ReadonlySet<BoardAgendaItem> = new Set([
-  'CEO_Appointment_Removal',
-  'SCI_Business_Plan',
-  'Annual_Budget',
-  'Sale_Sizeable_Assets',
-]);
+const STATUS_PRECEDENCE: readonly ComplianceGateStatus[] = [
+  'FAIL',
+  'ESCALATE_SPECIAL_MAJORITY',
+  'WARNING',
+  'NOT_CHECKED',
+  'PASS',
+];
 
 function worstGateStatus(statuses: readonly ComplianceGateStatus[]): ComplianceGateStatus {
-  if (statuses.includes('ESCALATE_VETO')) return 'ESCALATE_VETO';
-  if (statuses.includes('FAIL')) return 'FAIL';
-  if (statuses.includes('WARNING')) return 'WARNING';
-  return 'PASS';
+  return STATUS_PRECEDENCE.find((s) => statuses.includes(s)) ?? 'NOT_CHECKED';
 }
 
-function matchInternalCirculars(
+/** Why a desk- or entity-scoped item falls within a portfolio brief, or null. */
+function portfolioReason(
+  portfolio: PortfolioScope | undefined,
+  desks: readonly CfDesk[],
+  soeIds: readonly string[],
+): string | null {
+  if (!portfolio) return null;
+  if (desks.length > 0 && (!portfolio.desk || desks.includes(portfolio.desk))) {
+    return `Desk-scoped (${desks.join(', ')}) and within this portfolio brief`;
+  }
+  return soeIds.length > 0 ? `Names entities within this portfolio brief: ${soeIds.join(', ')}` : null;
+}
+
+function circularMatch(
+  circ: InternalCircular,
   input: ComplianceGateInput,
-): readonly MatchedInternalCircular[] {
-  const circulars = input.internalCirculars ?? [];
-  const targetDesk = input.soe?.cf_desk;
-  const targetSoeId = input.soe?.soe_id;
+): MatchedInternalCircular | null {
+  const desk = input.soe?.cf_desk;
+  const soeId = input.soe?.soe_id;
   const keywords = (input.keywords ?? []).map((k) => k.trim().toLowerCase()).filter(Boolean);
   const actionKeyword = input.actionType.replace(/_/g, ' ').toLowerCase();
+  const haystack = `${circ.title} ${circ.body_text} ${circ.om_reference}`.toLowerCase();
+  const matchedKws = keywords.filter((kw) => haystack.includes(kw));
 
-  const matches: MatchedInternalCircular[] = [];
-  for (const circ of circulars) {
-    const reasons: string[] = [];
-    let boost = 1;
-
-    if (targetDesk && circ.applicable_desks.includes(targetDesk)) {
-      reasons.push(`Applies to desk ${targetDesk}`);
-      boost += 1;
-    }
-    if (targetSoeId && circ.applicable_soes.includes(targetSoeId)) {
-      reasons.push(`Explicitly references SOE ${targetSoeId}`);
-      boost += 2;
-    }
-
-    const haystack = `${circ.title} ${circ.body_text} ${circ.om_reference}`.toLowerCase();
-    const matchedKws = keywords.filter((kw) => haystack.includes(kw));
-    if (matchedKws.length > 0) {
-      reasons.push(`Keyword match: ${matchedKws.join(', ')}`);
-      boost += matchedKws.length;
-    } else if (haystack.includes(actionKeyword)) {
-      reasons.push(`Matches action "${input.actionType}"`);
-      boost += 1;
-    }
-
-    if (reasons.length > 0) {
-      matches.push({
-        circular_id: circ.circular_id,
-        om_reference: circ.om_reference,
-        title: circ.title,
-        issue_date: circ.issue_date,
-        sensitivity: circ.sensitivity,
-        matchReason: reasons.join('; '),
-        precedenceBoost: boost,
-      });
-    }
-  }
-
-  return matches.sort((a, b) => b.precedenceBoost - a.precedenceBoost || b.issue_date.localeCompare(a.issue_date));
-}
-
-function evaluateIfrsGate(soe: SoeMaster, governance?: GovernanceCompliance | null): ComplianceGateCheck {
-  const auditNote =
-    governance && !governance.internal_audit_sec19_20_compliant
-      ? ' Internal audit function (SOE Act Sec. 19–20) is flagged NON-COMPLIANT.'
-      : ' SOE Act Sec. 19–20 internal audit mandate remains applicable.';
-
-  const compliant = governance ? governance.ifrs_oct2026_compliant : true;
-
-  if (soe.ifrs_regime === 'SBP_BCO1962') {
-    return {
-      gateId: 'SOE-POL-P31-SBP',
-      statute: 'SOE Policy 2023 (Amended Oct 2, 2026)',
-      sectionRef: 'Amended Para 31 — SBP Proviso',
-      status: compliant && (governance?.internal_audit_sec19_20_compliant ?? true) ? 'PASS' : 'WARNING',
-      title: 'SBP Banking Companies Ordinance 1962 Precedence',
-      finding: `${soe.short_name} is subject to SBP/BCO 1962 prudential reporting precedence over conflicting general IFRS standards.${auditNote}`,
-      requiredAction: compliant
-        ? null
-        : 'Confirm statutory reporting alignment with SBP prudential regulations and Sec. 19–20 internal audit.',
-      sourceLayer: 'public_statute',
-      sensitivity: 'Public',
-    };
-  }
-
-  if (soe.ifrs_regime === 'AGP_Statutory') {
-    return {
-      gateId: 'SOE-POL-P31-AGP',
-      statute: 'SOE Policy 2023 (Amended Oct 2, 2026)',
-      sectionRef: 'Amended Para 31 — Statutory Proviso',
-      status: compliant && (governance?.internal_audit_sec19_20_compliant ?? true) ? 'PASS' : 'WARNING',
-      title: 'AGP Statutory SOE Financial Management Framework',
-      finding: `${soe.short_name} follows the jointly prescribed Finance Division / AGP Financial Management Framework.${auditNote}`,
-      requiredAction: compliant
-        ? null
-        : 'Verify AGP statutory framework compliance and enforce SOE Act Sec. 19–20 internal audit committee reporting.',
-      sourceLayer: 'public_statute',
-      sensitivity: 'Public',
-    };
-  }
+  const scoped = portfolioReason(input.portfolio, circ.applicable_desks, circ.applicable_soes);
+  const hits: readonly (readonly [string, number])[] = [
+    ...(scoped ? [[scoped, 1] as const] : []),
+    ...(desk && circ.applicable_desks.includes(desk) ? [[`Applies to desk ${desk}`, 1] as const] : []),
+    ...(soeId && circ.applicable_soes.includes(soeId) ? [[`Explicitly references SOE ${soeId}`, 2] as const] : []),
+    ...(matchedKws.length > 0
+      ? [[`Keyword match: ${matchedKws.join(', ')}`, matchedKws.length] as const]
+      : haystack.includes(actionKeyword)
+        ? [[`Matches action "${input.actionType}"`, 1] as const]
+        : []),
+  ];
+  if (hits.length === 0) return null;
 
   return {
-    gateId: 'SOE-POL-P31-SECP',
-    statute: 'SOE Policy 2023 (Amended Oct 2, 2026)',
-    sectionRef: 'Amended Para 31 / Companies Act Sec. 225',
-    status: compliant && (governance?.internal_audit_sec19_20_compliant ?? true) ? 'PASS' : 'WARNING',
-    title: 'SECP IFRS Regime (Sec. 225 Companies Act 2017)',
-    finding: `${soe.short_name} must apply IFRS standards as notified by SECP under Section 225 of the Companies Act, 2017.${auditNote}`,
-    requiredAction: compliant
-      ? null
-      : 'Require updated SECP Sec. 225 IFRS compliance confirmation and Sec. 19–20 internal audit sign-off.',
-    sourceLayer: 'public_statute',
-    sensitivity: 'Public',
+    circular_id: circ.circular_id,
+    om_reference: circ.om_reference,
+    title: circ.title,
+    issue_date: circ.issue_date,
+    sensitivity: circ.sensitivity,
+    matchReason: hits.map(([reason]) => reason).join('; '),
+    precedenceBoost: hits.reduce((acc, [, boost]) => acc + boost, 1),
   };
 }
 
+function matchInternalCirculars(input: ComplianceGateInput): readonly MatchedInternalCircular[] {
+  return (input.internalCirculars ?? [])
+    .map((circ) => circularMatch(circ, input))
+    .filter((m): m is MatchedInternalCircular => m !== null)
+    .sort((a, b) => b.precedenceBoost - a.precedenceBoost || b.issue_date.localeCompare(a.issue_date));
+}
+
+function internalGate(
+  gate: Omit<ComplianceGateCheck, 'sourceLayer' | 'clauseIds' | 'missingInputs'>,
+  missingInputs: readonly string[] = [],
+): ComplianceGateCheck {
+  return { ...gate, sourceLayer: 'internal_om', clauseIds: [], missingInputs };
+}
+
+/** A matched circular is a reference to read; the tool does not evaluate its content. */
+function circularGate(circ: MatchedInternalCircular): ComplianceGateCheck {
+  const restricted = circ.sensitivity === 'Restricted';
+  return internalGate({
+    gateId: `INTERNAL-OM-${circ.circular_id}`,
+    statute: 'Internal Finance Division OM / Circular',
+    sectionRef: circ.om_reference,
+    status: restricted ? 'WARNING' : 'NOT_CHECKED',
+    title: circ.title,
+    finding: `Matched internal circular (${circ.sensitivity}, issued ${circ.issue_date}): ${circ.matchReason}. Precedence boost +${circ.precedenceBoost}. Its requirements are not evaluated automatically.`,
+    requiredAction: restricted
+      ? `Apply Restricted handling controls and verify alignment with ${circ.om_reference}.`
+      : `Read ${circ.om_reference} and confirm alignment.`,
+    sensitivity: circ.sensitivity,
+  });
+}
+
+function ruleApplies(rule: CustomComplianceRule, input: ComplianceGateInput): boolean {
+  const lowerKeywords = (input.keywords ?? []).map((k) => k.trim().toLowerCase());
+  const desk = input.soe?.cf_desk;
+  return (
+    portfolioReason(input.portfolio, rule.applicable_desks, rule.applicable_soes) !== null ||
+    (desk ? rule.applicable_desks.includes(desk) : false) ||
+    (input.soe ? rule.applicable_soes.includes(input.soe.soe_id) : false) ||
+    (rule.action_types ? rule.action_types.includes(input.actionType) : false) ||
+    (rule.keywords ?? []).some((rk) => lowerKeywords.includes(rk.toLowerCase()))
+  );
+}
+
+const RULE_STATUS: Readonly<Record<CustomComplianceRule['severity'], ComplianceGateStatus>> = {
+  fail: 'FAIL',
+  warning: 'WARNING',
+  // The tool does not evaluate the rule, so a 'pass' severity cannot clear anything.
+  pass: 'NOT_CHECKED',
+};
+
+function customRuleGate(rule: CustomComplianceRule): ComplianceGateCheck {
+  return internalGate({
+    gateId: `CUSTOM-RULE-${rule.rule_id}`,
+    statute: 'Internal Custom Compliance Rule',
+    sectionRef: rule.om_reference ?? rule.rule_id,
+    status: RULE_STATUS[rule.severity],
+    title: rule.title,
+    finding: rule.description,
+    requiredAction: `Address custom rule requirement: ${rule.title}.`,
+    sensitivity: rule.sensitivity,
+  });
+}
+
+/** Desk-scoped rules cannot be matched for an entity with no verified desk assignment. */
+function unmatchedDeskGate(
+  input: ComplianceGateInput,
+  matched: ReadonlySet<string>,
+): ComplianceGateCheck | null {
+  if (!input.soe || input.soe.cf_desk) return null;
+  const skipped = [
+    ...(input.customRules ?? []).filter((r) => r.applicable_desks.length > 0 && !matched.has(r.rule_id)),
+    ...(input.internalCirculars ?? []).filter(
+      (c) => c.applicable_desks.length > 0 && !matched.has(c.circular_id),
+    ),
+  ];
+  if (skipped.length === 0) return null;
+  return internalGate(
+    {
+      gateId: 'INTERNAL-DESK-SCOPE',
+      statute: 'Internal desk-scoped circulars and rules',
+      sectionRef: 'Desk applicability',
+      status: 'NOT_CHECKED',
+      title: 'Desk-scoped internal items could not be matched',
+      finding: `${skipped.length} desk-scoped item(s) could not be matched: no verified desk assignment exists for ${input.soe.short_name}.`,
+      requiredAction: 'Review desk-scoped circulars and rules manually for this entity.',
+      sensitivity: 'Internal',
+    },
+    ['CF desk assignment'],
+  );
+}
+
+function statutoryGates(
+  input: ComplianceGateInput,
+  frdla: FrdlaHeadroomResult | null,
+): readonly (ComplianceGateCheck | null)[] {
+  const psoTriggered = input.actionType === 'PSO_Subsidy' || Boolean(input.isUncompensatedMandate);
+  const guaranteeTriggered =
+    input.actionType === 'Sovereign_Guarantee' || Boolean(input.proposedGuarantee);
+  const exempt = soeActExempt(input.soe);
+  const agenda = input.boardAgendaItems ?? [];
+  const psoGate = () =>
+    exempt ? evaluatePsoPolicyGate(input.governance) : evaluatePsoGate(input.governance, input.soe);
+  const soeActGates = [
+    evaluateReservedMattersGate(agenda),
+    psoTriggered ? psoGate() : null,
+    input.soe ? evaluateIfrsGate(input.soe, input.governance) : null,
+    exempt && agenda.includes('CEO_Appointment_Removal') ? evaluateCeoPolicyGate() : null,
+  ];
+  return [
+    ...soeActGates.map((gate) => (gate ? withinSoeActScope(gate, input.soe) : null)),
+    guaranteeTriggered ? evaluateFrdlaGate(frdla, input.asOf) : null,
+    evaluatePfmGate(input.actionType),
+    evaluateFundAssetGate(input.fundAssetUse),
+  ];
+}
+
 /**
- * Evaluates all 7 statutory & internal OM compliance gates deterministically.
+ * Evaluates the statutory and internal compliance gates deterministically.
  */
 export function evaluateComplianceGate(input: ComplianceGateInput): ComplianceGateResult {
-  const gates: ComplianceGateCheck[] = [];
-  const agendaItems = input.boardAgendaItems ?? [];
-  const reservedSelected = agendaItems.filter((item) => RESERVED_AGENDA_ITEMS.has(item));
+  const guaranteeTriggered =
+    input.actionType === 'Sovereign_Guarantee' || Boolean(input.proposedGuarantee);
+  const frdlaEvaluation =
+    input.macro && guaranteeTriggered
+      ? evaluateFrdlaHeadroom(input.macro, input.proposedGuarantee)
+      : null;
 
-  // Gate 1: SOE Act Sec. 22(2) — 3/4 supermajority + nominee director affirmative vote
-  const requiresNomineeVetoCheck = reservedSelected.length > 0;
-  gates.push(
-    requiresNomineeVetoCheck
-      ? {
-          gateId: 'SOE-ACT-S22-2',
-          statute: 'SOE Act 2023',
-          sectionRef: 'Section 22(2)',
-          status: 'ESCALATE_VETO',
-          title: 'Mandatory 3/4 Supermajority & Nominee Director Affirmative Vote',
-          finding: `Reserved board agenda item(s) triggered: ${reservedSelected.join(', ')}. Requires 3/4 supermajority INCLUDING the Federal Government nominee director’s affirmative vote.`,
-          requiredAction:
-            'Obtain written briefing/clearance from Finance Division prior to voting; nominee director veto applies.',
-          sourceLayer: 'public_statute',
-          sensitivity: 'Public',
-        }
-      : {
-          gateId: 'SOE-ACT-S22-2',
-          statute: 'SOE Act 2023',
-          sectionRef: 'Section 22(2)',
-          status: 'PASS',
-          title: 'Section 22(2) Reserved Matters Check',
-          finding: 'No reserved board agenda items flagged under Section 22(2).',
-          requiredAction: null,
-          sourceLayer: 'public_statute',
-          sensitivity: 'Public',
-        },
-  );
-
-  // Gate 2: SOE Act Sec. 7 & Schedule II — Written PSO Agreement
-  const psoTriggered = input.actionType === 'PSO_Subsidy' || Boolean(input.isUncompensatedMandate);
-  if (psoTriggered) {
-    const psoStatus = input.governance?.pso_agreement_signed ?? 'No';
-    const isSigned = psoStatus === 'Yes';
-    gates.push({
-      gateId: 'SOE-ACT-S7-PSO',
-      statute: 'SOE Act 2023',
-      sectionRef: 'Section 7 & Schedule II',
-      status: isSigned ? 'PASS' : 'FAIL',
-      title: 'Mandatory Written PSO Agreement & Full Compensation',
-      finding: isSigned
-        ? 'Formal Schedule II written PSO Agreement is on record.'
-        : `PSO subsidy or uncompensated mandate requested without a signed Schedule II written PSO Agreement (current status: ${psoStatus}).`,
-      requiredAction: isSigned
-        ? null
-        : 'Execute a written Schedule II PSO Agreement defining objectives, cost basis, KPIs, and full federal compensation before disbursement.',
-      sourceLayer: 'public_statute',
-      sensitivity: 'Public',
-    });
-  }
-
-  // Gate 3: SOE Policy Oct 2, 2026 Amended Para 31 (IFRS regime + Sec. 19–20 internal audit)
-  if (input.soe) {
-    gates.push(evaluateIfrsGate(input.soe, input.governance));
-  }
-
-  // Gate 4: FRDLA 2005 (2% flow / 10% stock)
-  let frdlaEvaluation: FrdlaHeadroomResult | null = null;
-  if (input.macro && (input.actionType === 'Sovereign_Guarantee' || input.proposedGuarantee)) {
-    frdlaEvaluation = evaluateFrdlaHeadroom(input.macro, input.proposedGuarantee);
-    const frdlaGateStatus: ComplianceGateStatus =
-      frdlaEvaluation.status === 'BREACH'
-        ? 'FAIL'
-        : frdlaEvaluation.status === 'WARNING'
-          ? 'WARNING'
-          : 'PASS';
-    gates.push({
-      gateId: 'FRDLA-2005-S3',
-      statute: 'FRDLA 2005 (Amended)',
-      sectionRef: 'Section 3 (2% Flow / 10% Stock)',
-      status: frdlaGateStatus,
-      title: 'FRDLA Sovereign Guarantee Ceilings',
-      finding:
-        frdlaEvaluation.warnings.length > 0
-          ? frdlaEvaluation.warnings.join(' ')
-          : `Within statutory limits: flow ${frdlaEvaluation.flow.postProposalPctOfGdp.toFixed(2)}% (cap ${frdlaEvaluation.flow.capPctOfGdp.toFixed(1)}%), stock ${frdlaEvaluation.stock.postProposalPctOfGdp.toFixed(2)}% (cap ${frdlaEvaluation.stock.capPctOfGdp.toFixed(1)}%).`,
-      requiredAction:
-        frdlaGateStatus === 'FAIL'
-          ? 'Reject or defer guarantee; breach requires National Assembly explanatory report under FRDLA Sections 3–5.'
-          : frdlaGateStatus === 'WARNING'
-            ? 'Highlight shrinking headroom (>85% utilization) to ECC / Debt Management Office.'
-            : null,
-      sourceLayer: 'public_statute',
-      sensitivity: 'Public',
-    });
-  }
-
-  // Gate 5: PFM Act 2019 Sec. 4(3) & Sec. 6
-  const fiscalReleaseAction =
-    input.actionType === 'Sovereign_Guarantee' ||
-    input.actionType === 'PSO_Subsidy' ||
-    input.actionType === 'Equity_Injection' ||
-    input.actionType === 'CDL_Restructuring';
-  gates.push({
-    gateId: 'PFM-ACT-S4-S6',
-    statute: 'PFM Act 2019',
-    sectionRef: 'Section 4(3) & Section 6',
-    status: fiscalReleaseAction ? 'WARNING' : 'PASS',
-    title: 'Contingent Liability Disclosure & Case-by-Case Fiscal Space',
-    finding: fiscalReleaseAction
-      ? 'Requires case-by-case Finance Division fiscal space verification under Sec. 6 and disclosure in the Statement of Contingent Liabilities / Fiscal Risks under Sec. 4(3).'
-      : 'Portfolio review action does not trigger a new Sec. 6 cash release.',
-    requiredAction: fiscalReleaseAction
-      ? 'Confirm budgeted allocation / fiscal space and log exposure for the Annual Budget Fiscal Risk Statement.'
-      : null,
-    sourceLayer: 'public_statute',
-    sensitivity: 'Public',
-  });
-
-  // Gate 6: PSWF Act 2023 & 2026 Amendment Bill Sec. 5
-  if (input.soe?.in_pswf_schedule_i) {
-    const prohibitedAction = input.actionType === 'Sovereign_Guarantee' || input.actionType === 'CDL_Restructuring';
-    gates.push({
-      gateId: 'PSWF-2026-S5',
-      statute: 'PSWF Act 2023 & 2026 Amendment Bill',
-      sectionRef: 'Schedule I & Section 5',
-      status: prohibitedAction ? 'FAIL' : 'WARNING',
-      title: 'PSWF Schedule-I Entity & Sec. 5 Prohibitions',
-      finding: prohibitedAction
-        ? `${input.soe.short_name} is a PSWF Schedule-I entity. Section 5 of the 2026 Amendment Bill strictly prohibits PSWF borrowing, lending, guarantees, collateral pledges, and PPPs.`
-        : `${input.soe.short_name} is listed in PSWF Schedule I; coordinate CF/CMU oversight with PSWF statutory governance.`,
-      requiredAction: prohibitedAction
-        ? 'Confirm the transaction is strictly at the operating SOE level with zero PSWF guarantee, pledge, or borrowing recourse.'
-        : 'Flag dual CMU–PSWF governance coordination in the briefing note.',
-      sourceLayer: 'public_statute',
-      sensitivity: 'Public',
-    });
-  }
-
-  // Gate 7: Internal Finance Division Circulars / OMs & Custom Rules
   const matchedCirculars = matchInternalCirculars(input);
-  const hasRestrictedInternalCircular = matchedCirculars.some((c) => c.sensitivity === 'Restricted');
+  const appliedRules = (input.customRules ?? []).filter((rule) => ruleApplies(rule, input));
+  const matchedIds = new Set([
+    ...matchedCirculars.map((c) => c.circular_id),
+    ...appliedRules.map((r) => r.rule_id),
+  ]);
 
-  for (const circ of matchedCirculars) {
-    gates.push({
-      gateId: `INTERNAL-OM-${circ.circular_id}`,
-      statute: 'Internal Finance Division OM / Circular',
-      sectionRef: circ.om_reference,
-      status: circ.sensitivity === 'Restricted' ? 'WARNING' : 'PASS',
-      title: circ.title,
-      finding: `Matched internal circular (${circ.sensitivity}, issued ${circ.issue_date}): ${circ.matchReason}. Precedence boost +${circ.precedenceBoost}.`,
-      requiredAction:
-        circ.sensitivity === 'Restricted'
-          ? `Apply Restricted handling controls and verify alignment with ${circ.om_reference}.`
-          : null,
-      sourceLayer: 'internal_om',
-      sensitivity: circ.sensitivity,
-    });
-  }
+  const gates = [
+    ...statutoryGates(input, frdlaEvaluation),
+    ...matchedCirculars.map(circularGate),
+    ...appliedRules.map(customRuleGate),
+    unmatchedDeskGate(input, matchedIds),
+  ].filter((g): g is ComplianceGateCheck => g !== null);
 
-  const customRules = input.customRules ?? [];
-  const lowerKeywords = (input.keywords ?? []).map((k) => k.trim().toLowerCase());
-  for (const rule of customRules) {
-    const deskHit = input.soe ? rule.applicable_desks.includes(input.soe.cf_desk) : false;
-    const soeHit = input.soe ? rule.applicable_soes.includes(input.soe.soe_id) : false;
-    const actionHit = rule.action_types ? rule.action_types.includes(input.actionType) : false;
-    const kwHit = (rule.keywords ?? []).some((rk) => lowerKeywords.includes(rk.toLowerCase()));
-    if (!deskHit && !soeHit && !actionHit && !kwHit) {
-      continue;
-    }
-    const status: ComplianceGateStatus =
-      rule.severity === 'fail' ? 'FAIL' : rule.severity === 'warning' ? 'WARNING' : 'PASS';
-    gates.push({
-      gateId: `CUSTOM-RULE-${rule.rule_id}`,
-      statute: 'Internal Custom Compliance Rule',
-      sectionRef: rule.om_reference ?? rule.rule_id,
-      status,
-      title: rule.title,
-      finding: rule.description,
-      requiredAction: status === 'PASS' ? null : `Address custom rule requirement: ${rule.title}.`,
-      sourceLayer: 'internal_om',
-      sensitivity: rule.sensitivity,
-    });
-  }
-
-  const overallStatus = worstGateStatus(gates.map((g) => g.status));
-  const requiredActions = gates
-    .map((g) => g.requiredAction)
-    .filter((a): a is string => a !== null);
+  const uncheckedGateIds = gates.filter((g) => g.status === 'NOT_CHECKED').map((g) => g.gateId);
 
   return {
-    overallStatus,
-    requiresNomineeVetoCheck,
-    hasRestrictedInternalCircular,
+    overallStatus: worstGateStatus(gates.map((g) => g.status)),
+    requiresSpecialMajority: gates.some((g) => g.status === 'ESCALATE_SPECIAL_MAJORITY'),
+    hasRestrictedInternalCircular: matchedCirculars.some((c) => c.sensitivity === 'Restricted'),
     gates,
+    uncheckedGateIds,
+    isComplete: uncheckedGateIds.length === 0,
     matchedCirculars,
     frdlaEvaluation,
-    requiredActions,
+    requiredActions: [...new Set(gates.map((g) => g.requiredAction).filter((a): a is string => a !== null))],
   };
 }

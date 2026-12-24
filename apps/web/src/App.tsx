@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  latestFinancialYear,
   mergeWorkbenchData,
   runAnalystMission,
+  selectDefaultFrdlaMacro,
   type AnalystMissionRequest,
   type FinancialAnnual,
   type PrivateVaultOverlay,
@@ -26,8 +28,16 @@ import {
   type InspectorTab,
   type NavRouteId,
 } from './types/workbench';
+import { applyMissionPatch } from './modules/analyst/missionState';
 
 const DEFAULT_INSPECTOR_WIDTH = 460;
+
+interface Draft {
+  readonly notes: string;
+  readonly citations: readonly string[];
+}
+
+const EMPTY_DRAFT: Draft = { notes: '', citations: [] };
 
 export function App() {
   const [baseline, setBaseline] = useState<WorkbenchDataset | null>(null);
@@ -37,26 +47,40 @@ export function App() {
 
   const [activeRoute, setActiveRoute] = useState<NavRouteId>('wing_overview');
   const [railCollapsed, setRailCollapsed] = useState(false);
-  const [activeYear, setActiveYear] = useState<number>(2025);
+  // null = no explicit choice: each view uses the latest year that has its figures.
+  const [yearSelection, setYearSelection] = useState<number | null>(null);
   const [selectedSoeId, setSelectedSoeId] = useState<string | null>(null);
-  const [rulebookQuery, setRulebookQuery] = useState('');
+  // A new object per request, so asking for the same clause twice opens it again.
+  const [rulebookRequest, setRulebookRequest] = useState({ query: '' });
 
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('drafter');
   const [inspectorWidth, setInspectorWidth] = useState<number>(DEFAULT_INSPECTOR_WIDTH);
   const [inspectionRecord, setInspectionRecord] = useState<InspectionRecord | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
-  const [draftNotes, setDraftNotes] = useState('');
-  const [insertedCitations, setInsertedCitations] = useState<readonly string[]>([]);
+  // Notes and citations are kept with the brief being written (by company, or by desk).
+  const [drafts, setDrafts] = useState<Readonly<Record<string, Draft>>>({});
 
   const [mission, setMission] = useState<AnalystMissionRequest>({
     missionType: 'ecc_summary',
     soeId: 'pesco',
-    fiscalYear: 2025,
     actionType: 'Sovereign_Guarantee',
     boardAgendaItems: [],
     queryKeywords: [],
   });
+
+  const draftKey = mission.missionType === 'desk_brief' ? `portfolio:${mission.desk ?? 'all'}` : (mission.soeId ?? 'none');
+  const { notes: draftNotes, citations: insertedCitations } = drafts[draftKey] ?? EMPTY_DRAFT;
+  const updateDraft = useCallback(
+    (change: (draft: Draft) => Draft) => {
+      setDrafts((prev) => ({ ...prev, [draftKey]: change(prev[draftKey] ?? EMPTY_DRAFT) }));
+    },
+    [draftKey],
+  );
+  const setDraftNotes = useCallback(
+    (notes: string) => updateDraft((draft) => ({ ...draft, notes })),
+    [updateDraft],
+  );
 
   // Global Cmd+K / Ctrl+K shortcut for Command Palette
   useEffect(() => {
@@ -86,18 +110,6 @@ export function App() {
       setBaseline(bundle.dataset);
       setOverlay(loadedOverlay);
 
-      const years = bundle.dataset.macro_frdla_params
-        .map((m) => m.fiscal_year)
-        .sort((a, b) => b - a);
-      const latestYear = years[0] ?? 2025;
-      const defaultSoe = bundle.dataset.soes_master[0]?.soe_id ?? 'pesco';
-
-      setActiveYear(latestYear);
-      setMission((prev) => ({
-        ...prev,
-        fiscalYear: latestYear,
-        soeId: prev.soeId ?? defaultSoe,
-      }));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -114,8 +126,16 @@ export function App() {
     [baseline, overlay],
   );
 
+  const soeYear =
+    yearSelection ?? (merged ? latestFinancialYear(merged.dataset.financials_annual) : null) ?? 2025;
+  const frdlaYear =
+    yearSelection ??
+    (merged ? selectDefaultFrdlaMacro(merged.dataset.macro_frdla_params)?.fiscal_year : undefined) ??
+    soeYear;
+  const activeYear = activeRoute === 'frdla_ledger' ? frdlaYear : soeYear;
+
   const fiscalYears = useMemo(() => {
-    if (!merged) return [2025, 2024, 2023];
+    if (!merged) return [];
     const set = new Set(merged.dataset.macro_frdla_params.map((m) => m.fiscal_year));
     return Array.from(set).sort((a, b) => b - a);
   }, [merged]);
@@ -141,11 +161,12 @@ export function App() {
     return runAnalystMission(
       {
         ...mission,
-        fiscalYear: activeYear,
+        fiscalYear: yearSelection ?? undefined,
+        macroFiscalYear: yearSelection ?? undefined,
       },
       merged.dataset,
     );
-  }, [merged, mission, activeYear]);
+  }, [merged, mission, yearSelection]);
 
   const handleInspect = useCallback((record: InspectionRecord) => {
     setInspectionRecord(record);
@@ -153,61 +174,70 @@ export function App() {
   }, []);
 
   const handleInsertCitation = useCallback((citation: string) => {
-    setInsertedCitations((prev) => (prev.includes(citation) ? prev : [...prev, citation]));
-    setDraftNotes((prev) => {
-      if (prev.includes(citation)) return prev;
-      return prev.trim() ? `${prev.trim()}\n${citation}` : citation;
-    });
+    updateDraft(({ notes, citations }) => ({
+      citations: citations.includes(citation) ? citations : [...citations, citation],
+      notes: notes.includes(citation) ? notes : notes.trim() ? `${notes.trim()}\n${citation}` : citation,
+    }));
     setInspectorTab('drafter');
-  }, []);
+  }, [updateDraft]);
 
   const handleRemoveCitation = useCallback((index: number) => {
-    setInsertedCitations((prev) => prev.filter((_, i) => i !== index));
-  }, []);
+    updateDraft(({ notes, citations }) => ({
+      citations: citations.filter((_, i) => i !== index),
+      notes: notes
+        .split('\n')
+        .filter((line) => line !== citations[index])
+        .join('\n'),
+    }));
+  }, [updateDraft]);
 
   const handleDraftEccViews = useCallback((soeId: string) => {
-    setMission((prev) => ({
-      ...prev,
-      missionType: 'ecc_summary',
-      soeId,
-      actionType: 'Sovereign_Guarantee',
-      customFinancial: undefined,
-    }));
+    setMission((prev) =>
+      applyMissionPatch(prev, {
+        missionType: 'ecc_summary',
+        soeId,
+        actionType: 'Sovereign_Guarantee',
+        customFinancial: undefined,
+      }),
+    );
     setInspectorTab('drafter');
   }, []);
 
   const handlePrepareBoardBrief = useCallback((soeId: string) => {
-    setMission((prev) => ({
-      ...prev,
-      missionType: 'board_brief',
-      soeId,
-      actionType: 'Board_Agenda',
-      boardAgendaItems: ['SCI_Business_Plan'],
-      customFinancial: undefined,
-    }));
+    setMission((prev) =>
+      applyMissionPatch(prev, {
+        missionType: 'board_brief',
+        soeId,
+        actionType: 'Board_Agenda',
+        boardAgendaItems: ['SCI_Business_Plan'],
+        customFinancial: undefined,
+      }),
+    );
     setInspectorTab('drafter');
   }, []);
 
   const handleApplyProposalToBrief = useCallback((proposal: ProposedGuaranteeInput) => {
-    setMission((prev) => ({
-      ...prev,
-      missionType: 'ecc_summary',
-      soeId: proposal.soeId ?? prev.soeId,
-      actionType: 'Sovereign_Guarantee',
-      proposedGuarantee: proposal,
-      customFinancial: undefined,
-    }));
+    setMission((prev) =>
+      applyMissionPatch(prev, {
+        missionType: 'ecc_summary',
+        soeId: proposal.soeId ?? prev.soeId,
+        actionType: 'Sovereign_Guarantee',
+        proposedGuarantee: proposal,
+        customFinancial: undefined,
+      }),
+    );
     setInspectorTab('drafter');
   }, []);
 
   const handleSendAuditToBrief = useCallback((financial: FinancialAnnual) => {
-    setMission((prev) => ({
-      ...prev,
-      missionType: 'statement_audit',
-      soeId: financial.soe_id,
-      actionType: 'Portfolio_Review',
-      customFinancial: financial,
-    }));
+    setMission((prev) =>
+      applyMissionPatch(prev, {
+        missionType: 'statement_audit',
+        soeId: financial.soe_id,
+        actionType: 'Portfolio_Review',
+        customFinancial: financial,
+      }),
+    );
     setInspectorTab('drafter');
   }, []);
 
@@ -284,10 +314,7 @@ export function App() {
         onToggleCollapsed={() => setRailCollapsed((c) => !c)}
         fiscalYears={fiscalYears}
         activeYear={activeYear}
-        onYearChange={(year) => {
-          setActiveYear(year);
-          setMission((prev) => ({ ...prev, fiscalYear: year }));
-        }}
+        onYearChange={setYearSelection}
         internalItemCount={internalItemCount}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         totalSoeCount={merged.dataset.soes_master.length}
@@ -298,7 +325,8 @@ export function App() {
         <TopKpiStrip
           dataset={merged.dataset}
           activeDesk={activeDesk}
-          activeYear={activeYear}
+          activeYear={soeYear}
+          frdlaYear={frdlaYear}
           onInspect={handleInspect}
         />
 
@@ -329,7 +357,7 @@ export function App() {
           {activeRoute === 'rulebook' && (
             <RulebookModule
               dataset={merged.dataset}
-              initialQuery={rulebookQuery}
+              request={rulebookRequest}
               onInsertCitation={handleInsertCitation}
               onInspect={handleInspect}
             />
@@ -365,12 +393,16 @@ export function App() {
         inspectionRecord={inspectionRecord}
         onInsertCitation={handleInsertCitation}
         mission={mission}
-        onMissionChange={(patch) => setMission((prev) => ({ ...prev, ...patch }))}
+        onMissionChange={(patch) => setMission((prev) => applyMissionPatch(prev, patch))}
         result={analystResult}
         draftNotes={draftNotes}
         onDraftNotesChange={setDraftNotes}
         insertedCitations={insertedCitations}
         onRemoveCitation={handleRemoveCitation}
+        onOpenClause={(clauseId) => {
+          setRulebookRequest({ query: clauseId });
+          setActiveRoute('rulebook');
+        }}
       />
 
       {/* Global Ctrl+K / Cmd+K Command Palette */}
@@ -384,7 +416,7 @@ export function App() {
           setSelectedSoeId(soeId);
         }}
         onSelectClause={(_clauseId, queryHint) => {
-          setRulebookQuery(queryHint);
+          setRulebookRequest({ query: queryHint });
           setActiveRoute('rulebook');
         }}
       />

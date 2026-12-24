@@ -13,7 +13,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'Pakistan CF-I–IV & CMU Governance Workbench',
+        name: 'Pakistan Corporate Finance SOE Workbench',
         short_name: 'CF-SOE Workbench',
         description:
           'Zero-API, offline-first workbench for Ministry of Finance Corporate Finance Wing & CMU.',

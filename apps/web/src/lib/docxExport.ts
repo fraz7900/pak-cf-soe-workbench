@@ -46,8 +46,14 @@ const VERDICT_STYLES: Record<AnalystVerdict, VerdictPalette> = {
     border: '991B1B',
     text: '7F1D1D',
   },
-  ESCALATE_NOMINEE_VETO: {
-    label: 'ESCALATE — NOMINEE DIRECTOR VETO CHECK REQUIRED',
+  NOT_DETERMINED: {
+    label: 'NOT DETERMINED — CHECKS OUTSTANDING',
+    fill: 'F1F5F9',
+    border: '64748B',
+    text: '334155',
+  },
+  ESCALATE_SPECIAL_MAJORITY: {
+    label: 'ESCALATE — THREE-FOURTHS BOARD MAJORITY REQUIRED',
     fill: 'FDECEA',
     border: '991B1B',
     text: '7F1D1D',
@@ -436,7 +442,7 @@ export async function buildBriefDocxBlob(result: AnalystResult): Promise<Blob> {
   }
 
   if (brief.citations.length > 0) {
-    children.push(sectionHeading('Statutory & Internal Circular Citations'));
+    children.push(sectionHeading('Citations: Statute, Internal Circulars and Source Documents'));
     for (const cite of brief.citations) {
       children.push(
         new Paragraph({
@@ -461,7 +467,7 @@ export async function buildBriefDocxBlob(result: AnalystResult): Promise<Blob> {
       spacing: { after: 80 },
       children: [
         new TextRun({
-          text: 'Every figure and compliance determination above was generated locally by deterministic Finance Division workbench modules with zero external API calls.',
+          text: 'Generated locally with zero external API calls. Figures come from the cited source documents or from data entered by the user. Items marked "Not reported" or "Not checked" were not assessed and must not be read as compliant.',
           italics: true,
           size: 18,
           color: COLOR_MUTED,
@@ -473,7 +479,7 @@ export async function buildBriefDocxBlob(result: AnalystResult): Promise<Blob> {
   children.push(buildAuditTrailTable(result));
 
   const doc = new Document({
-    creator: 'Pakistan CF-I–IV & CMU Governance Workbench',
+    creator: 'Pakistan Corporate Finance SOE Workbench',
     title: brief.title,
     subject: brief.subject,
     sections: [

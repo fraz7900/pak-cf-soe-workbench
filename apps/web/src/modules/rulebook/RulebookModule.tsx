@@ -5,13 +5,16 @@ import {
   type MergedWorkbenchDataset,
 } from '@cf-workbench/domain-rules';
 import { BookOpen, PlusCircle, Search } from 'lucide-react';
+import { formatEffectiveDate, formatSourceRef } from '../../components/Formatters';
 import type { InspectionRecord } from '../../types/workbench';
+import { FullActsView } from './FullActsView';
 
 type InstrumentFilter =
   | 'ALL'
   | 'INTERNAL_OM'
   | 'SOE_Act_2023'
   | 'SOE_Policy_2023'
+  | 'SOE_Regulations_2024'
   | 'FRDLA_2005'
   | 'PFM_Act_2019'
   | 'PSWF_Act_2023'
@@ -19,7 +22,8 @@ type InstrumentFilter =
 
 interface RulebookModuleProps {
   readonly dataset: MergedWorkbenchDataset;
-  readonly initialQuery?: string;
+  /** A search to run, or a clause id to open. */
+  readonly request?: { readonly query: string };
   readonly onInsertCitation: (citation: string) => void;
   readonly onInspect: (record: InspectionRecord) => void;
 }
@@ -28,7 +32,8 @@ const INSTRUMENT_TABS: readonly { readonly id: InstrumentFilter; readonly label:
   { id: 'ALL', label: 'All' },
   { id: 'INTERNAL_OM', label: 'Internal OMs' },
   { id: 'SOE_Act_2023', label: 'SOE Act 2023' },
-  { id: 'SOE_Policy_2023', label: 'SOE Policy (Oct 2026)' },
+  { id: 'SOE_Policy_2023', label: 'SOE Policy 2023' },
+  { id: 'SOE_Regulations_2024', label: 'CMU Regulations 2024' },
   { id: 'FRDLA_2005', label: 'FRDLA 2005' },
   { id: 'PFM_Act_2019', label: 'PFM Act 2019' },
   { id: 'PSWF_Act_2023', label: 'PSWF Act' },
@@ -40,7 +45,9 @@ function formatInstrumentLabel(inst: string): string {
     case 'SOE_Act_2023':
       return 'SOE Act 2023';
     case 'SOE_Policy_2023':
-      return 'SOE Policy (Oct 2026)';
+      return 'SOE Policy 2023';
+    case 'SOE_Regulations_2024':
+      return 'CMU Audit and Risk Regulations 2024';
     case 'FRDLA_2005':
       return 'FRDLA 2005';
     case 'PFM_Act_2019':
@@ -61,28 +68,32 @@ interface UnifiedClauseCard {
   readonly instrumentLabel: string;
   readonly sectionCode: string;
   readonly title: string;
-  readonly effectiveDate: string;
+  readonly effectiveDate: string | null;
   readonly amendmentNote: string | null;
   readonly fullText: string;
   readonly triggerTags: readonly string[];
   readonly formattedCitation: string;
+  readonly sourceRef: string;
   readonly score?: number;
 }
 
 export function RulebookModule({
   dataset,
-  initialQuery = '',
+  request,
   onInsertCitation,
   onInspect,
 }: RulebookModuleProps) {
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(request?.query ?? '');
   const [filter, setFilter] = useState<InstrumentFilter>('ALL');
+  const [view, setView] = useState<'extracts' | 'full'>('extracts');
 
   useEffect(() => {
-    if (initialQuery) {
-      setQuery(initialQuery);
+    if (request?.query) {
+      setQuery(request.query);
+      setFilter('ALL');
+      setView('extracts');
     }
-  }, [initialQuery]);
+  }, [request]);
 
   const searchIndex = useMemo(
     () => buildLegalSearchIndex(dataset.statutory_corpus, dataset.internal_circulars),
@@ -101,6 +112,7 @@ export function RulebookModule({
       amendmentNote: om.supersedes_ref ? `Supersedes ${om.supersedes_ref}` : null,
       fullText: om.body_text,
       triggerTags: om.applicable_desks,
+      sourceRef: om.source_filename,
       formattedCitation: `[Internal OM ${om.om_reference} (${om.issuing_wing}, ${om.issue_date}) — ${om.title}]`,
     }));
 
@@ -115,7 +127,8 @@ export function RulebookModule({
       amendmentNote: c.amendment_note,
       fullText: c.text,
       triggerTags: c.trigger_tags,
-      formattedCitation: `[${formatInstrumentLabel(c.instrument)}, ${c.section_ref} — ${c.title}]`,
+      formattedCitation: `[${formatInstrumentLabel(c.instrument)}, ${c.section_ref} — ${c.title}; ${formatSourceRef(c.source_doc_id, c.source_page)}]`,
+      sourceRef: formatSourceRef(c.source_doc_id, c.source_page),
     }));
 
     return [...omCards, ...statuteCards];
@@ -125,7 +138,11 @@ export function RulebookModule({
     const trimmed = query.trim();
     let ordered: UnifiedClauseCard[];
 
-    if (trimmed) {
+    const exact = allCards.filter((c) => c.id === trimmed);
+
+    if (exact.length > 0) {
+      ordered = exact;
+    } else if (trimmed) {
       const hits = searchLegalCorpus(searchIndex, trimmed, { limit: 40 });
       const cardMap = new Map(allCards.map((c) => [c.id, c]));
       const matched: UnifiedClauseCard[] = [];
@@ -149,9 +166,9 @@ export function RulebookModule({
       id: card.id,
       category: card.sourceLayer === 'internal_om' ? 'Internal OM' : 'Statutory Clause',
       title: `${card.sectionCode} — ${card.title}`,
-      subtitle: `${card.instrumentLabel} · Effective ${card.effectiveDate}`,
+      subtitle: `${card.instrumentLabel} · Effective ${formatEffectiveDate(card.effectiveDate)}`,
       valueFormatted: card.sectionCode,
-      sourceDocId: card.id,
+      sourceDocId: card.sourceRef,
       dataStatus: card.sourceLayer,
       formulaOrNote: card.amendmentNote
         ? `${card.fullText}\n\nAmendment Note: ${card.amendmentNote}`
@@ -174,144 +191,171 @@ export function RulebookModule({
         </span>
       </div>
 
-      {/* Search & Instrument Filter Bar */}
-      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search statutes & internal OMs (e.g. Section 22(2), PSO, Oct 2026 IFRS, FRDLA 2%, PSWF)..."
-            className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
-          />
-        </div>
+      <div className="flex gap-1.5">
+        {(['extracts', 'full'] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={view === key}
+            onClick={() => setView(key)}
+            className={`rounded-sm border px-3 py-1.5 text-[12px] font-medium ${
+              view === key
+                ? 'border-[#0F294A] bg-[#0F294A] text-white'
+                : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569]'
+            }`}
+          >
+            {key === 'extracts' ? 'Quoted extracts' : 'Full Acts (SOE Act, PFM Act)'}
+          </button>
+        ))}
+      </div>
 
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
-          {INSTRUMENT_TABS.map((tab) => {
-            const active = filter === tab.id;
-            const count =
-              tab.id === 'ALL'
-                ? allCards.length
-                : allCards.filter((c) => c.instrumentKey === tab.id).length;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
-                  active
-                    ? 'border-[#065F46] bg-[#065F46] text-white'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
-                }`}
-              >
-                {tab.label}
-                <span className={`ml-1 font-mono text-[10px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+      {view === 'full' && <FullActsView onInsertCitation={onInsertCitation} />}
 
-      {/* Clause Cards */}
-      <div className="space-y-2">
-        {displayedCards.length === 0 ? (
-          <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[13px] text-[#475569]">
-            No statutory clauses or internal OMs match your current search and filter.
-          </div>
-        ) : (
-          displayedCards.map((card) => {
-            const isInternal = card.sourceLayer === 'internal_om';
-            const isHighlightedAmendment = Boolean(
-              card.amendmentNote &&
-                (card.amendmentNote.includes('2026') || card.amendmentNote.toLowerCase().includes('ifrs') || card.amendmentNote.toLowerCase().includes('pswf')),
-            );
+      {view === 'extracts' && (
+        <>
+          {/* Search & Instrument Filter Bar */}
+          <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search statutes & internal OMs (e.g. guarantee stock, FRDLA 2%, Section 3)..."
+                className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
+              />
+            </div>
 
-            return (
-              <article
-                key={card.id}
-                onClick={() => handleInspectClause(card)}
-                className={`cursor-pointer rounded-sm border p-3 transition-colors hover:border-[#0F294A]/50 ${
-                  isInternal
-                    ? 'border-[#B45309]/45 bg-[#FFFBEB]'
-                    : 'border-[#E2E8F0] bg-[#FFFFFF]'
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
-                          isInternal
-                            ? 'border-[#B45309]/40 bg-[#FFFFFF] text-[#B45309]'
-                            : 'border-[#0F294A]/25 bg-[#F8FAFC] text-[#0F294A]'
-                        }`}
-                      >
-                        {card.sectionCode}
-                      </span>
-                      <span className="text-[11px] font-medium text-[#475569]">
-                        {card.instrumentLabel}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#64748B]">
-                        Eff. {card.effectiveDate}
-                      </span>
-                      {card.score !== undefined && (
-                        <span className="font-mono text-[10px] text-[#065F46]">
-                          score {card.score.toFixed(2)}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-1 text-[13px] font-semibold text-[#0F172A]">{card.title}</h3>
-                  </div>
-
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {INSTRUMENT_TABS.map((tab) => {
+                const active = filter === tab.id;
+                const count =
+                  tab.id === 'ALL'
+                    ? allCards.length
+                    : allCards.filter((c) => c.instrumentKey === tab.id).length;
+                return (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onInsertCitation(card.formattedCitation);
-                    }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
-                  >
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    Insert citation into draft
-                  </button>
-                </div>
-
-                <p className="mt-1.5 text-[13px] leading-relaxed text-[#0F172A]">
-                  {card.fullText}
-                </p>
-
-                {card.amendmentNote && (
-                  <div
-                    className={`mt-2 rounded-sm border px-2 py-1 text-[11px] ${
-                      isHighlightedAmendment
-                        ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                    onClick={() => setFilter(tab.id)}
+                    className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
+                      active
+                        ? 'border-[#065F46] bg-[#065F46] text-white'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
                     }`}
                   >
-                    <span className="font-semibold">Amendment / Note:</span> {card.amendmentNote}
-                  </div>
-                )}
+                    {tab.label}
+                    <span className={`ml-1 font-mono text-[10px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
-                {card.triggerTags.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {card.triggerTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2 font-mono text-[9.5px] text-[#475569]"
+          {/* Clause Cards */}
+          <div className="space-y-2">
+            {displayedCards.length === 0 ? (
+              <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[13px] text-[#475569]">
+                {filter !== 'ALL' && !allCards.some((c) => c.instrumentKey === filter)
+                  ? 'No verified text is on file for this instrument. Checks that depend on it are reported as not checked.'
+                  : 'No statutory clauses or internal OMs match your current search and filter.'}
+              </div>
+            ) : (
+              displayedCards.map((card) => {
+                const isInternal = card.sourceLayer === 'internal_om';
+                const isHighlightedAmendment = Boolean(
+                  card.amendmentNote &&
+                    (card.amendmentNote.includes('2026') || card.amendmentNote.toLowerCase().includes('ifrs') || card.amendmentNote.toLowerCase().includes('pswf')),
+                );
+
+                return (
+                  <article
+                    key={card.id}
+                    onClick={() => handleInspectClause(card)}
+                    className={`cursor-pointer rounded-sm border p-3 transition-colors hover:border-[#0F294A]/50 ${
+                      isInternal
+                        ? 'border-[#B45309]/45 bg-[#FFFBEB]'
+                        : 'border-[#E2E8F0] bg-[#FFFFFF]'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                              isInternal
+                                ? 'border-[#B45309]/40 bg-[#FFFFFF] text-[#B45309]'
+                                : 'border-[#0F294A]/25 bg-[#F8FAFC] text-[#0F294A]'
+                            }`}
+                          >
+                            {card.sectionCode}
+                          </span>
+                          <span className="text-[11px] font-medium text-[#475569]">
+                            {card.instrumentLabel}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#64748B]">
+                            Eff. {formatEffectiveDate(card.effectiveDate)}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#64748B]">{card.sourceRef}</span>
+                          {card.score !== undefined && (
+                            <span className="font-mono text-[10px] text-[#065F46]">
+                              score {card.score.toFixed(2)}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-1 text-[13px] font-semibold text-[#0F172A]">{card.title}</h3>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onInsertCitation(card.formattedCitation);
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
                       >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </article>
-            );
-          })
-        )}
-      </div>
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        Insert citation into draft
+                      </button>
+                    </div>
+
+                    <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-[#0F172A]">
+                      {card.fullText}
+                    </p>
+
+                    {card.amendmentNote && (
+                      <div
+                        className={`mt-2 rounded-sm border px-2 py-1 text-[11px] ${
+                          isHighlightedAmendment
+                            ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
+                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                        }`}
+                      >
+                        <span className="font-semibold">Amendment / Note:</span> {card.amendmentNote}
+                      </div>
+                    )}
+
+                    {card.triggerTags.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {card.triggerTags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2 font-mono text-[9.5px] text-[#475569]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </article>
+                );
+              })
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

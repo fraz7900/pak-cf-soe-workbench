@@ -55,24 +55,61 @@
       "additionalProperties": false,
       "properties": {
         "accrued_markup_pkr_m": {
-          "minimum": 0.0,
-          "title": "Accrued Markup Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accrued Markup Pkr M"
+        },
+        "as_of_date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "As Of Date",
+          "type": "string"
         },
         "currency": {
-          "$ref": "#/$defs/Currency"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Currency"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "data_status": {
           "$ref": "#/$defs/DataStatus"
         },
         "dmo_credit_band": {
-          "$ref": "#/$defs/DmoCreditBand"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DmoCreditBand"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "effective_rate_pct": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Effective Rate Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Rate Pct"
         },
         "facility_id": {
           "minLength": 1,
@@ -80,34 +117,87 @@
           "type": "string"
         },
         "frdla_risk_weight_pct": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Frdla Risk Weight Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frdla Risk Weight Pct"
+        },
+        "guarantee_limit_pkr_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guarantee Limit Pkr M"
         },
         "instrument_type": {
           "$ref": "#/$defs/InstrumentType"
         },
         "is_in_arrears": {
-          "title": "Is In Arrears",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is In Arrears"
         },
         "issue_fy": {
-          "maximum": 2035,
-          "minimum": 1990,
-          "title": "Issue Fy",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 2035,
+              "minimum": 1990,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Issue Fy"
         },
         "maturity_year": {
-          "maximum": 2075,
-          "minimum": 2000,
-          "title": "Maturity Year",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 2075,
+              "minimum": 2000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maturity Year"
         },
         "principal_orig_ccy_m": {
-          "minimum": 0.0,
-          "title": "Principal Orig Ccy M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Principal Orig Ccy M"
         },
         "principal_pkr_m": {
           "minimum": 0.0,
@@ -115,7 +205,15 @@
           "type": "number"
         },
         "rate_type": {
-          "$ref": "#/$defs/RateType"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RateType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "soe_id": {
           "pattern": "^[a-z0-9-]+$",
@@ -127,26 +225,41 @@
           "title": "Source Doc Id",
           "type": "string"
         },
+        "source_note": {
+          "default": "",
+          "title": "Source Note",
+          "type": "string"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
+        },
         "status": {
-          "$ref": "#/$defs/FacilityStatus"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FacilityStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
         "facility_id",
         "soe_id",
         "instrument_type",
-        "currency",
-        "principal_orig_ccy_m",
+        "as_of_date",
         "principal_pkr_m",
-        "accrued_markup_pkr_m",
-        "rate_type",
-        "effective_rate_pct",
-        "issue_fy",
-        "maturity_year",
-        "frdla_risk_weight_pct",
-        "dmo_credit_band",
-        "is_in_arrears",
-        "status",
         "data_status",
         "source_doc_id"
       ],
@@ -175,42 +288,139 @@
     },
     "FinancialAnnual": {
       "additionalProperties": false,
+      "description": "Statement lines as reported. None means the source does not give the figure.",
       "properties": {
-        "accumulated_losses_pkr_m": {
-          "title": "Accumulated Losses Pkr M",
-          "type": "number"
+        "accrued_interest_pkr_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accrued Interest Pkr M"
+        },
+        "accumulated_profit_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accumulated Profit Pkr M"
         },
         "audit_opinion": {
-          "$ref": "#/$defs/AuditOpinion"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuditOpinion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "cash_equiv_pkr_m": {
-          "minimum": 0.0,
-          "title": "Cash Equiv Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash Equiv Pkr M"
+        },
+        "cost_of_sales_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Of Sales Pkr M"
         },
         "current_assets_pkr_m": {
-          "minimum": 0.0,
-          "title": "Current Assets Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Assets Pkr M"
         },
         "current_liabilities_pkr_m": {
-          "title": "Current Liabilities Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Liabilities Pkr M"
         },
         "data_status": {
           "$ref": "#/$defs/DataStatus"
         },
         "ebit_pkr_m": {
-          "title": "Ebit Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ebit Pkr M"
         },
         "ebitda_pkr_m": {
-          "title": "Ebitda Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ebitda Pkr M"
+        },
+        "field_sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Field Sources",
+          "type": "object"
         },
         "finance_cost_pkr_m": {
-          "title": "Finance Cost Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finance Cost Pkr M"
         },
         "fiscal_year": {
           "maximum": 2035,
@@ -219,12 +429,64 @@
           "type": "integer"
         },
         "net_profit_pkr_m": {
-          "title": "Net Profit Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Profit Pkr M"
         },
         "operating_expenses_pkr_m": {
-          "title": "Operating Expenses Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operating Expenses Pkr M"
+        },
+        "operating_profit_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operating Profit Pkr M"
+        },
+        "other_expenses_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Other Expenses Pkr M"
+        },
+        "other_income_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Other Income Pkr M"
         },
         "payroll_expense_pkr_m": {
           "anyOf": [
@@ -241,9 +503,29 @@
         "period_type": {
           "$ref": "#/$defs/PeriodType"
         },
+        "profit_before_tax_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Profit Before Tax Pkr M"
+        },
         "revenue_pkr_m": {
-          "title": "Revenue Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue Pkr M"
         },
         "soe_id": {
           "pattern": "^[a-z0-9-]+$",
@@ -259,50 +541,98 @@
           "title": "Source Note",
           "type": "string"
         },
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
+        },
+        "tax_expense_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tax Expense Pkr M"
+        },
         "total_assets_pkr_m": {
-          "minimum": 0.0,
-          "title": "Total Assets Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Assets Pkr M"
         },
         "total_debt_pkr_m": {
-          "minimum": 0.0,
-          "title": "Total Debt Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Debt Pkr M"
         },
         "total_equity_pkr_m": {
-          "title": "Total Equity Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Equity Pkr M"
         },
         "total_liabilities_pkr_m": {
-          "title": "Total Liabilities Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Liabilities Pkr M"
         },
         "unfunded_pension_pkr_m": {
-          "minimum": 0.0,
-          "title": "Unfunded Pension Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unfunded Pension Pkr M"
         }
       },
       "required": [
         "soe_id",
         "fiscal_year",
         "period_type",
-        "revenue_pkr_m",
-        "operating_expenses_pkr_m",
-        "ebitda_pkr_m",
-        "ebit_pkr_m",
-        "finance_cost_pkr_m",
-        "net_profit_pkr_m",
-        "total_assets_pkr_m",
-        "current_assets_pkr_m",
-        "cash_equiv_pkr_m",
-        "total_liabilities_pkr_m",
-        "current_liabilities_pkr_m",
-        "total_debt_pkr_m",
-        "total_equity_pkr_m",
-        "accumulated_losses_pkr_m",
-        "unfunded_pension_pkr_m",
-        "audit_opinion",
         "data_status",
         "source_doc_id",
         "source_note"
@@ -313,33 +643,56 @@
     "FiscalFlow": {
       "additionalProperties": false,
       "properties": {
-        "cdl_disbursed_pkr_m": {
-          "minimum": 0.0,
-          "title": "Cdl Disbursed Pkr M",
-          "type": "number"
-        },
         "cdl_markup_paid_pkr_m": {
-          "minimum": 0.0,
-          "title": "Cdl Markup Paid Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cdl Markup Paid Pkr M"
         },
         "cdl_principal_repaid_pkr_m": {
-          "minimum": 0.0,
-          "title": "Cdl Principal Repaid Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cdl Principal Repaid Pkr M"
         },
         "data_status": {
           "$ref": "#/$defs/DataStatus"
         },
         "dividends_paid_pkr_m": {
-          "minimum": 0.0,
-          "title": "Dividends Paid Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dividends Paid Pkr M"
         },
         "equity_injection_pkr_m": {
-          "minimum": 0.0,
-          "title": "Equity Injection Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equity Injection Pkr M"
         },
         "fiscal_year": {
           "maximum": 2035,
@@ -347,24 +700,92 @@
           "title": "Fiscal Year",
           "type": "integer"
         },
+        "govt_loans_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Govt Loans Pkr M"
+        },
         "grants_pkr_m": {
-          "minimum": 0.0,
-          "title": "Grants Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grants Pkr M"
         },
         "guarantee_called_pkr_m": {
-          "minimum": 0.0,
-          "title": "Guarantee Called Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guarantee Called Pkr M"
         },
         "guarantee_fee_paid_pkr_m": {
-          "minimum": 0.0,
-          "title": "Guarantee Fee Paid Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guarantee Fee Paid Pkr M"
+        },
+        "markup_accrued_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Markup Accrued Pkr M"
         },
         "net_fiscal_support_pkr_m": {
-          "title": "Net Fiscal Support Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Fiscal Support Pkr M"
+        },
+        "other_tax_contribution_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Other Tax Contribution Pkr M"
+        },
+        "period_type": {
+          "$ref": "#/$defs/PeriodType"
         },
         "soe_id": {
           "pattern": "^[a-z0-9-]+$",
@@ -376,43 +797,47 @@
           "title": "Source Doc Id",
           "type": "string"
         },
-        "subsidy_commodity_pkr_m": {
-          "minimum": 0.0,
-          "title": "Subsidy Commodity Pkr M",
-          "type": "number"
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
         },
-        "subsidy_other_pkr_m": {
-          "minimum": 0.0,
-          "title": "Subsidy Other Pkr M",
-          "type": "number"
-        },
-        "subsidy_tds_pkr_m": {
-          "minimum": 0.0,
-          "title": "Subsidy Tds Pkr M",
-          "type": "number"
+        "subsidies_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subsidies Pkr M"
         },
         "taxes_paid_pkr_m": {
-          "minimum": 0.0,
-          "title": "Taxes Paid Pkr M",
-          "type": "number"
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Taxes Paid Pkr M"
         }
       },
       "required": [
         "soe_id",
         "fiscal_year",
-        "subsidy_tds_pkr_m",
-        "subsidy_commodity_pkr_m",
-        "subsidy_other_pkr_m",
-        "grants_pkr_m",
-        "equity_injection_pkr_m",
-        "cdl_disbursed_pkr_m",
-        "guarantee_called_pkr_m",
-        "dividends_paid_pkr_m",
-        "taxes_paid_pkr_m",
-        "cdl_principal_repaid_pkr_m",
-        "cdl_markup_paid_pkr_m",
-        "guarantee_fee_paid_pkr_m",
-        "net_fiscal_support_pkr_m",
+        "period_type",
         "data_status",
         "source_doc_id"
       ],
@@ -423,29 +848,61 @@
       "additionalProperties": false,
       "properties": {
         "board_size": {
-          "maximum": 30,
-          "minimum": 0,
-          "title": "Board Size",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Board Size"
         },
         "business_plan_3yr_approved": {
-          "title": "Business Plan 3Yr Approved",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Business Plan 3Yr Approved"
         },
         "cmu_governance_score": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Cmu Governance Score",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cmu Governance Score"
         },
         "data_status": {
           "$ref": "#/$defs/DataStatus"
         },
         "ex_officio_directors": {
-          "maximum": 30,
-          "minimum": 0,
-          "title": "Ex Officio Directors",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ex Officio Directors"
         },
         "fiscal_year": {
           "maximum": 2035,
@@ -454,29 +911,77 @@
           "type": "integer"
         },
         "has_independent_majority": {
-          "title": "Has Independent Majority",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Independent Majority"
         },
         "ifrs_oct2026_compliant": {
-          "title": "Ifrs Oct2026 Compliant",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ifrs Oct2026 Compliant"
         },
         "independent_directors": {
-          "maximum": 30,
-          "minimum": 0,
-          "title": "Independent Directors",
-          "type": "integer"
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Independent Directors"
         },
         "internal_audit_sec19_20_compliant": {
-          "title": "Internal Audit Sec19 20 Compliant",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Internal Audit Sec19 20 Compliant"
         },
         "pso_agreement_signed": {
-          "$ref": "#/$defs/PsoAgreementStatus"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PsoAgreementStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "sci_published": {
-          "title": "Sci Published",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sci Published"
         },
         "soe_id": {
           "pattern": "^[a-z0-9-]+$",
@@ -492,16 +997,6 @@
       "required": [
         "soe_id",
         "fiscal_year",
-        "board_size",
-        "independent_directors",
-        "ex_officio_directors",
-        "has_independent_majority",
-        "sci_published",
-        "business_plan_3yr_approved",
-        "pso_agreement_signed",
-        "internal_audit_sec19_20_compliant",
-        "ifrs_oct2026_compliant",
-        "cmu_governance_score",
         "data_status",
         "source_doc_id"
       ],
@@ -525,7 +1020,8 @@
         "PHL_Facility",
         "Commodity_Credit",
         "Commercial_Bank_PSE",
-        "PPP_Contingent"
+        "PPP_Contingent",
+        "Other_Loan"
       ],
       "title": "InstrumentType",
       "type": "string"
@@ -636,6 +1132,13 @@
     "MacroFrdlaParams": {
       "additionalProperties": false,
       "properties": {
+        "field_sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Field Sources",
+          "type": "object"
+        },
         "fiscal_year": {
           "maximum": 2035,
           "minimum": 2015,
@@ -655,79 +1158,175 @@
           "type": "number"
         },
         "kibor_6m_pct": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Kibor 6M Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kibor 6M Pct"
         },
         "nominal_gdp_pkr_b": {
-          "exclusiveMinimum": 0.0,
-          "title": "Nominal Gdp Pkr B",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nominal Gdp Pkr B"
         },
         "ppp_contingent_exposure_pkr_b": {
-          "minimum": 0.0,
-          "title": "Ppp Contingent Exposure Pkr B",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ppp Contingent Exposure Pkr B"
         },
         "public_debt_to_gdp_pct": {
-          "exclusiveMinimum": 0.0,
-          "maximum": 300.0,
-          "title": "Public Debt To Gdp Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 300.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Public Debt To Gdp Pct"
         },
         "sbp_policy_rate_pct": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Sbp Policy Rate Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sbp Policy Rate Pct"
         },
         "sofr_6m_pct": {
-          "maximum": 50.0,
-          "minimum": 0.0,
-          "title": "Sofr 6M Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 50.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sofr 6M Pct"
         },
         "source_doc_id": {
           "minLength": 1,
           "title": "Source Doc Id",
           "type": "string"
         },
+        "total_guarantee_stock_pkr_b": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Guarantee Stock Pkr B"
+        },
         "total_new_guarantees_flow_pkr_b": {
-          "minimum": 0.0,
-          "title": "Total New Guarantees Flow Pkr B",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total New Guarantees Flow Pkr B"
+        },
+        "total_public_debt_pkr_b": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Public Debt Pkr B"
         },
         "total_risk_weighted_guarantee_stock_pkr_b": {
-          "minimum": 0.0,
-          "title": "Total Risk Weighted Guarantee Stock Pkr B",
-          "type": "number"
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Risk Weighted Guarantee Stock Pkr B"
         },
         "usd_pkr_avg": {
-          "exclusiveMinimum": 0.0,
-          "title": "Usd Pkr Avg",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usd Pkr Avg"
         },
         "usd_pkr_eop": {
-          "exclusiveMinimum": 0.0,
-          "title": "Usd Pkr Eop",
-          "type": "number"
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Usd Pkr Eop"
         }
       },
       "required": [
         "fiscal_year",
-        "nominal_gdp_pkr_b",
-        "usd_pkr_avg",
-        "usd_pkr_eop",
-        "sbp_policy_rate_pct",
-        "kibor_6m_pct",
-        "sofr_6m_pct",
         "frdla_annual_flow_cap_pct",
         "frdla_stock_cap_pct",
-        "public_debt_to_gdp_pct",
-        "total_new_guarantees_flow_pkr_b",
-        "total_risk_weighted_guarantee_stock_pkr_b",
-        "ppp_contingent_exposure_pkr_b",
         "source_doc_id"
       ],
       "title": "MacroFrdlaParams",
@@ -736,7 +1335,9 @@
     "PeriodType": {
       "enum": [
         "FY",
-        "H1"
+        "H1",
+        "9M",
+        "6M"
       ],
       "title": "PeriodType",
       "type": "string"
@@ -779,37 +1380,113 @@
     },
     "SoeMaster": {
       "additionalProperties": false,
+      "description": "Attributes are None when no primary document supplies them.",
       "properties": {
         "administrative_ministry": {
-          "minLength": 2,
-          "title": "Administrative Ministry",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Administrative Ministry"
         },
         "cf_desk": {
-          "$ref": "#/$defs/CfDesk"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CfDesk"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "cmu_triage_tier": {
-          "$ref": "#/$defs/CmuTriageTier"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CmuTriageTier"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "federal_ownership_pct": {
-          "maximum": 100.0,
-          "minimum": 0.0,
-          "title": "Federal Ownership Pct",
-          "type": "number"
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Federal Ownership Pct"
         },
         "ifrs_regime": {
-          "$ref": "#/$defs/IfrsRegime"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IfrsRegime"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "in_pswf_schedule_i": {
-          "title": "In Pswf Schedule I",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "In Pswf Schedule I"
+        },
+        "incorporation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Incorporation"
         },
         "is_psx_listed": {
-          "title": "Is Psx Listed",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Is Psx Listed"
         },
         "legal_form": {
-          "$ref": "#/$defs/LegalForm"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LegalForm"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "name": {
           "minLength": 2,
@@ -839,28 +1516,51 @@
           "type": "string"
         },
         "soe_category": {
-          "$ref": "#/$defs/SoeCategory"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SoeCategory"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "soe_id": {
           "pattern": "^[a-z0-9-]+$",
           "title": "Soe Id",
           "type": "string"
+        },
+        "source_doc_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Doc Id"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
         }
       },
       "required": [
         "soe_id",
         "name",
         "short_name",
-        "sector",
-        "administrative_ministry",
-        "cf_desk",
-        "legal_form",
-        "ifrs_regime",
-        "soe_category",
-        "is_psx_listed",
-        "in_pswf_schedule_i",
-        "federal_ownership_pct",
-        "cmu_triage_tier"
+        "sector"
       ],
       "title": "SoeMaster",
       "type": "object"
@@ -886,9 +1586,17 @@
           "type": "string"
         },
         "effective_date": {
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
-          "title": "Effective Date",
-          "type": "string"
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Effective Date"
         },
         "instrument": {
           "$ref": "#/$defs/StatutoryInstrument"
@@ -902,6 +1610,30 @@
           "minLength": 1,
           "title": "Section Ref",
           "type": "string"
+        },
+        "source_doc_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Doc Id"
+        },
+        "source_page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Page"
         },
         "text": {
           "minLength": 1,
@@ -927,7 +1659,6 @@
         "section_ref",
         "title",
         "text",
-        "effective_date",
         "trigger_tags",
         "precedence_rank"
       ],
@@ -938,6 +1669,7 @@
       "enum": [
         "SOE_Act_2023",
         "SOE_Policy_2023",
+        "SOE_Regulations_2024",
         "PFM_Act_2019",
         "FRDLA_2005",
         "PSWF_Act_2023",

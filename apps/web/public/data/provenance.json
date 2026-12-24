@@ -1,81 +1,100 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "generated_at": "2026-12-24T00:00:00Z",
-  "cutoff_date": "2026-10-02",
-  "notes": "Public baseline dataset covering 25 fiscally critical federal SOEs across CF-I to CF-IV (FY2023\u2013FY2025). Flagship FY2024/FY2025 losses (NHA, QESCO, PESCO, Pakistan Railways, SEPCO) are tagged verified_public; reconstructed sub-line items are explicitly tagged indicative_estimate.",
+  "cutoff_date": "2026-06-30",
+  "notes": "Every figure is taken from a primary document and carries its page. Blank means no supplied document gives the figure; nothing is estimated. Some accounts are unaudited, part-year or pro-rated, as noted on each record.",
   "datasets": {
     "soes_master": {
       "filename": "soes_master.json",
       "record_count": 25,
-      "cutoff_date": "2026-10-02",
+      "cutoff_date": "2025-10-31",
       "sources": [
-        "MoF CMU Federal SOE Reports (FY2023\u2013FY2025)",
-        "PSWF Act 2023 Schedule I"
+        "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)",
+        "Gazette of Pakistan, Sovereign Wealth Fund Act 2023 (SWF_Act_2023_gazette.pdf)"
       ],
-      "verification_status": "verified_public"
+      "verification_status": "verified_with_blanks"
     },
     "financials_annual": {
       "filename": "financials_annual.json",
       "record_count": 75,
-      "cutoff_date": "2025-06-30",
+      "cutoff_date": "2026-06-30",
       "sources": [
-        "MoF CMU Annual Federal SOE Reports (FY2023\u2013FY2025)"
+        "2_Government_Reports/SOEs_Annual_Report_FY2024.pdf",
+        "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)",
+        "Company accounts (OGDCL_Annual_Report_FY2026.pdf)",
+        "Company accounts (PASSCO_Financials_Summary_2022-23.pdf)",
+        "Company accounts (PNSC_Annual_Report_FY2026.pdf)",
+        "Company accounts (PPL_Annual_Report_FY2026.pdf)",
+        "Company accounts (PSO_Annual_Report_FY2026.pdf)",
+        "Company accounts (SNGPL_Audited_Accounts_FY2026.pdf)",
+        "Company accounts (SSGC_Annual_Report_FY2025.pdf)",
+        "Company accounts (WAPDA_Power_Wing_Report_FY2023.pdf)"
       ],
-      "verification_status": "mixed_verified_and_indicative"
+      "verification_status": "verified_with_blanks"
     },
     "fiscal_flows": {
       "filename": "fiscal_flows.json",
-      "record_count": 75,
+      "record_count": 61,
       "cutoff_date": "2025-06-30",
       "sources": [
-        "MoF CMU Aggregate Reports",
-        "Federal Budget Statements"
+        "2_Government_Reports/SOEs_Annual_Report_FY2024.pdf",
+        "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)"
       ],
-      "verification_status": "indicative_estimate"
+      "verification_status": "verified_with_blanks"
     },
     "debt_and_guarantees": {
       "filename": "debt_and_guarantees.json",
-      "record_count": 32,
+      "record_count": 36,
       "cutoff_date": "2025-06-30",
       "sources": [
-        "MoF DMO Annual Debt Reviews (FY2023\u2013FY2025)"
+        "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)"
       ],
-      "verification_status": "indicative_estimate"
+      "verification_status": "verified_with_blanks"
     },
     "governance_compliance": {
       "filename": "governance_compliance.json",
-      "record_count": 75,
-      "cutoff_date": "2026-10-02",
+      "record_count": 0,
+      "cutoff_date": "2025-06-30",
       "sources": [
-        "MoF CMU Governance Scorecards",
-        "SOE Policy 2023 (Oct 2, 2026 Amendment)"
+        "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)"
       ],
-      "verification_status": "indicative_estimate"
+      "verification_status": "no_verified_source"
     },
     "macro_frdla_params": {
       "filename": "macro_frdla_params.json",
-      "record_count": 3,
-      "cutoff_date": "2025-06-30",
+      "record_count": 4,
+      "cutoff_date": "2026-06-30",
       "sources": [
-        "MoF DMO Annual Debt Reviews",
-        "Pakistan Economic Survey",
-        "SBP"
+        "2_Government_Reports/Annual_Debt_Review_FY24.pdf",
+        "2_Government_Reports/Annual_Debt_Review_FY25.pdf",
+        "Finance Division, Annual Debt Review FY-26 (Annual_Debt_Review_FY26.pdf)",
+        "Finance Division, Debt Bulletin 1HFY-26 (debt_bulletin_1hy_2026.pdf)",
+        "Gazette of Pakistan, FRDLA (Amendment) Act 2022 (frdla2005_amended_2022.pdf)",
+        "https://markets.newyorkfed.org/api/rates/secured/sofrai/search.json",
+        "PPP Fiscal Risk Framework, 31 Dec 2025 (fiscal_risk_framework_ppp_31122025.pdf)",
+        "4_Market_Data/SBP_exchange_rate_archive_IBF.xls",
+        "4_Market_Data/SBP_interest_rate_structure_sir.pdf"
       ],
-      "verification_status": "verified_public"
+      "verification_status": "verified_with_blanks"
     },
     "statutory_corpus": {
       "filename": "statutory_corpus.json",
-      "record_count": 24,
+      "record_count": 68,
       "cutoff_date": "2026-10-02",
       "sources": [
-        "SOE Act 2023",
-        "SOE Policy 2023 + Oct 2, 2026 IFRS Amendment SRO",
-        "FRDLA 2005 (amended)",
-        "PFM Act 2019 (amended through 2024)",
-        "PSWF Act 2023 & 2026 Amendment Bill",
-        "P3A Act Art. 12A & RMU FCCL Framework"
+        "Gazette of Pakistan, FRDL Act 2005 (FRDL_Act_2005_gazette.pdf)",
+        "Gazette of Pakistan, FRDLA (Amendment) Act 2022 (frdla2005_amended_2022.pdf)",
+        "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2021 (P3A_Amendment_Act_2021.pdf)",
+        "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2022 (P3A_Amendment_Act_2022.pdf)",
+        "PPP Fiscal Risk Framework, 31 Dec 2025 (fiscal_risk_framework_ppp_31122025.pdf)",
+        "Finance Division, Public Finance Management Act 2019, amended up to 30 June 2024 (PFM_Act_2019_amended_30June2024.pdf)",
+        "Gazette of Pakistan, State-Owned Enterprises (Governance and Operations) Act 2023 (SOEs_Act_2023.pdf)",
+        "CMU, SOE (Audit Committee, Internal Control and Risk Management) Regulations 2024 (SOE_Audit_Risk_Regulations_2024.pdf)",
+        "Finance Division, SOE Ownership and Management Policy 2023 (SOE_Ownership_Management_Policy_2023.pdf)",
+        "Finance Division, Notification of 2 October 2026 amending paragraph 31 of the SOE Policy (SOE_Policy_Amendment_IFRS_02Oct2026.pdf)",
+        "Gazette of Pakistan, Sovereign Wealth Fund Act 2023 (SWF_Act_2023_gazette.pdf)"
       ],
-      "verification_status": "verified_public"
+      "verification_status": "verified_with_blanks"
     }
   }
 }

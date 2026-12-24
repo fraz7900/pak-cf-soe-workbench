@@ -46,6 +46,8 @@ class CmuTriageTier(StrEnum):
 class PeriodType(StrEnum):
     FY = "FY"
     H1 = "H1"
+    M9 = "9M"
+    M6 = "6M"
 
 
 class AuditOpinion(StrEnum):
@@ -70,6 +72,7 @@ class InstrumentType(StrEnum):
     COMMODITY_CREDIT = "Commodity_Credit"
     COMMERCIAL_BANK_PSE = "Commercial_Bank_PSE"
     PPP_CONTINGENT = "PPP_Contingent"
+    OTHER_LOAN = "Other_Loan"
 
 
 class Currency(StrEnum):
@@ -110,6 +113,7 @@ class PsoAgreementStatus(StrEnum):
 class StatutoryInstrument(StrEnum):
     SOE_ACT_2023 = "SOE_Act_2023"
     SOE_POLICY_2023 = "SOE_Policy_2023"
+    SOE_REGULATIONS_2024 = "SOE_Regulations_2024"
     PFM_ACT_2019 = "PFM_Act_2019"
     FRDLA_2005 = "FRDLA_2005"
     PSWF_ACT_2023 = "PSWF_Act_2023"
@@ -126,120 +130,145 @@ class _StrictModel(BaseModel):
 
 
 class SoeMaster(_StrictModel):
+    """Attributes are None when no primary document supplies them."""
+
     soe_id: str = Field(..., pattern=r"^[a-z0-9-]+$")
     name: str = Field(..., min_length=2)
     short_name: str = Field(..., min_length=2)
     sector: str = Field(..., min_length=2)
-    administrative_ministry: str = Field(..., min_length=2)
-    cf_desk: CfDesk
-    legal_form: LegalForm
-    ifrs_regime: IfrsRegime
-    soe_category: SoeCategory
-    is_psx_listed: bool
+    administrative_ministry: str | None = None
+    cf_desk: CfDesk | None = None
+    incorporation: str | None = None
+    legal_form: LegalForm | None = None
+    ifrs_regime: IfrsRegime | None = None
+    soe_category: SoeCategory | None = None
+    is_psx_listed: bool | None = None
     psx_symbol: str | None = None
-    in_pswf_schedule_i: bool
-    federal_ownership_pct: float = Field(..., ge=0.0, le=100.0)
-    cmu_triage_tier: CmuTriageTier
+    in_pswf_schedule_i: bool | None = None
+    federal_ownership_pct: float | None = Field(None, ge=0.0, le=100.0)
+    cmu_triage_tier: CmuTriageTier | None = None
+    source_doc_id: str | None = None
+    source_page: int | None = None
 
 
 class FinancialAnnual(_StrictModel):
+    """Statement lines as reported. None means the source does not give the figure."""
+
     soe_id: str = Field(..., pattern=r"^[a-z0-9-]+$")
     fiscal_year: int = Field(..., ge=2015, le=2035)
     period_type: PeriodType
-    revenue_pkr_m: float
-    operating_expenses_pkr_m: float
+    revenue_pkr_m: float | None = None
+    cost_of_sales_pkr_m: float | None = None
+    operating_expenses_pkr_m: float | None = None
     payroll_expense_pkr_m: float | None = None
-    ebitda_pkr_m: float
-    ebit_pkr_m: float
-    finance_cost_pkr_m: float
-    net_profit_pkr_m: float
-    total_assets_pkr_m: float = Field(..., ge=0.0)
-    current_assets_pkr_m: float = Field(..., ge=0.0)
-    cash_equiv_pkr_m: float = Field(..., ge=0.0)
-    total_liabilities_pkr_m: float
-    current_liabilities_pkr_m: float
-    total_debt_pkr_m: float = Field(..., ge=0.0)
-    total_equity_pkr_m: float
-    accumulated_losses_pkr_m: float
-    unfunded_pension_pkr_m: float = Field(..., ge=0.0)
-    audit_opinion: AuditOpinion
+    operating_profit_pkr_m: float | None = None
+    other_expenses_pkr_m: float | None = None
+    other_income_pkr_m: float | None = None
+    ebitda_pkr_m: float | None = None
+    ebit_pkr_m: float | None = None
+    finance_cost_pkr_m: float | None = None
+    profit_before_tax_pkr_m: float | None = None
+    tax_expense_pkr_m: float | None = None
+    net_profit_pkr_m: float | None = None
+    total_assets_pkr_m: float | None = Field(None, ge=0.0)
+    current_assets_pkr_m: float | None = Field(None, ge=0.0)
+    cash_equiv_pkr_m: float | None = Field(None, ge=0.0)
+    total_liabilities_pkr_m: float | None = None
+    current_liabilities_pkr_m: float | None = None
+    total_debt_pkr_m: float | None = Field(None, ge=0.0)
+    total_equity_pkr_m: float | None = None
+    accumulated_profit_pkr_m: float | None = None
+    unfunded_pension_pkr_m: float | None = Field(None, ge=0.0)
+    accrued_interest_pkr_m: float | None = Field(None, ge=0.0)
+    audit_opinion: AuditOpinion | None = None
     data_status: DataStatus
     source_doc_id: str = Field(..., min_length=1)
+    source_page: int | None = None
     source_note: str
+    field_sources: dict[str, str] = Field(default_factory=dict)
 
 
 class FiscalFlow(_StrictModel):
     soe_id: str = Field(..., pattern=r"^[a-z0-9-]+$")
     fiscal_year: int = Field(..., ge=2015, le=2035)
-    subsidy_tds_pkr_m: float = Field(..., ge=0.0)
-    subsidy_commodity_pkr_m: float = Field(..., ge=0.0)
-    subsidy_other_pkr_m: float = Field(..., ge=0.0)
-    grants_pkr_m: float = Field(..., ge=0.0)
-    equity_injection_pkr_m: float = Field(..., ge=0.0)
-    cdl_disbursed_pkr_m: float = Field(..., ge=0.0)
-    guarantee_called_pkr_m: float = Field(..., ge=0.0)
-    dividends_paid_pkr_m: float = Field(..., ge=0.0)
-    taxes_paid_pkr_m: float = Field(..., ge=0.0)
-    cdl_principal_repaid_pkr_m: float = Field(..., ge=0.0)
-    cdl_markup_paid_pkr_m: float = Field(..., ge=0.0)
-    guarantee_fee_paid_pkr_m: float = Field(..., ge=0.0)
-    net_fiscal_support_pkr_m: float
+    period_type: PeriodType
+    subsidies_pkr_m: float | None = None
+    grants_pkr_m: float | None = None
+    equity_injection_pkr_m: float | None = None
+    govt_loans_pkr_m: float | None = None
+    guarantee_called_pkr_m: float | None = None
+    dividends_paid_pkr_m: float | None = None
+    taxes_paid_pkr_m: float | None = None
+    other_tax_contribution_pkr_m: float | None = None
+    markup_accrued_pkr_m: float | None = None
+    cdl_principal_repaid_pkr_m: float | None = None
+    cdl_markup_paid_pkr_m: float | None = None
+    guarantee_fee_paid_pkr_m: float | None = None
+    net_fiscal_support_pkr_m: float | None = None
     data_status: DataStatus
     source_doc_id: str = Field(..., min_length=1)
+    source_page: int | None = None
 
 
 class DebtGuaranteeRecord(_StrictModel):
     facility_id: str = Field(..., min_length=1)
     soe_id: str = Field(..., pattern=r"^[a-z0-9-]+$")
     instrument_type: InstrumentType
-    currency: Currency
-    principal_orig_ccy_m: float = Field(..., ge=0.0)
+    as_of_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    currency: Currency | None = None
+    principal_orig_ccy_m: float | None = Field(None, ge=0.0)
     principal_pkr_m: float = Field(..., ge=0.0)
-    accrued_markup_pkr_m: float = Field(..., ge=0.0)
-    rate_type: RateType
-    effective_rate_pct: float = Field(..., ge=0.0, le=100.0)
-    issue_fy: int = Field(..., ge=1990, le=2035)
-    maturity_year: int = Field(..., ge=2000, le=2075)
-    frdla_risk_weight_pct: float = Field(..., ge=0.0, le=100.0)
-    dmo_credit_band: DmoCreditBand
-    is_in_arrears: bool
-    status: FacilityStatus
+    guarantee_limit_pkr_m: float | None = Field(None, ge=0.0)
+    accrued_markup_pkr_m: float | None = Field(None, ge=0.0)
+    rate_type: RateType | None = None
+    effective_rate_pct: float | None = Field(None, ge=0.0, le=100.0)
+    issue_fy: int | None = Field(None, ge=1990, le=2035)
+    maturity_year: int | None = Field(None, ge=2000, le=2075)
+    frdla_risk_weight_pct: float | None = Field(None, ge=0.0, le=100.0)
+    dmo_credit_band: DmoCreditBand | None = None
+    is_in_arrears: bool | None = None
+    status: FacilityStatus | None = None
     data_status: DataStatus
     source_doc_id: str = Field(..., min_length=1)
+    source_page: int | None = None
+    source_note: str = ""
 
 
 class GovernanceCompliance(_StrictModel):
     soe_id: str = Field(..., pattern=r"^[a-z0-9-]+$")
     fiscal_year: int = Field(..., ge=2015, le=2035)
-    board_size: int = Field(..., ge=0, le=30)
-    independent_directors: int = Field(..., ge=0, le=30)
-    ex_officio_directors: int = Field(..., ge=0, le=30)
-    has_independent_majority: bool
-    sci_published: bool
-    business_plan_3yr_approved: bool
-    pso_agreement_signed: PsoAgreementStatus
-    internal_audit_sec19_20_compliant: bool
-    ifrs_oct2026_compliant: bool
-    cmu_governance_score: float = Field(..., ge=0.0, le=100.0)
+    board_size: int | None = Field(None, ge=0, le=30)
+    independent_directors: int | None = Field(None, ge=0, le=30)
+    ex_officio_directors: int | None = Field(None, ge=0, le=30)
+    has_independent_majority: bool | None = None
+    sci_published: bool | None = None
+    business_plan_3yr_approved: bool | None = None
+    pso_agreement_signed: PsoAgreementStatus | None = None
+    internal_audit_sec19_20_compliant: bool | None = None
+    ifrs_oct2026_compliant: bool | None = None
+    cmu_governance_score: float | None = Field(None, ge=0.0, le=100.0)
     data_status: DataStatus
     source_doc_id: str = Field(..., min_length=1)
 
 
 class MacroFrdlaParams(_StrictModel):
     fiscal_year: int = Field(..., ge=2015, le=2035)
-    nominal_gdp_pkr_b: float = Field(..., gt=0.0)
-    usd_pkr_avg: float = Field(..., gt=0.0)
-    usd_pkr_eop: float = Field(..., gt=0.0)
-    sbp_policy_rate_pct: float = Field(..., ge=0.0, le=100.0)
-    kibor_6m_pct: float = Field(..., ge=0.0, le=100.0)
-    sofr_6m_pct: float = Field(..., ge=0.0, le=50.0)
+    nominal_gdp_pkr_b: float | None = Field(None, gt=0.0)
+    usd_pkr_avg: float | None = Field(None, gt=0.0)
+    usd_pkr_eop: float | None = Field(None, gt=0.0)
+    sbp_policy_rate_pct: float | None = Field(None, ge=0.0, le=100.0)
+    kibor_6m_pct: float | None = Field(None, ge=0.0, le=100.0)
+    sofr_6m_pct: float | None = Field(None, ge=0.0, le=50.0)
     frdla_annual_flow_cap_pct: float = Field(..., gt=0.0, le=100.0)
     frdla_stock_cap_pct: float = Field(..., gt=0.0, le=100.0)
-    public_debt_to_gdp_pct: float = Field(..., gt=0.0, le=300.0)
-    total_new_guarantees_flow_pkr_b: float = Field(..., ge=0.0)
-    total_risk_weighted_guarantee_stock_pkr_b: float = Field(..., ge=0.0)
-    ppp_contingent_exposure_pkr_b: float = Field(..., ge=0.0)
+    total_public_debt_pkr_b: float | None = Field(None, ge=0.0)
+    public_debt_to_gdp_pct: float | None = Field(None, gt=0.0, le=300.0)
+    total_new_guarantees_flow_pkr_b: float | None = Field(None, ge=0.0)
+    total_guarantee_stock_pkr_b: float | None = Field(None, ge=0.0)
+    total_risk_weighted_guarantee_stock_pkr_b: float | None = Field(None, ge=0.0)
+    ppp_contingent_exposure_pkr_b: float | None = Field(None, ge=0.0)
     source_doc_id: str = Field(..., min_length=1)
+    field_sources: dict[str, str] = Field(default_factory=dict)
 
 
 class StatutoryClause(_StrictModel):
@@ -248,10 +277,12 @@ class StatutoryClause(_StrictModel):
     section_ref: str = Field(..., min_length=1)
     title: str = Field(..., min_length=1)
     text: str = Field(..., min_length=1)
-    effective_date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
+    effective_date: str | None = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")
     amendment_note: str | None = None
     trigger_tags: tuple[str, ...]
     precedence_rank: int = Field(..., ge=1)
+    source_doc_id: str | None = None
+    source_page: int | None = None
 
 
 class InternalCircular(_StrictModel):

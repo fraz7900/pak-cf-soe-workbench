@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
+import { formatEffectiveDate } from './Formatters';
 import { BookOpen, Building2, CornerDownLeft, Layers, Lock, Search, X } from 'lucide-react';
 import type { NavRouteId } from '../types/workbench';
 
@@ -14,7 +15,7 @@ interface CommandPaletteProps {
 
 interface PaletteItem {
   readonly id: string;
-  readonly group: 'Navigation' | 'SOEs (25)' | 'Statutes & Internal OMs';
+  readonly group: 'Navigation' | 'SOEs' | 'Statutes & Internal OMs';
   readonly title: string;
   readonly subtitle: string;
   readonly badge: string;
@@ -28,18 +29,18 @@ const NAV_COMMANDS: readonly {
   readonly subtitle: string;
   readonly badge: string;
 }[] = [
-  { id: 'wing_overview', title: 'Wing Overview', subtitle: 'All 25 federal SOEs portfolio ledger & waterfall', badge: 'VIEW' },
-  { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'DISCOs, GENCOs, OGDCL, PPL, PSO, SNGPL, SSGC', badge: 'CF-I' },
-  { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'NHA, Pakistan Railways, PIAHCLA, PNSC, KPT', badge: 'CF-II' },
-  { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'TCP, PASSCO, PSM, USC, Heavy Electrical', badge: 'CF-III' },
-  { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'DFIs, postal, media, investment holding PSEs', badge: 'CF-IV' },
+  { id: 'wing_overview', title: 'Wing Overview', subtitle: 'Federal SOE portfolio ledger & waterfall', badge: 'VIEW' },
+  { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-I' },
+  { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-II' },
+  { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-III' },
+  { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-IV' },
   { id: 'frdla_ledger', title: 'FRDLA Guarantee Ledger', subtitle: '2% flow / 10% stock caps, stress simulator & facility ledger', badge: 'RISK' },
-  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Searchable SOE Act 2023, Oct 2026 IFRS, FRDLA & Internal OMs', badge: 'LAW' },
+  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Page-cited statute & policy clauses and Internal OMs', badge: 'LAW' },
   { id: 'statement_audit', title: 'Statement Audit', subtitle: 'Local CSV/XLSX/PDF financial statement ratio evaluator', badge: 'AUDIT' },
   { id: 'private_vault', title: 'Private Local Vault', subtitle: 'Internal OMs, Excel overlays, custom rules & AES-GCM backup', badge: 'VAULT' },
 ];
 
-function deskToRoute(desk: string): NavRouteId {
+function deskToRoute(desk: string | null): NavRouteId {
   switch (desk) {
     case 'CF-I':
       return 'cf_1';
@@ -122,11 +123,11 @@ export function CommandPalette({
 
     const soeItems: PaletteItem[] = dataset.soes_master.map((s) => ({
       id: `soe-${s.soe_id}`,
-      group: 'SOEs (25)',
+      group: 'SOEs',
       title: `${s.short_name} — ${s.name}`,
-      subtitle: `${s.sector} · ${s.administrative_ministry}`,
-      badge: s.cf_desk,
-      searchText: `${s.short_name} ${s.name} ${s.sector} ${s.cf_desk} ${s.soe_id}`.toLowerCase(),
+      subtitle: s.administrative_ministry ? `${s.sector} · ${s.administrative_ministry}` : s.sector,
+      badge: s.cf_desk ?? 'SOE',
+      searchText: `${s.short_name} ${s.name} ${s.sector} ${s.cf_desk ?? ''} ${s.soe_id}`.toLowerCase(),
       action: () => {
         onSelectSoe(s.soe_id, deskToRoute(s.cf_desk));
         onClose();
@@ -137,7 +138,7 @@ export function CommandPalette({
       id: `clause-${c.clause_id}`,
       group: 'Statutes & Internal OMs',
       title: `${c.section_ref} — ${c.title}`,
-      subtitle: `${c.instrument.replace(/_/g, ' ')} · Effective ${c.effective_date}${c.amendment_note ? ` · ${c.amendment_note}` : ''}`,
+      subtitle: `${c.instrument.replace(/_/g, ' ')} · Effective ${formatEffectiveDate(c.effective_date)}${c.amendment_note ? ` · ${c.amendment_note}` : ''}`,
       badge: c.instrument.replace(/_/g, ' ').slice(0, 12),
       searchText: `${c.section_ref} ${c.title} ${c.instrument} ${c.text} ${c.amendment_note ?? ''} ${c.trigger_tags.join(' ')}`.toLowerCase(),
       action: () => {
@@ -270,7 +271,7 @@ export function CommandPalette({
                 ? item.badge === 'VAULT'
                   ? Lock
                   : Layers
-                : item.group === 'SOEs (25)'
+                : item.group === 'SOEs'
                   ? Building2
                   : BookOpen;
 

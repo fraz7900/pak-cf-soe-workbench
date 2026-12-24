@@ -71,17 +71,14 @@ describe('Orama unified legal search engine', () => {
   it('expands synonyms and boosts internal OMs above baseline statutory clauses', () => {
     const base = loadSeedDataset();
     const index = buildLegalSearchIndex(base.statutory_corpus, [sampleInternalCircular]);
-    expect(index.publicCount).toBeGreaterThanOrEqual(22);
+    expect(index.publicCount).toBe(base.statutory_corpus.length);
     expect(index.internalCount).toBe(1);
 
     const vetoHits = searchLegalCorpus(index, 'veto', { limit: 5 });
     expect(vetoHits.length).toBeGreaterThan(0);
     expect(vetoHits[0]?.sourceLayer).toBe('internal_om');
     expect(vetoHits[0]?.sensitivity).toBe('Restricted');
-    expect(vetoHits.some((h) => h.id === 'SOE-ACT-S22-2-VETO')).toBe(true);
-
-    const ifrsHits = searchLegalCorpus(index, 'ifrs', { limit: 5 });
-    expect(ifrsHits.some((h) => h.citationRef.includes('Paragraph 31'))).toBe(true);
+    expect(vetoHits.some((h) => h.id === 'SOE-ACT-S22-2')).toBe(true);
 
     const ceilingHits = searchLegalCorpus(index, 'ceiling', { limit: 5 });
     expect(ceilingHits.some((h) => h.id.includes('FRDLA'))).toBe(true);
@@ -102,19 +99,21 @@ describe('runAnalystMission (all 4 missions on real Top-25 seed data)', () => {
         soeId: firstSoeId,
         fiscalYear: 2025,
         actionType: 'Sovereign_Guarantee',
-        proposedGuarantee: { amountPkrB: 1500, riskWeightPct: 100 }, // breaches 2% flow cap
+        proposedGuarantee: { amountPkrB: 2000, riskWeightPct: 100 }, // 812.8 + 2000 breaches 2% flow cap
       },
       merged,
     );
     expect(res.missionType).toBe('ecc_summary');
     expect(res.verdict).toBe('NOT_SUPPORTED');
     expect(res.compliance.frdlaEvaluation?.status).toBe('BREACH');
+    // Statements are FY2025; the guarantee position is the latest complete year.
+    expect(res.compliance.frdlaEvaluation?.fiscalYear).toBe(2026);
     expect(res.auditTrail.length).toBeGreaterThanOrEqual(3);
     expect(res.brief.markdown).toContain('FINANCE DIVISION');
     expect(res.brief.tables.length).toBeGreaterThanOrEqual(2);
   });
 
-  it('executes board_brief and triggers ESCALATE_NOMINEE_VETO on reserved item', () => {
+  it('executes board_brief and triggers ESCALATE_SPECIAL_MAJORITY on reserved item', () => {
     const res = runAnalystMission(
       {
         missionType: 'board_brief',
@@ -124,9 +123,9 @@ describe('runAnalystMission (all 4 missions on real Top-25 seed data)', () => {
       },
       merged,
     );
-    expect(res.verdict).toBe('ESCALATE_NOMINEE_VETO');
-    expect(res.compliance.requiresNomineeVetoCheck).toBe(true);
-    expect(res.brief.executiveSummary).toContain('ESCALATE_NOMINEE_VETO');
+    expect(res.verdict).toBe('ESCALATE_SPECIAL_MAJORITY');
+    expect(res.compliance.requiresSpecialMajority).toBe(true);
+    expect(res.brief.executiveSummary).toContain('ESCALATE_SPECIAL_MAJORITY');
   });
 
   it('executes statement_audit with custom uploaded financial statement', () => {
@@ -166,5 +165,24 @@ describe('runAnalystMission (all 4 missions on real Top-25 seed data)', () => {
     expect(res.brief.desk).toBe('CF-I');
     expect(res.legalHits.length).toBeGreaterThan(0);
     expect(res.brief.markdown).toContain('CF-I');
+    expect(res.brief.markdown).toContain('No verified desk assignment exists');
+    expect(res.auditTrail[0]?.inputsSummary).toContain(`SOEs=${merged.soes_master.length}`);
+  });
+
+  it('never reaches a supportive verdict when checks were skipped', () => {
+    for (const soe of merged.soes_master) {
+      const res = runAnalystMission({ missionType: 'statement_audit', soeId: soe.soe_id }, merged);
+      expect(['SUPPORTED', 'CONDITIONALLY_SUPPORTED']).not.toContain(res.verdict);
+    }
+  });
+
+  it('says the entity has no statement rather than reporting a clean result', () => {
+    const res = runAnalystMission(
+      { missionType: 'statement_audit', soeId: firstSoeId, fiscalYear: 2019 },
+      merged,
+    );
+    expect(res.verdict).toBe('NOT_DETERMINED');
+    expect(res.ratios).toBeNull();
+    expect(res.brief.markdown).toContain('no full-year statement for FY2019');
   });
 });

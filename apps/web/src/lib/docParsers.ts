@@ -51,10 +51,13 @@ export interface SpreadsheetParseResult<T> {
   readonly errors: readonly SpreadsheetParseError[];
 }
 
+/** Deliberately artificial round numbers for an entity that does not exist. */
 export const SAMPLE_UPLOAD_STATEMENT_CSV = [
-  'soe_id,fiscal_year,period_type,revenue_pkr_m,operating_expenses_pkr_m,payroll_expense_pkr_m,ebitda_pkr_m,ebit_pkr_m,finance_cost_pkr_m,net_profit_pkr_m,total_assets_pkr_m,current_assets_pkr_m,cash_equiv_pkr_m,total_liabilities_pkr_m,current_liabilities_pkr_m,total_debt_pkr_m,total_equity_pkr_m,accumulated_losses_pkr_m,unfunded_pension_pkr_m,audit_opinion,source_note',
-  'pesco,2026,H1,168400,204850,19200,-24900,-36450,14800,-51250,412600,148900,8200,598400,342100,265400,-185800,-241200,28900,Unaudited,FY2026 H1 management accounts (DISCO unaudited sample)',
+  'soe_id,fiscal_year,period_type,revenue_pkr_m,operating_expenses_pkr_m,payroll_expense_pkr_m,ebitda_pkr_m,ebit_pkr_m,finance_cost_pkr_m,net_profit_pkr_m,total_assets_pkr_m,current_assets_pkr_m,cash_equiv_pkr_m,total_liabilities_pkr_m,current_liabilities_pkr_m,total_debt_pkr_m,total_equity_pkr_m,accumulated_profit_pkr_m,unfunded_pension_pkr_m,audit_opinion,source_note',
+  'example-fictitious-co,2026,H1,1000,1200,,,-200,100,-300,5000,1000,,6000,2000,3000,-1000,-2000,,Unaudited,Fictitious example. Not a real entity.',
 ].join('\n');
+
+const EXAMPLE_SOE_ID = 'example-fictitious-co';
 
 const TABLE_SCHEMAS = {
   financials_annual: FinancialAnnualSchema,
@@ -63,101 +66,43 @@ const TABLE_SCHEMAS = {
   governance_compliance: GovernanceComplianceSchema,
 } as const;
 
-const TEMPLATE_SPECS: Record<
-  OverlaySpreadsheetTable,
-  { readonly sheetName: string; readonly exampleRow: Record<string, string | number | boolean> }
-> = {
-  financials_annual: {
-    sheetName: 'financials_annual',
-    exampleRow: {
-      soe_id: 'pesco',
-      fiscal_year: 2026,
-      period_type: 'FY',
-      revenue_pkr_m: 342000,
-      operating_expenses_pkr_m: 398000,
-      payroll_expense_pkr_m: 38500,
-      ebitda_pkr_m: -34000,
-      ebit_pkr_m: -56000,
-      finance_cost_pkr_m: 26500,
-      net_profit_pkr_m: -82500,
-      total_assets_pkr_m: 425000,
-      current_assets_pkr_m: 155000,
-      cash_equiv_pkr_m: 9100,
-      total_liabilities_pkr_m: 620000,
-      current_liabilities_pkr_m: 358000,
-      total_debt_pkr_m: 274000,
-      total_equity_pkr_m: -195000,
-      accumulated_losses_pkr_m: -268000,
-      unfunded_pension_pkr_m: 31000,
-      audit_opinion: 'Unaudited',
-      data_status: 'internal_overlay',
-      source_doc_id: 'internal_upload_fy26.xlsx',
-      source_note: 'Replace with verified entity figures (all monetary values in PKR millions).',
-    },
-  },
-  fiscal_flows: {
-    sheetName: 'fiscal_flows',
-    exampleRow: {
-      soe_id: 'pesco',
-      fiscal_year: 2026,
-      subsidy_tds_pkr_m: 48000,
-      subsidy_commodity_pkr_m: 0,
-      subsidy_other_pkr_m: 2500,
-      grants_pkr_m: 1200,
-      equity_injection_pkr_m: 0,
-      cdl_disbursed_pkr_m: 15000,
-      guarantee_called_pkr_m: 0,
-      dividends_paid_pkr_m: 0,
-      taxes_paid_pkr_m: 8400,
-      cdl_principal_repaid_pkr_m: 2100,
-      cdl_markup_paid_pkr_m: 3800,
-      guarantee_fee_paid_pkr_m: 450,
-      net_fiscal_support_pkr_m: 51950,
-      data_status: 'internal_overlay',
-      source_doc_id: 'internal_fiscal_flows_fy26.xlsx',
-    },
-  },
-  debt_and_guarantees: {
-    sheetName: 'debt_and_guarantees',
-    exampleRow: {
-      facility_id: 'PESCO-SG-2026-01',
-      soe_id: 'pesco',
-      instrument_type: 'Sovereign_Guarantee',
-      currency: 'PKR',
-      principal_orig_ccy_m: 25000,
-      principal_pkr_m: 25000,
-      accrued_markup_pkr_m: 1850,
-      rate_type: 'KIBOR_Spread',
-      effective_rate_pct: 14.5,
-      issue_fy: 2026,
-      maturity_year: 2031,
-      frdla_risk_weight_pct: 100,
-      dmo_credit_band: 'High',
-      is_in_arrears: false,
-      status: 'Active',
-      data_status: 'internal_overlay',
-      source_doc_id: 'internal_dmo_register_fy26.xlsx',
-    },
-  },
-  governance_compliance: {
-    sheetName: 'governance_compliance',
-    exampleRow: {
-      soe_id: 'pesco',
-      fiscal_year: 2026,
-      board_size: 9,
-      independent_directors: 5,
-      ex_officio_directors: 2,
-      has_independent_majority: true,
-      sci_published: true,
-      business_plan_3yr_approved: true,
-      pso_agreement_signed: 'No',
-      internal_audit_sec19_20_compliant: false,
-      ifrs_oct2026_compliant: false,
-      cmu_governance_score: 54,
-      data_status: 'internal_overlay',
-      source_doc_id: 'internal_cmu_gov_fy26.xlsx',
-    },
-  },
+/** Header columns per table. Only the fictitious entity and the upload status are pre-filled. */
+const TEMPLATE_COLUMNS: Readonly<Record<OverlaySpreadsheetTable, readonly string[]>> = {
+  financials_annual: [
+    'soe_id', 'fiscal_year', 'period_type', 'revenue_pkr_m', 'cost_of_sales_pkr_m',
+    'operating_expenses_pkr_m', 'payroll_expense_pkr_m', 'operating_profit_pkr_m',
+    'other_expenses_pkr_m', 'other_income_pkr_m', 'ebitda_pkr_m', 'ebit_pkr_m',
+    'finance_cost_pkr_m', 'profit_before_tax_pkr_m', 'tax_expense_pkr_m', 'net_profit_pkr_m',
+    'total_assets_pkr_m', 'current_assets_pkr_m', 'cash_equiv_pkr_m', 'total_liabilities_pkr_m',
+    'current_liabilities_pkr_m', 'total_debt_pkr_m', 'total_equity_pkr_m',
+    'accumulated_profit_pkr_m', 'unfunded_pension_pkr_m', 'accrued_interest_pkr_m',
+    'audit_opinion', 'data_status', 'source_doc_id', 'source_page', 'source_note',
+  ],
+  fiscal_flows: [
+    'soe_id', 'fiscal_year', 'period_type', 'subsidies_pkr_m', 'grants_pkr_m',
+    'equity_injection_pkr_m', 'govt_loans_pkr_m', 'guarantee_called_pkr_m',
+    'dividends_paid_pkr_m', 'taxes_paid_pkr_m', 'other_tax_contribution_pkr_m',
+    'markup_accrued_pkr_m', 'cdl_principal_repaid_pkr_m', 'cdl_markup_paid_pkr_m',
+    'guarantee_fee_paid_pkr_m', 'net_fiscal_support_pkr_m', 'data_status', 'source_doc_id',
+    'source_page',
+  ],
+  debt_and_guarantees: [
+    'facility_id', 'soe_id', 'instrument_type', 'as_of_date', 'currency', 'principal_orig_ccy_m',
+    'principal_pkr_m', 'guarantee_limit_pkr_m', 'accrued_markup_pkr_m', 'rate_type',
+    'effective_rate_pct', 'issue_fy', 'maturity_year', 'frdla_risk_weight_pct', 'dmo_credit_band',
+    'is_in_arrears', 'status', 'data_status', 'source_doc_id', 'source_page', 'source_note',
+  ],
+  governance_compliance: [
+    'soe_id', 'fiscal_year', 'board_size', 'independent_directors', 'ex_officio_directors',
+    'has_independent_majority', 'sci_published', 'business_plan_3yr_approved',
+    'pso_agreement_signed', 'internal_audit_sec19_20_compliant', 'ifrs_oct2026_compliant',
+    'cmu_governance_score', 'data_status', 'source_doc_id',
+  ],
+};
+
+const PREFILLED_CELLS: Readonly<Record<string, string>> = {
+  soe_id: EXAMPLE_SOE_ID,
+  data_status: 'internal_overlay',
 };
 
 const BOOLEAN_FIELDS = new Set([
@@ -169,16 +114,20 @@ const BOOLEAN_FIELDS = new Set([
   'ifrs_oct2026_compliant',
 ]);
 
-const NULLABLE_NUMERIC_FIELDS = new Set(['payroll_expense_pkr_m']);
-
 const NUMERIC_FIELDS = new Set([
   'fiscal_year',
   'revenue_pkr_m',
+  'cost_of_sales_pkr_m',
   'operating_expenses_pkr_m',
   'payroll_expense_pkr_m',
+  'operating_profit_pkr_m',
+  'other_expenses_pkr_m',
+  'other_income_pkr_m',
   'ebitda_pkr_m',
   'ebit_pkr_m',
   'finance_cost_pkr_m',
+  'profit_before_tax_pkr_m',
+  'tax_expense_pkr_m',
   'net_profit_pkr_m',
   'total_assets_pkr_m',
   'current_assets_pkr_m',
@@ -187,23 +136,25 @@ const NUMERIC_FIELDS = new Set([
   'current_liabilities_pkr_m',
   'total_debt_pkr_m',
   'total_equity_pkr_m',
-  'accumulated_losses_pkr_m',
+  'accumulated_profit_pkr_m',
   'unfunded_pension_pkr_m',
-  'subsidy_tds_pkr_m',
-  'subsidy_commodity_pkr_m',
-  'subsidy_other_pkr_m',
+  'accrued_interest_pkr_m',
+  'subsidies_pkr_m',
   'grants_pkr_m',
   'equity_injection_pkr_m',
-  'cdl_disbursed_pkr_m',
+  'govt_loans_pkr_m',
   'guarantee_called_pkr_m',
   'dividends_paid_pkr_m',
   'taxes_paid_pkr_m',
+  'other_tax_contribution_pkr_m',
+  'markup_accrued_pkr_m',
   'cdl_principal_repaid_pkr_m',
   'cdl_markup_paid_pkr_m',
   'guarantee_fee_paid_pkr_m',
   'net_fiscal_support_pkr_m',
   'principal_orig_ccy_m',
   'principal_pkr_m',
+  'guarantee_limit_pkr_m',
   'accrued_markup_pkr_m',
   'effective_rate_pct',
   'issue_fy',
@@ -213,7 +164,21 @@ const NUMERIC_FIELDS = new Set([
   'independent_directors',
   'ex_officio_directors',
   'cmu_governance_score',
+  'source_page',
 ]);
+
+/** Columns whose schema accepts null: a blank or missing cell means "not reported". */
+function nullableFields(targetTable: OverlaySpreadsheetTable): ReadonlySet<string> {
+  const shape = TABLE_SCHEMAS[targetTable].shape as Record<
+    string,
+    { safeParse: (value: unknown) => { success: boolean } }
+  >;
+  return new Set(Object.keys(shape).filter((key) => shape[key]?.safeParse(null).success));
+}
+
+function isBlank(value: unknown): boolean {
+  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+}
 
 function coerceBoolean(value: unknown): unknown {
   if (typeof value === 'boolean') return value;
@@ -234,19 +199,26 @@ function coerceBoolean(value: unknown): unknown {
   return value;
 }
 
-function coerceNumber(value: unknown, nullable: boolean): unknown {
-  if (value === null || value === undefined || (typeof value === 'string' && value.trim() === '')) {
-    return nullable ? null : undefined;
-  }
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? value : value;
-  }
+function coerceNumber(value: unknown): unknown {
+  if (isBlank(value)) return undefined;
   if (typeof value === 'string') {
-    const cleaned = value.trim().replace(/,/g, '');
-    const parsed = Number(cleaned);
+    const parsed = Number(value.trim().replace(/,/g, ''));
     return Number.isFinite(parsed) ? parsed : value;
   }
   return value;
+}
+
+/** Excel stores typed dates as serial numbers. */
+function coerceDate(value: unknown): unknown {
+  if (typeof value === 'number') return XLSX.SSF.format('yyyy-mm-dd', value);
+  return typeof value === 'string' ? value.trim() : value;
+}
+
+function coerceCell(key: string, value: unknown): unknown {
+  if (BOOLEAN_FIELDS.has(key)) return coerceBoolean(value);
+  if (NUMERIC_FIELDS.has(key)) return coerceNumber(value);
+  if (key === 'as_of_date') return coerceDate(value);
+  return typeof value === 'string' ? value.trim() : value;
 }
 
 function normalizeRow(
@@ -254,34 +226,24 @@ function normalizeRow(
   filename: string,
   targetTable: OverlaySpreadsheetTable,
 ): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
+  const nullable = nullableFields(targetTable);
+  const out: Record<string, unknown> = Object.fromEntries([...nullable].map((key) => [key, null]));
 
   for (const [rawKey, rawVal] of Object.entries(rawRow)) {
     const key = rawKey.trim();
     if (!key) continue;
-
-    if (BOOLEAN_FIELDS.has(key)) {
-      out[key] = coerceBoolean(rawVal);
-    } else if (NUMERIC_FIELDS.has(key)) {
-      out[key] = coerceNumber(rawVal, NULLABLE_NUMERIC_FIELDS.has(key));
-    } else if (typeof rawVal === 'string') {
-      out[key] = rawVal.trim();
-    } else {
-      out[key] = rawVal;
-    }
+    out[key] = nullable.has(key) && isBlank(rawVal) ? null : coerceCell(key, rawVal);
   }
 
-  if (!out['data_status']) {
-    out['data_status'] = 'internal_overlay';
-  }
-  if (!out['source_doc_id']) {
-    out['source_doc_id'] = filename;
-  }
-  if (targetTable === 'financials_annual' && out['source_note'] === undefined) {
-    out['source_note'] = `Uploaded via ${filename}`;
-  }
-
-  return out;
+  const hasSourceNote = targetTable === 'financials_annual' || targetTable === 'debt_and_guarantees';
+  return {
+    ...out,
+    data_status: out['data_status'] || 'internal_overlay',
+    source_doc_id: out['source_doc_id'] || filename,
+    ...(hasSourceNote && out['source_note'] === undefined
+      ? { source_note: `Uploaded via ${filename}` }
+      : {}),
+  };
 }
 
 function isRowEmpty(row: Record<string, unknown>): boolean {
@@ -369,7 +331,8 @@ export function parseSpreadsheetOverlay<T extends OverlaySpreadsheetTable>(
 ): SpreadsheetParseResult<SpreadsheetRowMap[T]> {
   let workbook: XLSX.WorkBook;
   try {
-    workbook = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+    // raw: keep CSV cells as text so dates and blanks are not reinterpreted.
+    workbook = XLSX.read(new Uint8Array(buffer), { type: 'array', raw: true });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     return {
@@ -424,16 +387,17 @@ export function parseSpreadsheetOverlay<T extends OverlaySpreadsheetTable>(
 }
 
 /**
- * Builds an Excel template workbook with canonical headers and 1 annotated example row.
+ * Builds an Excel template workbook with canonical headers and 1 blank row for the fictitious entity.
  */
 export function buildExcelTemplateWorkbook(targetTable: OverlaySpreadsheetTable): XLSX.WorkBook {
-  const spec = TEMPLATE_SPECS[targetTable];
-  const headers = Object.keys(spec.exampleRow);
-  const sheet = XLSX.utils.json_to_sheet([spec.exampleRow], { header: headers });
+  const headers = [...TEMPLATE_COLUMNS[targetTable]];
+  // Value cells stay blank so that a partly edited row cannot carry a placeholder as a finding.
+  const row = Object.fromEntries(headers.map((h) => [h, PREFILLED_CELLS[h] ?? '']));
+  const sheet = XLSX.utils.json_to_sheet([row], { header: headers });
   sheet['!cols'] = headers.map((h) => ({ wch: Math.max(h.length + 2, 16) }));
 
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, sheet, spec.sheetName);
+  XLSX.utils.book_append_sheet(workbook, sheet, targetTable);
   return workbook;
 }
 
@@ -492,11 +456,11 @@ export function parseUploadedStatementCsv(
   }
 
   const normalized = normalizeRow(firstRow, 'statement_upload.csv', 'financials_annual');
-  if (!normalized['soe_id']) {
-    normalized['soe_id'] = fallbackSoeId;
-  }
 
-  const parsed = FinancialAnnualSchema.safeParse(normalized);
+  const parsed = FinancialAnnualSchema.safeParse({
+    ...normalized,
+    soe_id: normalized['soe_id'] || fallbackSoeId,
+  });
   if (!parsed.success) {
     const msg = parsed.error.issues
       .slice(0, 5)

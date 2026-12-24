@@ -1,0 +1,8242 @@
+{
+ "documents": {
+  "CMU-AAR-FY24": "2_Government_Reports/SOEs_Annual_Report_FY2024.pdf",
+  "CMU-AAR-FY23": "2_Government_Reports/SOEs_Annual_Report_FY2023.pdf",
+  "CMU-AAR-FY25": "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)",
+  "DMO-ADR-FY24": "2_Government_Reports/Annual_Debt_Review_FY24.pdf",
+  "DMO-ADR-FY25": "2_Government_Reports/Annual_Debt_Review_FY25.pdf",
+  "DMO-ADR-FY26": "Finance Division, Annual Debt Review FY-26 (Annual_Debt_Review_FY26.pdf)",
+  "DMO-DB-1HFY26": "Finance Division, Debt Bulletin 1HFY-26 (debt_bulletin_1hy_2026.pdf)",
+  "SBP-FX-ARCHIVE": "4_Market_Data/SBP_exchange_rate_archive_IBF.xls",
+  "SBP-SIR": "4_Market_Data/SBP_interest_rate_structure_sir.pdf",
+  "NYFED-SOFRAI": "https://markets.newyorkfed.org/api/rates/secured/sofrai/search.json"
+ },
+ "conventions": [
+  "Amounts are PKR million in fy2024_report and PKR billion in macro, as printed.",
+  "fy2024_report: a printed dash is null (it may mean 'not broken out', not zero); a blank cell has no year key; a printed 0 is 0.0. The FY2025 file stores dashes as 0.0.",
+  "FY2024-report headers print the governing statute, not the listing form, under incorporation, and 'Un-Audited' where the FY2025 file says 'Annual Unaudited'.",
+  "FY2024-report bank sheets print one 'Operating Profit' line, which is the pre-tax figure; it is stored as profit_before_tax. Non-bank sheets print no operating profit line.",
+  "page is the 1-based PDF page.",
+  "macro lists values that fill gaps. FY2024-FY2026 GDP, debt, ratio and guarantee stock already held in verified_reference.MACRO (FY26 review) stay; other vintages are in restatements."
+ ],
+ "entity_notes_fy2024_report": {
+  "sngpl": "Sheet says accounts are 'Nine Months' (PDF p.378): FY2024 may not be a full year.",
+  "pak-post": "Sheet says 'P/L Only' (PDF p.411) and repeats one balance sheet for FY2022-FY2024.",
+  "ssgc": "Sheet says accounts are 'UnConsolidated' (PDF p.376).",
+  "tcp": "Sheet says accounts are 'Qualified' (PDF p.447).",
+  "piahcla": "Unaudited, pro-rata, period end 31-Dec-2023 (PDF p.416). The FY2023 report sheet (p.134) is Pakistan International Airlines Corporation, before the holding company.",
+  "nbp": "Bank accounts pro-rated; period end 31-Dec-2023 (PDF p.354).",
+  "ztbl": "Bank accounts pro-rated; period end 31-Dec-2023 (PDF p.353).",
+  "passco": "Period end 31-Mar-2024 (PDF p.449)."
+ },
+ "fy2024_report": {
+  "qesco": {
+   "pdf_page": 385,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 157833.0,
+     "2023": 132900.0,
+     "2022": 116898.0
+    },
+    "cost_of_sales": {
+     "2024": 173957.0,
+     "2023": 135319.0,
+     "2022": 120306.0
+    },
+    "gross_profit": {
+     "2024": -16123.0,
+     "2023": -2419.0,
+     "2022": -3408.0
+    },
+    "operating_expenses": {
+     "2024": 107419.0,
+     "2023": 83690.0,
+     "2022": 66706.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 15828.0,
+     "2023": 7738.0,
+     "2022": null
+    },
+    "finance_cost": {
+     "2024": 10662.0,
+     "2023": 8380.0,
+     "2022": 5477.0
+    },
+    "profit_before_tax": {
+     "2024": -118376.0,
+     "2023": -86751.0,
+     "2022": -75590.0
+    },
+    "tax": {
+     "2024": 2076.0,
+     "2023": 1735.0,
+     "2022": 829.0
+    },
+    "net_profit": {
+     "2024": -120452.0,
+     "2023": -88487.0,
+     "2022": -76419.0
+    },
+    "current_assets": {
+     "2024": 164232.0,
+     "2023": 154812.0,
+     "2022": 134262.0
+    },
+    "non_current_assets": {
+     "2024": 124515.0,
+     "2023": 113800.0,
+     "2022": 100902.0
+    },
+    "total_assets": {
+     "2024": 288747.0,
+     "2023": 268612.0,
+     "2022": 235164.0
+    },
+    "share_capital": {
+     "2024": 0.0,
+     "2023": 0.0,
+     "2022": 0.0
+    },
+    "accumulated": {
+     "2024": -722395.0,
+     "2023": -594268.0,
+     "2022": -493413.0
+    },
+    "other_equity": {
+     "2024": 216916.0,
+     "2023": 191735.0,
+     "2022": 155813.0
+    },
+    "total_equity": {
+     "2024": -505480.0,
+     "2023": -402532.0,
+     "2022": -337600.0
+    },
+    "current_liabilities": {
+     "2024": 640295.0,
+     "2023": 540556.0,
+     "2022": 477321.0
+    },
+    "non_current_liabilities": {
+     "2024": 153931.0,
+     "2023": 130589.0,
+     "2022": 95443.0
+    },
+    "total_liabilities": {
+     "2024": 794226.0,
+     "2023": 671145.0,
+     "2022": 572764.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 35525.0,
+     "2023": 38362.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": 24733.0,
+     "2023": 38162.0
+    },
+    "loans_in_year": {
+     "2024": 2207.0,
+     "2023": 6969.0
+    },
+    "total_outflow": {
+     "2024": 62465.0,
+     "2023": 83492.0
+    },
+    "loans_outstanding": {
+     "2024": 28729.0,
+     "2023": 26523.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 35086.0,
+     "2023": 22115.0
+    },
+    "tax_revenue": {
+     "2024": 2076.0,
+     "2023": 1735.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 2440.0,
+     "2023": 2447.0
+    },
+    "total_inflow": {
+     "2024": 39602.0,
+     "2023": 26297.0
+    },
+    "net_flows": {
+     "2024": -22863.0,
+     "2023": -57195.0
+    },
+    "cdl": {
+     "2024": 15441.0,
+     "2023": 13234.0
+    },
+    "foreign_relent": {
+     "2024": 13288.0,
+     "2023": 13288.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 23293.0,
+     "2023": 20800.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 82233.0,
+     "2023": 64791.0
+    }
+   }
+  },
+  "pesco": {
+   "pdf_page": 387,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 327483.0,
+     "2023": 279495.0,
+     "2022": 225243.0
+    },
+    "cost_of_sales": {
+     "2024": 371678.0,
+     "2023": 322564.0,
+     "2022": 292803.0
+    },
+    "gross_profit": {
+     "2024": -44195.0,
+     "2023": -43069.0,
+     "2022": -67560.0
+    },
+    "operating_expenses": {
+     "2024": 55497.0,
+     "2023": 45790.0,
+     "2022": 38175.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 15921.0,
+     "2023": 12483.0,
+     "2022": 7784.0
+    },
+    "finance_cost": {
+     "2024": 922.0,
+     "2023": 1066.0,
+     "2022": 1914.0
+    },
+    "profit_before_tax": {
+     "2024": -84694.0,
+     "2023": -77442.0,
+     "2022": -99866.0
+    },
+    "tax": {
+     "2024": 4029.0,
+     "2023": 3153.0,
+     "2022": 2263.0
+    },
+    "net_profit": {
+     "2024": -88723.0,
+     "2023": -80595.0,
+     "2022": -102128.0
+    },
+    "current_assets": {
+     "2024": 278355.0,
+     "2023": 245854.0,
+     "2022": 238942.0
+    },
+    "non_current_assets": {
+     "2024": 128536.0,
+     "2023": 116013.0,
+     "2022": 101919.0
+    },
+    "total_assets": {
+     "2024": 406891.0,
+     "2023": 361867.0,
+     "2022": 340861.0
+    },
+    "share_capital": {
+     "2024": 0.0,
+     "2023": null,
+     "2022": 0.0
+    },
+    "accumulated": {
+     "2024": -665226.0,
+     "2023": -548913.0,
+     "2022": -452222.0
+    },
+    "other_equity": {
+     "2024": 205821.0,
+     "2023": 130868.0,
+     "2022": 92855.0
+    },
+    "total_equity": {
+     "2024": -459405.0,
+     "2023": -418045.0,
+     "2022": -359367.0
+    },
+    "current_liabilities": {
+     "2024": 626031.0,
+     "2023": 522626.0,
+     "2022": 470269.0
+    },
+    "non_current_liabilities": {
+     "2024": 240265.0,
+     "2023": 257286.0,
+     "2022": 229959.0
+    },
+    "total_liabilities": {
+     "2024": 866296.0,
+     "2023": 779912.0,
+     "2022": 700228.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 20595.0,
+     "2023": 39272.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": 24766.0,
+     "2023": 38012.0
+    },
+    "loans_in_year": {
+     "2024": 1612.0,
+     "2023": 1184.0
+    },
+    "total_outflow": {
+     "2024": 46974.0,
+     "2023": 78468.0
+    },
+    "loans_outstanding": {
+     "2024": 13230.0,
+     "2023": 12735.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 44208.0,
+     "2023": 31936.0
+    },
+    "tax_revenue": {
+     "2024": 4029.0,
+     "2023": 3153.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 916.0,
+     "2023": 1062.0
+    },
+    "total_inflow": {
+     "2024": 49153.0,
+     "2023": 36152.0
+    },
+    "net_flows": {
+     "2024": 2179.0,
+     "2023": -42316.0
+    },
+    "cdl": {
+     "2024": 125.0,
+     "2023": 1242.0
+    },
+    "foreign_relent": {
+     "2024": 13105.0,
+     "2023": 11492.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 4748.0,
+     "2023": 3791.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 172770.0,
+     "2023": 148528.0
+    }
+   }
+  },
+  "sepco": {
+   "pdf_page": 392,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 101179.0,
+     "2023": 83470.0,
+     "2022": 75383.0
+    },
+    "cost_of_sales": {
+     "2024": 106185.0,
+     "2023": 87788.0,
+     "2022": 81094.0
+    },
+    "gross_profit": {
+     "2024": -5006.0,
+     "2023": -4319.0,
+     "2022": -5711.0
+    },
+    "operating_expenses": {
+     "2024": 11224.0,
+     "2023": 15229.0,
+     "2022": 6877.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": 4086.0,
+     "2022": 2411.0
+    },
+    "other_income": {
+     "2024": 1641.0,
+     "2023": 2220.0,
+     "2022": 1903.0
+    },
+    "finance_cost": {
+     "2024": 22367.0,
+     "2023": 9224.0,
+     "2022": 16375.0
+    },
+    "profit_before_tax": {
+     "2024": -36955.0,
+     "2023": -30638.0,
+     "2022": -29473.0
+    },
+    "tax": {
+     "2024": 140.0,
+     "2023": 29.0,
+     "2022": 11.0
+    },
+    "net_profit": {
+     "2024": -37096.0,
+     "2023": -30667.0,
+     "2022": -29484.0
+    },
+    "current_assets": {
+     "2024": 173710.0,
+     "2023": 155187.0,
+     "2022": 117661.0
+    },
+    "non_current_assets": {
+     "2024": 36604.0,
+     "2023": 33777.0,
+     "2022": 31175.0
+    },
+    "total_assets": {
+     "2024": 210314.0,
+     "2023": 188965.0,
+     "2022": 148835.0
+    },
+    "share_capital": {
+     "2024": 0.0,
+     "2023": 0.0,
+     "2022": 0.0
+    },
+    "accumulated": {
+     "2024": -436703.0,
+     "2023": -374601.0,
+     "2022": -322503.0
+    },
+    "other_equity": {
+     "2024": 118160.0,
+     "2023": 102970.0,
+     "2022": 77592.0
+    },
+    "total_equity": {
+     "2024": -318543.0,
+     "2023": -271631.0,
+     "2022": -244911.0
+    },
+    "current_liabilities": {
+     "2024": 443185.0,
+     "2023": 377503.0,
+     "2022": 336679.0
+    },
+    "non_current_liabilities": {
+     "2024": 85672.0,
+     "2023": 83093.0,
+     "2022": 57068.0
+    },
+    "total_liabilities": {
+     "2024": 528856.0,
+     "2023": 460596.0,
+     "2022": 393746.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 25235.0,
+     "2023": 23000.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": 15190.0,
+     "2023": 24500.0
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 40425.0,
+     "2023": 47500.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 8730.0,
+     "2023": 6825.0
+    },
+    "tax_revenue": {
+     "2024": 140.0,
+     "2023": 29.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 91645.0,
+     "2023": 69606.0
+    },
+    "total_inflow": {
+     "2024": 100515.0,
+     "2023": 76459.0
+    },
+    "net_flows": {
+     "2024": 60090.0,
+     "2023": 28959.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "hesco": {
+   "pdf_page": 384,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 163581.0,
+     "2023": 116741.0,
+     "2022": 105527.0
+    },
+    "cost_of_sales": {
+     "2024": 166680.0,
+     "2023": 128215.0,
+     "2022": 114502.0
+    },
+    "gross_profit": {
+     "2024": -3099.0,
+     "2023": -11475.0,
+     "2022": -8976.0
+    },
+    "operating_expenses": {
+     "2024": 19749.0,
+     "2023": 26840.0,
+     "2022": 13287.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": 31303.0
+    },
+    "other_income": {
+     "2024": 4106.0,
+     "2023": 3658.0,
+     "2022": 2779.0
+    },
+    "finance_cost": {
+     "2024": 2399.0,
+     "2023": 2067.0,
+     "2022": 2678.0
+    },
+    "profit_before_tax": {
+     "2024": -21141.0,
+     "2023": -36723.0,
+     "2022": -53465.0
+    },
+    "tax": {
+     "2024": 1052.0,
+     "2023": 956.0,
+     "2022": 944.0
+    },
+    "net_profit": {
+     "2024": -22192.0,
+     "2023": -37680.0,
+     "2022": -54409.0
+    },
+    "current_assets": {
+     "2024": 136104.0,
+     "2023": 123704.0,
+     "2022": 91283.0
+    },
+    "non_current_assets": {
+     "2024": 55951.0,
+     "2023": 48552.0,
+     "2022": 47294.0
+    },
+    "total_assets": {
+     "2024": 192055.0,
+     "2023": 172256.0,
+     "2022": 138577.0
+    },
+    "share_capital": {
+     "2024": 0.0,
+     "2023": 0.0,
+     "2022": 0.0
+    },
+    "accumulated": {
+     "2024": -447043.0,
+     "2023": -264600.0,
+     "2022": -250130.0
+    },
+    "other_equity": {
+     "2024": 165582.0,
+     "2023": 0.0,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": -281460.0,
+     "2023": -264600.0,
+     "2022": -250130.0
+    },
+    "current_liabilities": {
+     "2024": 403136.0,
+     "2023": 370172.0,
+     "2022": 323798.0
+    },
+    "non_current_liabilities": {
+     "2024": 70379.0,
+     "2023": 66684.0,
+     "2022": 64909.0
+    },
+    "total_liabilities": {
+     "2024": 473515.0,
+     "2023": 436856.0,
+     "2022": 388707.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 44337.0,
+     "2023": 34105.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": 1000.0
+    },
+    "loans_in_year": {
+     "2024": 73347.0,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 117683.0,
+     "2023": 35105.0
+    },
+    "loans_outstanding": {
+     "2024": 9325.0,
+     "2023": 9325.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 1052.0,
+     "2023": 956.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 1052.0,
+     "2023": 956.0
+    },
+    "net_flows": {
+     "2024": -116632.0,
+     "2023": -34149.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": 9325.0,
+     "2023": 9325.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 11542.0,
+     "2023": 11542.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 58905.0,
+     "2023": 51178.0
+    }
+   }
+  },
+  "lesco": {
+   "pdf_page": 388,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 657171.0,
+     "2023": 572382.0,
+     "2022": 529862.0
+    },
+    "cost_of_sales": {
+     "2024": 637524.0,
+     "2023": 564429.0,
+     "2022": 505443.0
+    },
+    "gross_profit": {
+     "2024": 19647.0,
+     "2023": 7953.0,
+     "2022": 24419.0
+    },
+    "operating_expenses": {
+     "2024": 63773.0,
+     "2023": 53191.0,
+     "2022": 61804.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 18627.0,
+     "2023": 22610.0,
+     "2022": 13961.0
+    },
+    "finance_cost": {
+     "2024": 881.0,
+     "2023": 1215.0,
+     "2022": 1230.0
+    },
+    "profit_before_tax": {
+     "2024": -26380.0,
+     "2023": -23843.0,
+     "2022": -24654.0
+    },
+    "tax": {
+     "2024": 8215.0,
+     "2023": 6996.0,
+     "2022": 5562.0
+    },
+    "net_profit": {
+     "2024": -34595.0,
+     "2023": -30839.0,
+     "2022": -30216.0
+    },
+    "current_assets": {
+     "2024": 354014.0,
+     "2023": 382965.0,
+     "2022": 409211.0
+    },
+    "non_current_assets": {
+     "2024": 132745.0,
+     "2023": 122819.0,
+     "2022": 108288.0
+    },
+    "total_assets": {
+     "2024": 486758.0,
+     "2023": 505784.0,
+     "2022": 517499.0
+    },
+    "share_capital": {
+     "2024": 103630.0,
+     "2023": 90319.0,
+     "2022": 76726.0
+    },
+    "accumulated": {
+     "2024": -257320.0,
+     "2023": -274274.0,
+     "2022": -199185.0
+    },
+    "other_equity": {
+     "2024": 6738.0,
+     "2023": 6738.0,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": -146952.0,
+     "2023": -177217.0,
+     "2022": -122459.0
+    },
+    "current_liabilities": {
+     "2024": 430624.0,
+     "2023": 398993.0,
+     "2022": 379515.0
+    },
+    "non_current_liabilities": {
+     "2024": 203086.0,
+     "2023": 284008.0,
+     "2022": 260442.0
+    },
+    "total_liabilities": {
+     "2024": 633710.0,
+     "2023": 683001.0,
+     "2022": 639958.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 22817.0,
+     "2023": 63373.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": 13311.0,
+     "2023": 20331.0
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 36128.0,
+     "2023": 83704.0
+    },
+    "loans_outstanding": {
+     "2024": 8047.0,
+     "2023": 8670.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 131372.0,
+     "2023": 99165.0
+    },
+    "tax_revenue": {
+     "2024": 8215.0,
+     "2023": 6996.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 875.0,
+     "2023": 875.0
+    },
+    "total_inflow": {
+     "2024": 140462.0,
+     "2023": 107036.0
+    },
+    "net_flows": {
+     "2024": 104334.0,
+     "2023": 23332.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": 8047.0,
+     "2023": 8670.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 6088.0,
+     "2023": 5812.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 153031.0,
+     "2023": 156324.0
+    }
+   }
+  },
+  "iesco": {
+   "pdf_page": 389,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 88.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 326352.0,
+     "2023": 275324.0,
+     "2022": 239952.0
+    },
+    "cost_of_sales": {
+     "2024": 302698.0,
+     "2023": 241264.0,
+     "2022": 226704.0
+    },
+    "gross_profit": {
+     "2024": 23655.0,
+     "2023": 34060.0,
+     "2022": 13248.0
+    },
+    "operating_expenses": {
+     "2024": 37320.0,
+     "2023": 33269.0,
+     "2022": 29362.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 13427.0,
+     "2023": 8092.0,
+     "2022": 4888.0
+    },
+    "finance_cost": {
+     "2024": 2423.0,
+     "2023": 2359.0,
+     "2022": 2573.0
+    },
+    "profit_before_tax": {
+     "2024": -2662.0,
+     "2023": 6524.0,
+     "2022": -13799.0
+    },
+    "tax": {
+     "2024": 13138.0,
+     "2023": 7190.0,
+     "2022": 2594.0
+    },
+    "net_profit": {
+     "2024": -15800.0,
+     "2023": -666.0,
+     "2022": -16393.0
+    },
+    "current_assets": {
+     "2024": 180758.0,
+     "2023": 160042.0,
+     "2022": 184269.0
+    },
+    "non_current_assets": {
+     "2024": 210273.0,
+     "2023": 178174.0,
+     "2022": 161937.0
+    },
+    "total_assets": {
+     "2024": 391030.0,
+     "2023": 338216.0,
+     "2022": 346205.0
+    },
+    "share_capital": {
+     "2024": 5798.0,
+     "2023": 5798.0,
+     "2022": 5798.0
+    },
+    "accumulated": {
+     "2024": -126975.0,
+     "2023": -92302.0,
+     "2022": -83719.0
+    },
+    "other_equity": {
+     "2024": 118616.0,
+     "2023": 115686.0,
+     "2022": 106962.0
+    },
+    "total_equity": {
+     "2024": -2560.0,
+     "2023": 29182.0,
+     "2022": 29041.0
+    },
+    "current_liabilities": {
+     "2024": 230900.0,
+     "2023": 194036.0,
+     "2022": 225577.0
+    },
+    "non_current_liabilities": {
+     "2024": 162691.0,
+     "2023": 114998.0,
+     "2022": 91587.0
+    },
+    "total_liabilities": {
+     "2024": 393591.0,
+     "2023": 309034.0,
+     "2022": 317164.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 72313.0,
+     "2023": 71500.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": 4787.0,
+     "2023": 10600.0
+    },
+    "loans_in_year": {
+     "2024": 5345.0,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 82445.0,
+     "2023": 82100.0
+    },
+    "loans_outstanding": {
+     "2024": 18511.0,
+     "2023": 13165.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 63420.0,
+     "2023": 45976.0
+    },
+    "tax_revenue": {
+     "2024": 13138.0,
+     "2023": 7190.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 2226.0,
+     "2023": 1745.0
+    },
+    "total_inflow": {
+     "2024": 78785.0,
+     "2023": 54911.0
+    },
+    "net_flows": {
+     "2024": -3661.0,
+     "2023": -27189.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": 18511.0,
+     "2023": 13165.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 12595.0,
+     "2023": 10369.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 99706.0,
+     "2023": 61347.0
+    }
+   }
+  },
+  "wapda": {
+   "pdf_page": 399,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Water Resources",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 73145.0,
+     "2023": 74793.0,
+     "2022": 98711.0
+    },
+    "cost_of_sales": {
+     "2024": 35347.0,
+     "2023": 28911.0,
+     "2022": 26660.0
+    },
+    "gross_profit": {
+     "2024": 37797.0,
+     "2023": 45882.0,
+     "2022": 72051.0
+    },
+    "operating_expenses": {
+     "2024": 3360.0,
+     "2023": 2734.0,
+     "2022": 2234.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": 11198.0
+    },
+    "other_income": {
+     "2024": 53921.0,
+     "2023": 13407.0,
+     "2022": 11059.0
+    },
+    "finance_cost": {
+     "2024": 66151.0,
+     "2023": 49038.0,
+     "2022": 50239.0
+    },
+    "profit_before_tax": {
+     "2024": 22208.0,
+     "2023": 7517.0,
+     "2022": 19439.0
+    },
+    "tax": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "net_profit": {
+     "2024": 22208.0,
+     "2023": 7517.0,
+     "2022": 19439.0
+    },
+    "current_assets": {
+     "2024": 407265.0,
+     "2023": 499949.0,
+     "2022": 466697.0
+    },
+    "non_current_assets": {
+     "2024": 1116093.0,
+     "2023": 929779.0,
+     "2022": 734137.0
+    },
+    "total_assets": {
+     "2024": 1523358.0,
+     "2023": 1429728.0,
+     "2022": 1200835.0
+    },
+    "share_capital": {
+     "2024": 63001.0,
+     "2023": 63000.0,
+     "2022": null
+    },
+    "accumulated": {
+     "2024": 176253.0,
+     "2023": 186947.0,
+     "2022": 185633.0
+    },
+    "other_equity": {
+     "2024": null,
+     "2023": null,
+     "2022": 63001.0
+    },
+    "total_equity": {
+     "2024": 239254.0,
+     "2023": 249947.0,
+     "2022": 248634.0
+    },
+    "current_liabilities": {
+     "2024": 656495.0,
+     "2023": 652540.0,
+     "2022": 490836.0
+    },
+    "non_current_liabilities": {
+     "2024": 627609.0,
+     "2023": 527241.0,
+     "2022": 461365.0
+    },
+    "total_liabilities": {
+     "2024": 1284103.0,
+     "2023": 1179781.0,
+     "2022": 952201.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": 42658.0,
+     "2023": 43901.0
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": 67814.0,
+     "2023": 25532.0
+    },
+    "total_outflow": {
+     "2024": 110472.0,
+     "2023": 69433.0
+    },
+    "loans_outstanding": {
+     "2024": 298192.0,
+     "2023": 232885.0
+    },
+    "guarantees_outstanding": {
+     "2024": 128000.0,
+     "2023": 142000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": null,
+     "2023": null
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 28721.0,
+     "2023": 23160.0
+    },
+    "total_inflow": {
+     "2024": 28721.0,
+     "2023": 23160.0
+    },
+    "net_flows": {
+     "2024": -81751.0,
+     "2023": -46273.0
+    },
+    "cdl": {
+     "2024": 79734.0,
+     "2023": 82241.0
+    },
+    "foreign_relent": {
+     "2024": 218459.0,
+     "2023": 150644.0
+    },
+    "bank_loan": {
+     "2024": 103300.0,
+     "2023": 59447.0
+    },
+    "accrued_interest": {
+     "2024": 7276.0,
+     "2023": 4451.0
+    },
+    "other_loan": {
+     "2024": 217298.0,
+     "2023": 243609.0
+    },
+    "pension": {
+     "2024": 109257.0,
+     "2023": 69558.0
+    }
+   }
+  },
+  "phl": {
+   "pdf_page": 403,
+   "header": {
+    "sector": "Power",
+    "ministry": "M/o Energy (Power Division)",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 205049.0,
+     "2023": 163810.0,
+     "2022": 108873.0
+    },
+    "cost_of_sales": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "gross_profit": {
+     "2024": 205049.0,
+     "2023": 163810.0,
+     "2022": 108873.0
+    },
+    "operating_expenses": {
+     "2024": 19.0,
+     "2023": 19.0,
+     "2022": 18.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 1.0,
+     "2023": 673.0,
+     "2022": 8.0
+    },
+    "other_income": {
+     "2024": 291.0,
+     "2023": 201.0,
+     "2022": 77.0
+    },
+    "finance_cost": {
+     "2024": 205048.0,
+     "2023": 163137.0,
+     "2022": 108865.0
+    },
+    "profit_before_tax": {
+     "2024": 271.0,
+     "2023": 182.0,
+     "2022": 59.0
+    },
+    "tax": {
+     "2024": 84.0,
+     "2023": 53.0,
+     "2022": 17.0
+    },
+    "net_profit": {
+     "2024": 187.0,
+     "2023": 129.0,
+     "2022": 42.0
+    },
+    "current_assets": {
+     "2024": 152832.0,
+     "2023": 288292.0,
+     "2022": 417736.0
+    },
+    "non_current_assets": {
+     "2024": 659651.0,
+     "2023": 683258.0,
+     "2022": 553950.0
+    },
+    "total_assets": {
+     "2024": 812483.0,
+     "2023": 971550.0,
+     "2022": 971686.0
+    },
+    "share_capital": {
+     "2024": 15.0,
+     "2023": 15.0,
+     "2022": 15.0
+    },
+    "accumulated": {
+     "2024": 540.0,
+     "2023": 353.0,
+     "2022": 224.0
+    },
+    "other_equity": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": 555.0,
+     "2023": 368.0,
+     "2022": 239.0
+    },
+    "current_liabilities": {
+     "2024": 152281.0,
+     "2023": 287929.0,
+     "2022": 417504.0
+    },
+    "non_current_liabilities": {
+     "2024": 659646.0,
+     "2023": 683253.0,
+     "2022": 553943.0
+    },
+    "total_liabilities": {
+     "2024": 811928.0,
+     "2023": 971182.0,
+     "2022": 971447.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": 255453.0,
+     "2023": 198810.0
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": 35000.0
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 255453.0,
+     "2023": 233810.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": 683000.0,
+     "2023": 765253.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 84.0,
+     "2023": 53.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 84.0,
+     "2023": 53.0
+    },
+    "net_flows": {
+     "2024": -255369.0,
+     "2023": -233757.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 683253.0,
+     "2023": 765253.0
+    },
+    "accrued_interest": {
+     "2024": 128594.0,
+     "2023": 108215.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "ogdcl": {
+   "pdf_page": 374,
+   "header": {
+    "sector": "Oil & Gas",
+    "ministry": "M/o Energy (Petroleum Division)",
+    "accounts": "Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 75.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 463698.0,
+     "2023": 413594.0,
+     "2022": 335464.0
+    },
+    "cost_of_sales": {
+     "2024": 180385.0,
+     "2023": 143867.0,
+     "2022": 118548.0
+    },
+    "gross_profit": {
+     "2024": 283313.0,
+     "2023": 269727.0,
+     "2022": 216916.0
+    },
+    "operating_expenses": {
+     "2024": 8890.0,
+     "2023": 7251.0,
+     "2022": null
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 28023.0,
+     "2023": 39222.0,
+     "2022": 35074.0
+    },
+    "other_income": {
+     "2024": 54530.0,
+     "2023": 165235.0,
+     "2022": 50680.0
+    },
+    "finance_cost": {
+     "2024": 7143.0,
+     "2023": 4715.0,
+     "2022": null
+    },
+    "profit_before_tax": {
+     "2024": 293787.0,
+     "2023": 383774.0,
+     "2022": 232522.0
+    },
+    "tax": {
+     "2024": 84811.0,
+     "2023": 159154.0,
+     "2022": 98738.0
+    },
+    "net_profit": {
+     "2024": 208976.0,
+     "2023": 224620.0,
+     "2022": 133784.0
+    },
+    "current_assets": {
+     "2024": 1060489.0,
+     "2023": 959118.0,
+     "2022": 778538.0
+    },
+    "non_current_assets": {
+     "2024": 543765.0,
+     "2023": 464947.0,
+     "2022": 351445.0
+    },
+    "total_assets": {
+     "2024": 1604254.0,
+     "2023": 1424065.0,
+     "2022": 1129983.0
+    },
+    "share_capital": {
+     "2024": 43009.0,
+     "2023": 43009.0,
+     "2022": 43009.0
+    },
+    "accumulated": {
+     "2024": 1169166.0,
+     "2023": 1001777.0,
+     "2022": 811509.0
+    },
+    "other_equity": {
+     "2024": 38321.0,
+     "2023": 38112.0,
+     "2022": 20874.0
+    },
+    "total_equity": {
+     "2024": 1250496.0,
+     "2023": 1082898.0,
+     "2022": 875393.0
+    },
+    "current_liabilities": {
+     "2024": 180856.0,
+     "2023": 160964.0,
+     "2022": 139066.0
+    },
+    "non_current_liabilities": {
+     "2024": 172902.0,
+     "2023": 180203.0,
+     "2022": 115525.0
+    },
+    "total_liabilities": {
+     "2024": 353758.0,
+     "2023": 341167.0,
+     "2022": 254590.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 105120.0,
+     "2023": 92000.0
+    },
+    "tax_revenue": {
+     "2024": 84811.0,
+     "2023": 159154.0
+    },
+    "dividend": {
+     "2024": 27891.0,
+     "2023": 26771.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 217822.0,
+     "2023": 277925.0
+    },
+    "net_flows": {
+     "2024": 217822.0,
+     "2023": 277925.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 55576.0,
+     "2023": 42916.0
+    }
+   }
+  },
+  "ppl": {
+   "pdf_page": 375,
+   "header": {
+    "sector": "Oil & Gas",
+    "ministry": "M/o Energy (Petroleum Division)",
+    "accounts": "Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 68.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 291241.0,
+     "2023": 288053.0,
+     "2022": 202199.0
+    },
+    "cost_of_sales": {
+     "2024": 101341.0,
+     "2023": 96153.0,
+     "2022": 70591.0
+    },
+    "gross_profit": {
+     "2024": 189899.0,
+     "2023": 191900.0,
+     "2022": 131608.0
+    },
+    "operating_expenses": {
+     "2024": 19534.0,
+     "2023": 22387.0,
+     "2022": null
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 25964.0,
+     "2023": 20453.0,
+     "2022": 46373.0
+    },
+    "other_income": {
+     "2024": 17527.0,
+     "2023": 17405.0,
+     "2022": 14144.0
+    },
+    "finance_cost": {
+     "2024": 1649.0,
+     "2023": 1552.0,
+     "2022": 1249.0
+    },
+    "profit_before_tax": {
+     "2024": 160279.0,
+     "2023": 164913.0,
+     "2022": 98131.0
+    },
+    "tax": {
+     "2024": 44802.0,
+     "2023": 67690.0,
+     "2022": 44585.0
+    },
+    "net_profit": {
+     "2024": 115477.0,
+     "2023": 97223.0,
+     "2022": 53546.0
+    },
+    "current_assets": {
+     "2024": 710880.0,
+     "2023": 594749.0,
+     "2022": 446840.0
+    },
+    "non_current_assets": {
+     "2024": 202161.0,
+     "2023": 195363.0,
+     "2022": 178105.0
+    },
+    "total_assets": {
+     "2024": 913041.0,
+     "2023": 790111.0,
+     "2022": 624945.0
+    },
+    "share_capital": {
+     "2024": 27210.0,
+     "2023": 27210.0,
+     "2022": 27210.0
+    },
+    "accumulated": {
+     "2024": null,
+     "2023": null,
+     "2022": 407665.0
+    },
+    "other_equity": {
+     "2024": 613522.0,
+     "2023": 513538.0,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": 640732.0,
+     "2023": 540747.0,
+     "2022": 434875.0
+    },
+    "current_liabilities": {
+     "2024": 200083.0,
+     "2023": 177758.0,
+     "2022": 125312.0
+    },
+    "non_current_liabilities": {
+     "2024": 72226.0,
+     "2023": 71605.0,
+     "2022": 64759.0
+    },
+    "total_liabilities": {
+     "2024": 272309.0,
+     "2023": 249364.0,
+     "2022": 190070.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 84170.0,
+     "2023": 84000.0
+    },
+    "tax_revenue": {
+     "2024": 44802.0,
+     "2023": 67690.0
+    },
+    "dividend": {
+     "2024": 9184.0,
+     "2023": 2755.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 138156.0,
+     "2023": 154445.0
+    },
+    "net_flows": {
+     "2024": 138156.0,
+     "2023": 154445.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 1266.0,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": 1128.0
+    },
+    "pension": {
+     "2024": 7374.0,
+     "2023": 6194.0
+    }
+   }
+  },
+  "pso": {
+   "pdf_page": 377,
+   "header": {
+    "sector": "Oil & Gas",
+    "ministry": "M/o Energy (Petroleum Division)",
+    "accounts": "Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 50.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 3742082.0,
+     "2023": 3539155.0,
+     "2022": 2541730.0
+    },
+    "cost_of_sales": {
+     "2024": 3630188.0,
+     "2023": 3454750.0,
+     "2022": 2363603.0
+    },
+    "gross_profit": {
+     "2024": 111894.0,
+     "2023": 84406.0,
+     "2022": 178127.0
+    },
+    "operating_expenses": {
+     "2024": 27176.0,
+     "2023": 22478.0,
+     "2022": 22869.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 10517.0,
+     "2023": 4515.0,
+     "2022": 14773.0
+    },
+    "other_income": {
+     "2024": 29935.0,
+     "2023": 15927.0,
+     "2022": 26038.0
+    },
+    "finance_cost": {
+     "2024": 55968.0,
+     "2023": 43410.0,
+     "2022": 5963.0
+    },
+    "profit_before_tax": {
+     "2024": 48169.0,
+     "2023": 29929.0,
+     "2022": 160561.0
+    },
+    "tax": {
+     "2024": 28518.0,
+     "2023": 20113.0,
+     "2022": 64838.0
+    },
+    "net_profit": {
+     "2024": 19650.0,
+     "2023": 9816.0,
+     "2022": 95723.0
+    },
+    "current_assets": {
+     "2024": 978777.0,
+     "2023": 989384.0,
+     "2022": 894687.0
+    },
+    "non_current_assets": {
+     "2024": 84742.0,
+     "2023": 78070.0,
+     "2022": 72000.0
+    },
+    "total_assets": {
+     "2024": 1063519.0,
+     "2023": 1067454.0,
+     "2022": 966687.0
+    },
+    "share_capital": {
+     "2024": 4695.0,
+     "2023": 4695.0,
+     "2022": 4695.0
+    },
+    "accumulated": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_equity": {
+     "2024": 246338.0,
+     "2023": 227649.0,
+     "2022": 222649.0
+    },
+    "total_equity": {
+     "2024": 251033.0,
+     "2023": 232344.0,
+     "2022": 227343.0
+    },
+    "current_liabilities": {
+     "2024": 790980.0,
+     "2023": 813849.0,
+     "2022": 722068.0
+    },
+    "non_current_liabilities": {
+     "2024": 21507.0,
+     "2023": 21260.0,
+     "2022": 17276.0
+    },
+    "total_liabilities": {
+     "2024": 812487.0,
+     "2023": 835110.0,
+     "2022": 739344.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": 30000.0,
+     "2023": 100000.0
+    },
+    "other_tax": {
+     "2024": 281080.0,
+     "2023": 255000.0
+    },
+    "tax_revenue": {
+     "2024": 28518.0,
+     "2023": 20113.0
+    },
+    "dividend": {
+     "2024": 791.0,
+     "2023": 1055.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 310389.0,
+     "2023": 276168.0
+    },
+    "net_flows": {
+     "2024": 310389.0,
+     "2023": 276168.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 428997.0,
+     "2023": 452540.0
+    },
+    "accrued_interest": {
+     "2024": 5425.0,
+     "2023": 12000.0
+    },
+    "other_loan": {
+     "2024": 7808.0,
+     "2023": 6744.0
+    },
+    "pension": {
+     "2024": 10077.0,
+     "2023": 11803.0
+    }
+   }
+  },
+  "sngpl": {
+   "pdf_page": 378,
+   "header": {
+    "sector": "Oil & Gas",
+    "ministry": "M/o Energy (Petroleum Division)",
+    "accounts": "Nine Months",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 46.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 1233544.0,
+     "2023": 1459044.0,
+     "2022": 1293677.0
+    },
+    "cost_of_sales": {
+     "2024": 1096400.0,
+     "2023": 1331585.0,
+     "2022": 1208156.0
+    },
+    "gross_profit": {
+     "2024": 137144.0,
+     "2023": 127458.0,
+     "2022": 85522.0
+    },
+    "operating_expenses": {
+     "2024": 18466.0,
+     "2023": 21431.0,
+     "2022": 31634.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": 6022.0,
+     "2022": 2539.0
+    },
+    "other_income": {
+     "2024": 31547.0,
+     "2023": 36288.0,
+     "2022": 21452.0
+    },
+    "finance_cost": {
+     "2024": 131212.0,
+     "2023": 120521.0,
+     "2022": 57296.0
+    },
+    "profit_before_tax": {
+     "2024": 19012.0,
+     "2023": 15772.0,
+     "2022": 15504.0
+    },
+    "tax": {
+     "2024": 8289.0,
+     "2023": 5208.0,
+     "2022": 5137.0
+    },
+    "net_profit": {
+     "2024": 10724.0,
+     "2023": 10564.0,
+     "2022": 10366.0
+    },
+    "current_assets": {
+     "2024": 1671487.0,
+     "2023": 1400048.0,
+     "2022": 1006499.0
+    },
+    "non_current_assets": {
+     "2024": 304147.0,
+     "2023": 284667.0,
+     "2022": 261608.0
+    },
+    "total_assets": {
+     "2024": 1975634.0,
+     "2023": 1684716.0,
+     "2022": 1268107.0
+    },
+    "share_capital": {
+     "2024": 6342.0,
+     "2023": 6342.0,
+     "2022": 6342.0
+    },
+    "accumulated": {
+     "2024": 49016.0,
+     "2023": 39243.0,
+     "2022": 33306.0
+    },
+    "other_equity": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": 55358.0,
+     "2023": 45585.0,
+     "2022": 39648.0
+    },
+    "current_liabilities": {
+     "2024": 1713200.0,
+     "2023": 1438456.0,
+     "2022": 1028762.0
+    },
+    "non_current_liabilities": {
+     "2024": 207076.0,
+     "2023": 200674.0,
+     "2022": 199697.0
+    },
+    "total_liabilities": {
+     "2024": 1920276.0,
+     "2023": 1639130.0,
+     "2022": 1228459.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 243677.0,
+     "2023": 377514.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 243677.0,
+     "2023": 377514.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": 63000.0,
+     "2023": 69000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": 178447.0
+    },
+    "tax_revenue": {
+     "2024": 8289.0,
+     "2023": 5208.0
+    },
+    "dividend": {
+     "2023": 1507.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 8289.0,
+     "2023": 185163.0
+    },
+    "net_flows": {
+     "2024": -235389.0,
+     "2023": -192351.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 164961.0,
+     "2023": 144312.0
+    },
+    "accrued_interest": {
+     "2024": 365002.0,
+     "2023": 261113.0
+    },
+    "other_loan": {
+     "2024": 28960.0,
+     "2023": 31100.0
+    },
+    "pension": {
+     "2024": 16998.0,
+     "2023": 14613.0
+    }
+   }
+  },
+  "ssgc": {
+   "pdf_page": 376,
+   "header": {
+    "sector": "Oil & Gas",
+    "ministry": "M/o Energy (Petroleum Division)",
+    "accounts": "UnConsolidated",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 53.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 466652.0,
+     "2023": 449501.0,
+     "2022": 375559.0
+    },
+    "cost_of_sales": {
+     "2024": 452707.0,
+     "2023": 423301.0,
+     "2022": 367841.0
+    },
+    "gross_profit": {
+     "2024": 13945.0,
+     "2023": 26200.0,
+     "2022": 7719.0
+    },
+    "operating_expenses": {
+     "2024": 7525.0,
+     "2023": 40823.0,
+     "2022": 27793.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 26482.0,
+     "2023": 1908.0,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 40095.0,
+     "2023": 23559.0,
+     "2022": 17630.0
+    },
+    "finance_cost": {
+     "2024": 13468.0,
+     "2023": 8619.0,
+     "2022": 5196.0
+    },
+    "profit_before_tax": {
+     "2024": 6566.0,
+     "2023": -1591.0,
+     "2022": -7641.0
+    },
+    "tax": {
+     "2024": 3801.0,
+     "2023": 10.0,
+     "2022": 3771.0
+    },
+    "net_profit": {
+     "2024": 2765.0,
+     "2023": -1601.0,
+     "2022": -11412.0
+    },
+    "current_assets": {
+     "2024": 968126.0,
+     "2023": 867617.0,
+     "2022": 615817.0
+    },
+    "non_current_assets": {
+     "2024": 214503.0,
+     "2023": 197997.0,
+     "2022": 181906.0
+    },
+    "total_assets": {
+     "2024": 1182630.0,
+     "2023": 1065614.0,
+     "2022": 797724.0
+    },
+    "share_capital": {
+     "2024": 8809.0,
+     "2023": 8809.0,
+     "2022": 8809.0
+    },
+    "accumulated": {
+     "2024": -73590.0,
+     "2023": -76355.0,
+     "2022": -72422.0
+    },
+    "other_equity": {
+     "2024": 64963.0,
+     "2023": 64858.0,
+     "2022": 60038.0
+    },
+    "total_equity": {
+     "2024": 182.0,
+     "2023": -2688.0,
+     "2022": -3574.0
+    },
+    "current_liabilities": {
+     "2024": 1088938.0,
+     "2023": 986790.0,
+     "2022": 733126.0
+    },
+    "non_current_liabilities": {
+     "2024": 93509.0,
+     "2023": 81512.0,
+     "2022": 68173.0
+    },
+    "total_liabilities": {
+     "2024": 1182448.0,
+     "2023": 1068302.0,
+     "2022": 801299.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 69831.0,
+     "2023": 85252.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 69831.0,
+     "2023": 85252.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": 12000.0,
+     "2023": 16000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 3801.0,
+     "2023": 10.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 3801.0,
+     "2023": 10.0
+    },
+    "net_flows": {
+     "2024": -66030.0,
+     "2023": -85242.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 42541.0,
+     "2023": 32189.0
+    },
+    "accrued_interest": {
+     "2024": 19147.0,
+     "2023": 19502.0
+    },
+    "other_loan": {
+     "2024": 37857.0,
+     "2023": 34162.0
+    },
+    "pension": {
+     "2024": 8380.0,
+     "2023": 7472.0
+    }
+   }
+  },
+  "nha": {
+   "pdf_page": 418,
+   "header": {
+    "sector": "Infrastructure, Transport & ITC",
+    "ministry": "M/o Communication",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 54151.0,
+     "2023": 53849.0,
+     "2022": 60729.0
+    },
+    "cost_of_sales": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "gross_profit": {
+     "2024": 54151.0,
+     "2023": 53849.0,
+     "2022": 60729.0
+    },
+    "operating_expenses": {
+     "2024": 209338.0,
+     "2023": 208352.0,
+     "2022": 21095.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 14140.0,
+     "2023": 129258.0,
+     "2022": 220523.0
+    },
+    "other_income": {
+     "2024": 30153.0,
+     "2023": 24536.0,
+     "2022": 13278.0
+    },
+    "finance_cost": {
+     "2024": 155355.0,
+     "2023": 153161.0,
+     "2022": 70.0
+    },
+    "profit_before_tax": {
+     "2024": -294528.0,
+     "2023": -412386.0,
+     "2022": -167681.0
+    },
+    "tax": {
+     "2024": 1056.0,
+     "2023": 1068.0,
+     "2022": 882.0
+    },
+    "net_profit": {
+     "2024": -295583.0,
+     "2023": -413454.0,
+     "2022": -168563.0
+    },
+    "current_assets": {
+     "2024": 199735.0,
+     "2023": 219815.0,
+     "2022": 213715.0
+    },
+    "non_current_assets": {
+     "2024": 5610139.0,
+     "2023": 5620348.0,
+     "2022": 5675891.0
+    },
+    "total_assets": {
+     "2024": 5809875.0,
+     "2023": 5840163.0,
+     "2022": 5889606.0
+    },
+    "share_capital": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "accumulated": {
+     "2024": -1798188.0,
+     "2023": -1552884.0,
+     "2022": -1186947.0
+    },
+    "other_equity": {
+     "2024": 4070520.0,
+     "2023": 4120799.0,
+     "2022": 4176233.0
+    },
+    "total_equity": {
+     "2024": 2272332.0,
+     "2023": 2567915.0,
+     "2022": 2989286.0
+    },
+    "current_liabilities": {
+     "2024": 1821435.0,
+     "2023": 1615481.0,
+     "2022": 1306394.0
+    },
+    "non_current_liabilities": {
+     "2024": 1716108.0,
+     "2023": 1656767.0,
+     "2022": 1593926.0
+    },
+    "total_liabilities": {
+     "2024": 3537543.0,
+     "2023": 3272248.0,
+     "2022": 2900321.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": 11837.0,
+     "2023": 12000.0
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": 88643.0,
+     "2023": 91800.0
+    },
+    "total_outflow": {
+     "2024": 100480.0,
+     "2023": 103800.0
+    },
+    "loans_outstanding": {
+     "2024": 2182936.0,
+     "2023": 2094293.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 1056.0,
+     "2023": 1068.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 26242.0,
+     "2023": 20118.0
+    },
+    "total_inflow": {
+     "2024": 27298.0,
+     "2023": 21186.0
+    },
+    "net_flows": {
+     "2024": -73182.0,
+     "2023": -82614.0
+    },
+    "cdl": {
+     "2024": 1316771.0,
+     "2023": 1243424.0
+    },
+    "foreign_relent": {
+     "2024": 866165.0,
+     "2023": 850869.0
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 1242754.0,
+     "2023": 1061319.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 8671.0,
+     "2023": 8671.0
+    }
+   }
+  },
+  "pak-railways": {
+   "pdf_page": 413,
+   "header": {
+    "sector": "Infrastructure, Transport & ITC",
+    "ministry": "M/o Railways",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 88792.0,
+     "2023": 63286.0,
+     "2022": 60092.0
+    },
+    "cost_of_sales": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "gross_profit": {
+     "2024": 88792.0,
+     "2023": 63286.0,
+     "2022": 60092.0
+    },
+    "operating_expenses": {
+     "2024": 88380.0,
+     "2023": 74413.0,
+     "2022": 67699.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 50670.0,
+     "2023": 37407.0,
+     "2022": 39438.0
+    },
+    "other_income": {
+     "2024": 9.0,
+     "2023": null,
+     "2022": 2.0
+    },
+    "finance_cost": {
+     "2024": 1125.0,
+     "2023": null,
+     "2022": 443.0
+    },
+    "profit_before_tax": {
+     "2024": -51375.0,
+     "2023": -48534.0,
+     "2022": -47486.0
+    },
+    "tax": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "net_profit": {
+     "2024": -51375.0,
+     "2023": -48534.0,
+     "2022": -47486.0
+    },
+    "current_assets": {
+     "2024": 93884.0,
+     "2023": 88621.0,
+     "2022": 80578.0
+    },
+    "non_current_assets": {
+     "2024": 374656.0,
+     "2023": 353230.0,
+     "2022": 328915.0
+    },
+    "total_assets": {
+     "2024": 468540.0,
+     "2023": 441851.0,
+     "2022": 409493.0
+    },
+    "share_capital": {
+     "2024": 347391.0,
+     "2023": 314739.0,
+     "2022": 289433.0
+    },
+    "accumulated": {
+     "2024": -6888.0,
+     "2023": -37834.0,
+     "2022": -42099.0
+    },
+    "other_equity": {
+     "2024": 26053.0,
+     "2023": 57293.0,
+     "2022": 57989.0
+    },
+    "total_equity": {
+     "2024": 366556.0,
+     "2023": 334198.0,
+     "2022": 305322.0
+    },
+    "current_liabilities": {
+     "2024": 19999.0,
+     "2023": 26722.0,
+     "2022": 24497.0
+    },
+    "non_current_liabilities": {
+     "2024": 81985.0,
+     "2023": 80930.0,
+     "2022": 79673.0
+    },
+    "total_liabilities": {
+     "2024": 101984.0,
+     "2023": 107653.0,
+     "2022": 104170.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": 51375.0,
+     "2023": 47500.0
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 51375.0,
+     "2023": 47500.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": null,
+     "2023": null
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": null,
+     "2023": null
+    },
+    "net_flows": {
+     "2024": -51375.0,
+     "2023": -47500.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "piahcla": {
+   "pdf_page": 416,
+   "header": {
+    "sector": "Infrastructure, Transport & ITC",
+    "ministry": "Aviation Division",
+    "accounts": "Un-Audited/ ProRata",
+    "reporting_period_end": "31-Dec-2023",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 85.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 244665.0,
+     "2023": 237883.0,
+     "2022": 178552.0
+    },
+    "cost_of_sales": {
+     "2024": 211187.0,
+     "2023": 219256.0,
+     "2022": 179307.0
+    },
+    "gross_profit": {
+     "2024": 33478.0,
+     "2023": 18627.0,
+     "2022": -755.0
+    },
+    "operating_expenses": {
+     "2024": 24655.0,
+     "2023": 20577.0,
+     "2022": 19264.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 14070.0,
+     "2023": 25959.0,
+     "2022": 33536.0
+    },
+    "other_income": {
+     "2024": 4651.0,
+     "2023": 6817.0,
+     "2022": 4387.0
+    },
+    "finance_cost": {
+     "2024": 70622.0,
+     "2023": 79429.0,
+     "2022": 51718.0
+    },
+    "profit_before_tax": {
+     "2024": -71219.0,
+     "2023": -100521.0,
+     "2022": -100886.0
+    },
+    "tax": {
+     "2024": 2375.0,
+     "2023": 3010.0,
+     "2022": -3355.0
+    },
+    "net_profit": {
+     "2024": -73594.0,
+     "2023": -103531.0,
+     "2022": -97531.0
+    },
+    "current_assets": {
+     "2024": 61269.0,
+     "2023": 49159.0,
+     "2022": 54252.0
+    },
+    "non_current_assets": {
+     "2024": 328244.0,
+     "2023": 116998.0,
+     "2022": 267013.0
+    },
+    "total_assets": {
+     "2024": 389513.0,
+     "2023": 166157.0,
+     "2022": 321265.0
+    },
+    "share_capital": {
+     "2024": 52345.0,
+     "2023": 52345.0,
+     "2022": 52345.0
+    },
+    "accumulated": {
+     "2024": -785610.0,
+     "2023": -760780.0,
+     "2022": -652133.0
+    },
+    "other_equity": {
+     "2024": 142824.0,
+     "2023": 19191.0,
+     "2022": 109792.0
+    },
+    "total_equity": {
+     "2024": -590441.0,
+     "2023": -689245.0,
+     "2022": -489996.0
+    },
+    "current_liabilities": {
+     "2024": 432527.0,
+     "2023": 488619.0,
+     "2022": 386921.0
+    },
+    "non_current_liabilities": {
+     "2024": 547427.0,
+     "2023": 366783.0,
+     "2022": 424340.0
+    },
+    "total_liabilities": {
+     "2024": 979954.0,
+     "2023": 855402.0,
+     "2022": 811261.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": 7000.0,
+     "2023": 15000.0
+    },
+    "total_outflow": {
+     "2024": 7000.0,
+     "2023": 15000.0
+    },
+    "loans_outstanding": {
+     "2024": 168000.0,
+     "2023": 161000.0
+    },
+    "guarantees_outstanding": {
+     "2024": 247000.0,
+     "2023": 224000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 2375.0,
+     "2023": 3010.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 3078.0,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 5453.0,
+     "2023": 3010.0
+    },
+    "net_flows": {
+     "2024": -1547.0,
+     "2023": -11990.0
+    },
+    "cdl": {
+     "2024": 168000.0,
+     "2023": 161000.0
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 420920.0,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": 85458.0,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": 23861.0,
+     "2023": null
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "pnsc": {
+   "pdf_page": 417,
+   "header": {
+    "sector": "Infrastructure, Transport & ITC",
+    "ministry": "M/o Maritime Affairs",
+    "accounts": "Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 88.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 46076.0,
+     "2023": 54771.0,
+     "2022": 27714.0
+    },
+    "cost_of_sales": {
+     "2024": 27428.0,
+     "2023": 27578.0,
+     "2022": 19713.0
+    },
+    "gross_profit": {
+     "2024": 18647.0,
+     "2023": 27193.0,
+     "2022": 8001.0
+    },
+    "operating_expenses": {
+     "2024": 2177.0,
+     "2023": 2732.0,
+     "2022": 1217.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 752.0,
+     "2023": 449.0,
+     "2022": 1353.0
+    },
+    "other_income": {
+     "2024": 6990.0,
+     "2023": 9274.0,
+     "2022": 1396.0
+    },
+    "finance_cost": {
+     "2024": 1015.0,
+     "2023": 1411.0,
+     "2022": 531.0
+    },
+    "profit_before_tax": {
+     "2024": 21694.0,
+     "2023": 31875.0,
+     "2022": 6297.0
+    },
+    "tax": {
+     "2024": 1512.0,
+     "2023": 1882.0,
+     "2022": 647.0
+    },
+    "net_profit": {
+     "2024": 20182.0,
+     "2023": 29993.0,
+     "2022": 5650.0
+    },
+    "current_assets": {
+     "2024": 58577.0,
+     "2023": 45784.0,
+     "2022": 22487.0
+    },
+    "non_current_assets": {
+     "2024": 41317.0,
+     "2023": 40206.0,
+     "2022": 30909.0
+    },
+    "total_assets": {
+     "2024": 99894.0,
+     "2023": 85990.0,
+     "2022": 53396.0
+    },
+    "share_capital": {
+     "2024": 1321.0,
+     "2023": 1321.0,
+     "2022": 1321.0
+    },
+    "accumulated": {
+     "2024": 85081.0,
+     "2023": 68198.0,
+     "2022": 39429.0
+    },
+    "other_equity": {
+     "2024": 1926.0,
+     "2023": 1561.0,
+     "2022": 1634.0
+    },
+    "total_equity": {
+     "2024": 88328.0,
+     "2023": 71080.0,
+     "2022": 42383.0
+    },
+    "current_liabilities": {
+     "2024": 8473.0,
+     "2023": 11260.0,
+     "2022": 6648.0
+    },
+    "non_current_liabilities": {
+     "2024": 3093.0,
+     "2023": 3650.0,
+     "2022": 4365.0
+    },
+    "total_liabilities": {
+     "2024": 11566.0,
+     "2023": 14910.0,
+     "2022": 11013.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 1512.0,
+     "2023": 1882.0
+    },
+    "dividend": {
+     "2024": 2891.0,
+     "2023": 1156.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 4403.0,
+     "2023": 3038.0
+    },
+    "net_flows": {
+     "2024": 4403.0,
+     "2023": 3038.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 2821.0,
+     "2023": 7244.0
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": 15.0,
+     "2023": 98.0
+    },
+    "pension": {
+     "2024": 1129.0,
+     "2023": 740.0
+    }
+   }
+  },
+  "tcp": {
+   "pdf_page": 447,
+   "header": {
+    "sector": "Trading & Marketing",
+    "ministry": "M/o Commerce",
+    "accounts": "Qualified",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 481.0,
+     "2023": 3103.0,
+     "2022": 1490.0
+    },
+    "cost_of_sales": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "gross_profit": {
+     "2024": 481.0,
+     "2023": 3103.0,
+     "2022": 1490.0
+    },
+    "operating_expenses": {
+     "2024": 1450.0,
+     "2023": 1590.0,
+     "2022": 1047.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 5385.0,
+     "2023": 4553.0,
+     "2022": 2980.0
+    },
+    "finance_cost": {
+     "2024": 4.0,
+     "2023": 2.0,
+     "2022": null
+    },
+    "profit_before_tax": {
+     "2024": 4412.0,
+     "2023": 6064.0,
+     "2022": 3422.0
+    },
+    "tax": {
+     "2024": 1811.0,
+     "2023": 2081.0,
+     "2022": 1072.0
+    },
+    "net_profit": {
+     "2024": 2601.0,
+     "2023": 3983.0,
+     "2022": 2350.0
+    },
+    "current_assets": {
+     "2024": 312071.0,
+     "2023": 281038.0,
+     "2022": 206789.0
+    },
+    "non_current_assets": {
+     "2024": 57245.0,
+     "2023": 11007.0,
+     "2022": 10739.0
+    },
+    "total_assets": {
+     "2024": 369316.0,
+     "2023": 292045.0,
+     "2022": 217528.0
+    },
+    "share_capital": {
+     "2024": 1000.0,
+     "2023": 1000.0,
+     "2022": 1000.0
+    },
+    "accumulated": {
+     "2024": 23100.0,
+     "2023": 20501.0,
+     "2022": 16910.0
+    },
+    "other_equity": {
+     "2024": 45740.0,
+     "2023": null,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": 69840.0,
+     "2023": 21501.0,
+     "2022": 17910.0
+    },
+    "current_liabilities": {
+     "2024": 299284.0,
+     "2023": 270364.0,
+     "2022": 199510.0
+    },
+    "non_current_liabilities": {
+     "2024": 192.0,
+     "2023": 180.0,
+     "2022": 108.0
+    },
+    "total_liabilities": {
+     "2024": 299476.0,
+     "2023": 270544.0,
+     "2022": 199618.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 13818.0,
+     "2023": 1599.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 13818.0,
+     "2023": 1599.0
+    },
+    "loans_outstanding": {
+     "2024": 388.0,
+     "2023": 388.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 1811.0,
+     "2023": 2081.0
+    },
+    "dividend": {
+     "2024": 10.0,
+     "2023": 390.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 1821.0,
+     "2023": 2471.0
+    },
+    "net_flows": {
+     "2024": -11997.0,
+     "2023": 872.0
+    },
+    "cdl": {
+     "2024": 388.0,
+     "2023": 388.0
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 281225.0,
+     "2023": 252393.0
+    },
+    "accrued_interest": {
+     "2024": 15525.0,
+     "2023": 14844.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 153.0,
+     "2023": 133.0
+    }
+   }
+  },
+  "passco": {
+   "pdf_page": 449,
+   "header": {
+    "sector": "Trading & Marketing",
+    "ministry": "M/o National Food Security & Research",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "31-Mar-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 25.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 254948.0,
+     "2023": 312517.0,
+     "2022": 84342.0
+    },
+    "cost_of_sales": {
+     "2024": 157097.0,
+     "2023": 264089.0,
+     "2022": 70634.0
+    },
+    "gross_profit": {
+     "2024": 97851.0,
+     "2023": 48428.0,
+     "2022": 13708.0
+    },
+    "operating_expenses": {
+     "2024": 10456.0,
+     "2023": 8699.0,
+     "2022": 8228.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 2414.0,
+     "2023": 2009.0,
+     "2022": 1532.0
+    },
+    "other_income": {
+     "2024": 1189.0,
+     "2023": 1350.0,
+     "2022": 5210.0
+    },
+    "finance_cost": {
+     "2024": 85775.0,
+     "2023": 34996.0,
+     "2022": 7149.0
+    },
+    "profit_before_tax": {
+     "2024": 395.0,
+     "2023": 4074.0,
+     "2022": 2010.0
+    },
+    "tax": {
+     "2024": 2076.0,
+     "2023": 3656.0,
+     "2022": 1055.0
+    },
+    "net_profit": {
+     "2024": -1681.0,
+     "2023": 418.0,
+     "2022": 955.0
+    },
+    "current_assets": {
+     "2024": 395057.0,
+     "2023": 351255.0,
+     "2022": 164118.0
+    },
+    "non_current_assets": {
+     "2024": 756.0,
+     "2023": 785.0,
+     "2022": 787.0
+    },
+    "total_assets": {
+     "2024": 395813.0,
+     "2023": 352040.0,
+     "2022": 164905.0
+    },
+    "share_capital": {
+     "2024": 30.0,
+     "2023": 30.0,
+     "2022": 30.0
+    },
+    "accumulated": {
+     "2024": 17310.0,
+     "2023": 18991.0,
+     "2022": 18811.0
+    },
+    "other_equity": {
+     "2024": 533.0,
+     "2023": 533.0,
+     "2022": 533.0
+    },
+    "total_equity": {
+     "2024": 17873.0,
+     "2023": 19554.0,
+     "2022": 19374.0
+    },
+    "current_liabilities": {
+     "2024": 377273.0,
+     "2023": 331872.0,
+     "2022": 145059.0
+    },
+    "non_current_liabilities": {
+     "2024": 667.0,
+     "2023": 614.0,
+     "2022": 472.0
+    },
+    "total_liabilities": {
+     "2024": 377940.0,
+     "2023": 332486.0,
+     "2022": 145531.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 56638.0,
+     "2023": 16638.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 56638.0,
+     "2023": 16638.0
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 2076.0,
+     "2023": 3656.0
+    },
+    "dividend": {
+     "2024": 191.0,
+     "2023": 60.0
+    },
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 2267.0,
+     "2023": 3716.0
+    },
+    "net_flows": {
+     "2024": -54371.0,
+     "2023": -12922.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 355810.0,
+     "2023": 302323.0
+    },
+    "accrued_interest": {
+     "2024": 20081.0,
+     "2023": 11666.0
+    },
+    "other_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "pension": {
+     "2024": 667.0,
+     "2023": 610.0
+    }
+   }
+  },
+  "usc": {
+   "pdf_page": 448,
+   "header": {
+    "sector": "Trading & Marketing",
+    "ministry": "M/o Industries and Production",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 84219.0,
+     "2023": 104472.0,
+     "2022": 85869.0
+    },
+    "cost_of_sales": {
+     "2024": 103994.0,
+     "2023": 121484.0,
+     "2022": 100830.0
+    },
+    "gross_profit": {
+     "2024": -19774.0,
+     "2023": -17012.0,
+     "2022": -14961.0
+    },
+    "operating_expenses": {
+     "2024": 14262.0,
+     "2023": 13286.0,
+     "2022": 9583.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": 33384.0,
+     "2023": 32508.0,
+     "2022": 26938.0
+    },
+    "finance_cost": {
+     "2024": 558.0,
+     "2023": 791.0,
+     "2022": 537.0
+    },
+    "profit_before_tax": {
+     "2024": -1210.0,
+     "2023": 1419.0,
+     "2022": 1857.0
+    },
+    "tax": {
+     "2024": 1054.0,
+     "2023": 1307.0,
+     "2022": 1074.0
+    },
+    "net_profit": {
+     "2024": -2264.0,
+     "2023": 111.0,
+     "2022": 782.0
+    },
+    "current_assets": {
+     "2024": 51416.0,
+     "2023": 55469.0,
+     "2022": 46718.0
+    },
+    "non_current_assets": {
+     "2024": 8405.0,
+     "2023": 9426.0,
+     "2022": 10434.0
+    },
+    "total_assets": {
+     "2024": 59822.0,
+     "2023": 64894.0,
+     "2022": 57152.0
+    },
+    "share_capital": {
+     "2024": 738.0,
+     "2023": 738.0,
+     "2022": 738.0
+    },
+    "accumulated": {
+     "2024": -15508.0,
+     "2023": -13264.0,
+     "2022": -12958.0
+    },
+    "other_equity": {
+     "2024": 16575.0,
+     "2023": 16595.0,
+     "2022": 16616.0
+    },
+    "total_equity": {
+     "2024": 1805.0,
+     "2023": 4069.0,
+     "2022": 4395.0
+    },
+    "current_liabilities": {
+     "2024": 50705.0,
+     "2023": 52774.0,
+     "2022": 44965.0
+    },
+    "non_current_liabilities": {
+     "2024": 7312.0,
+     "2023": 8051.0,
+     "2022": 7792.0
+    },
+    "total_liabilities": {
+     "2024": 58017.0,
+     "2023": 60825.0,
+     "2022": 52757.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": 31754.0,
+     "2023": 33000.0
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": 31754.0,
+     "2023": 33000.0
+    },
+    "loans_outstanding": {
+     "2024": 500.0,
+     "2023": 500.0
+    },
+    "guarantees_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "other_tax": {
+     "2024": 11033.0,
+     "2023": 14805.0
+    },
+    "tax_revenue": {
+     "2024": 1054.0,
+     "2023": 1307.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 12088.0,
+     "2023": 16112.0
+    },
+    "net_flows": {
+     "2024": -19667.0,
+     "2023": -16888.0
+    },
+    "cdl": {
+     "2024": 500.0,
+     "2023": 500.0
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": 2451.0,
+     "2023": 3134.0
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "psm": {
+   "pdf_page": 428,
+   "header": {
+    "sector": "Manufacturing, Mining & Engineering",
+    "ministry": "M/o Industries and Production",
+    "accounts": "Un-Audited",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Companies Act, 2017",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 860.0,
+     "2023": 2709.0,
+     "2022": 3999.0
+    },
+    "cost_of_sales": {
+     "2024": 7252.0,
+     "2023": 8969.0,
+     "2022": 10057.0
+    },
+    "gross_profit": {
+     "2024": -6392.0,
+     "2023": -6260.0,
+     "2022": -6058.0
+    },
+    "operating_expenses": {
+     "2024": 6536.0,
+     "2023": 6569.0,
+     "2022": 4156.0
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": 308.0,
+     "2023": null,
+     "2022": 1521.0
+    },
+    "other_income": {
+     "2024": 2062.0,
+     "2023": 2940.0,
+     "2022": 31500.0
+    },
+    "finance_cost": {
+     "2024": 20023.0,
+     "2023": 17569.0,
+     "2022": 14681.0
+    },
+    "profit_before_tax": {
+     "2024": -31195.0,
+     "2023": -27458.0,
+     "2022": 5084.0
+    },
+    "tax": {
+     "2024": null,
+     "2023": -2003.0,
+     "2022": -2065.0
+    },
+    "net_profit": {
+     "2024": -31195.0,
+     "2023": -25455.0,
+     "2022": 7149.0
+    },
+    "current_assets": {
+     "2024": 15100.0,
+     "2023": 15342.0,
+     "2022": 16126.0
+    },
+    "non_current_assets": {
+     "2024": 809043.0,
+     "2023": 815490.0,
+     "2022": 822536.0
+    },
+    "total_assets": {
+     "2024": 824143.0,
+     "2023": 830832.0,
+     "2022": 838662.0
+    },
+    "share_capital": {
+     "2024": 17206.0,
+     "2023": 17206.0,
+     "2022": 17206.0
+    },
+    "accumulated": {
+     "2024": -255827.0,
+     "2023": -224631.0,
+     "2022": -206068.0
+    },
+    "other_equity": {
+     "2024": 702871.0,
+     "2023": 702871.0,
+     "2022": 707520.0
+    },
+    "total_equity": {
+     "2024": 464250.0,
+     "2023": 495446.0,
+     "2022": 518658.0
+    },
+    "current_liabilities": {
+     "2024": 256057.0,
+     "2023": 232946.0,
+     "2022": 211639.0
+    },
+    "non_current_liabilities": {
+     "2024": 103835.0,
+     "2023": 102440.0,
+     "2022": 108365.0
+    },
+    "total_liabilities": {
+     "2024": 359892.0,
+     "2023": 335386.0,
+     "2022": 320004.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": 1109.0,
+     "2023": 2555.0
+    },
+    "total_outflow": {
+     "2024": 1109.0,
+     "2023": 2555.0
+    },
+    "loans_outstanding": {
+     "2024": 105108.0,
+     "2023": 103998.0
+    },
+    "guarantees_outstanding": {
+     "2024": 40000.0,
+     "2023": 43000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": null,
+     "2023": -2003.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": 10877.0,
+     "2023": 10582.0
+    },
+    "total_inflow": {
+     "2024": 10877.0,
+     "2023": 8579.0
+    },
+    "net_flows": {
+     "2024": 9767.0,
+     "2023": 6024.0
+    },
+    "cdl": {
+     "2024": 105108.0,
+     "2023": 103998.0
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": 38230.0,
+     "2023": 38230.0
+    },
+    "accrued_interest": {
+     "2024": 123374.0,
+     "2023": 103351.0
+    },
+    "other_loan": {
+     "2024": 1961.0,
+     "2023": 2384.0
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  },
+  "pak-post": {
+   "pdf_page": 411,
+   "header": {
+    "sector": "Infrastructure, Transport & ITC",
+    "ministry": "M/o Communication",
+    "accounts": "P/L Only",
+    "reporting_period_end": "30-Jun-2024",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "revenue": {
+     "2024": 9905.0,
+     "2023": 7513.0,
+     "2022": 14433.0
+    },
+    "cost_of_sales": {
+     "2024": 23334.0,
+     "2023": 19265.0,
+     "2022": 17053.0
+    },
+    "gross_profit": {
+     "2024": -13429.0,
+     "2023": -11752.0,
+     "2022": -2620.0
+    },
+    "operating_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "operating_profit": {},
+    "other_expenses": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_income": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "finance_cost": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "profit_before_tax": {
+     "2024": -13429.0,
+     "2023": -11752.0,
+     "2022": -2620.0
+    },
+    "tax": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "net_profit": {
+     "2024": -13429.0,
+     "2023": -11752.0,
+     "2022": -2620.0
+    },
+    "current_assets": {
+     "2024": 233808.0,
+     "2023": 233808.0,
+     "2022": 233808.0
+    },
+    "non_current_assets": {
+     "2024": 1337.0,
+     "2023": 1337.0,
+     "2022": 1337.0
+    },
+    "total_assets": {
+     "2024": 235145.0,
+     "2023": 235145.0,
+     "2022": 235145.0
+    },
+    "share_capital": {
+     "2024": 461.0,
+     "2023": 461.0,
+     "2022": 461.0
+    },
+    "accumulated": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "other_equity": {
+     "2024": null,
+     "2023": null,
+     "2022": null
+    },
+    "total_equity": {
+     "2024": 461.0,
+     "2023": 461.0,
+     "2022": 461.0
+    },
+    "current_liabilities": {
+     "2024": 7876.0,
+     "2023": 7876.0,
+     "2022": 7876.0
+    },
+    "non_current_liabilities": {
+     "2024": 226807.0,
+     "2023": 226807.0,
+     "2022": 226807.0
+    },
+    "total_liabilities": {
+     "2024": 234683.0,
+     "2023": 234683.0,
+     "2022": 234683.0
+    }
+   },
+   "government": {
+    "subsidies": {},
+    "grants": {},
+    "equity_injection": {},
+    "loans_in_year": {},
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {},
+    "guarantees_outstanding": {},
+    "other_tax": {},
+    "tax_revenue": {
+     "2024": null,
+     "2023": null
+    },
+    "dividend": {},
+    "markup_accrued": {},
+    "total_inflow": {
+     "2024": null,
+     "2023": null
+    },
+    "net_flows": {
+     "2024": null,
+     "2023": null
+    },
+    "cdl": {},
+    "foreign_relent": {},
+    "bank_loan": {},
+    "accrued_interest": {},
+    "other_loan": {},
+    "pension": {}
+   }
+  },
+  "nbp": {
+   "pdf_page": 354,
+   "header": {
+    "sector": "Financial",
+    "ministry": "M/o Finance",
+    "accounts": "Audited/ ProRata",
+    "reporting_period_end": "31-Dec-2023",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 76.0
+   },
+   "statement": {
+    "net_interest_income": {
+     "2024": 156740.0,
+     "2023": 169354.0,
+     "2022": 117102.0
+    },
+    "non_markup_income": {
+     "2024": 50009.0,
+     "2023": 44772.0,
+     "2022": 39273.0
+    },
+    "revenue": {
+     "2024": 206749.0,
+     "2023": 214126.0,
+     "2022": 156375.0
+    },
+    "provisions": {
+     "2024": 55676.0,
+     "2023": 15382.0,
+     "2022": 13116.0
+    },
+    "operating_expenses": {
+     "2024": 97909.0,
+     "2023": 95445.0,
+     "2022": 79661.0
+    },
+    "tax": {
+     "2024": 25671.0,
+     "2023": 49978.0,
+     "2022": 32648.0
+    },
+    "net_profit": {
+     "2024": 27494.0,
+     "2023": 53321.0,
+     "2022": 30949.0
+    },
+    "total_assets": {
+     "2024": 7110447.0,
+     "2023": 6668874.0,
+     "2022": 5251766.0
+    },
+    "share_capital": {
+     "2024": 21275.0,
+     "2023": 21275.0,
+     "2022": 21275.0
+    },
+    "accumulated": {
+     "2024": 208968.0,
+     "2023": 225693.0,
+     "2022": 178190.0
+    },
+    "other_equity": {
+     "2024": 156241.0,
+     "2023": 150445.0,
+     "2022": 110836.0
+    },
+    "total_equity": {
+     "2024": 386485.0,
+     "2023": 397414.0,
+     "2022": 310300.0
+    },
+    "deposits": {
+     "2024": 4102585.0,
+     "2023": 3673110.0,
+     "2022": 2665273.0
+    },
+    "other_liabilities": {
+     "2024": 2621377.0,
+     "2023": 2598350.0,
+     "2022": 2276192.0
+    },
+    "total_liabilities": {
+     "2024": 6723962.0,
+     "2023": 6271460.0,
+     "2022": 4941466.0
+    },
+    "operating_profit": {},
+    "profit_before_tax": {
+     "2024": 53164.0,
+     "2023": 103299.0,
+     "2022": 63597.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null
+    },
+    "grants": {
+     "2024": null
+    },
+    "equity_injection": {
+     "2024": null
+    },
+    "loans_in_year": {
+     "2024": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null
+    },
+    "guarantees_outstanding": {
+     "2024": null
+    },
+    "other_tax": {
+     "2024": null
+    },
+    "tax_revenue": {
+     "2024": 25671.0,
+     "2023": 49978.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null
+    },
+    "total_inflow": {
+     "2024": 25671.0,
+     "2023": 49978.0
+    },
+    "net_flows": {
+     "2024": 25671.0,
+     "2023": 49978.0
+    },
+    "cdl": {
+     "2024": null
+    },
+    "foreign_relent": {
+     "2024": null
+    },
+    "bank_loan": {
+     "2024": null
+    },
+    "accrued_interest": {
+     "2024": null
+    },
+    "other_loan": {
+     "2024": 69304.0
+    },
+    "pension": {
+     "2024": null
+    }
+   }
+  },
+  "ztbl": {
+   "pdf_page": 353,
+   "header": {
+    "sector": "Financial",
+    "ministry": "M/o Finance",
+    "accounts": "Audited/ ProRata",
+    "reporting_period_end": "31-Dec-2023",
+    "incorporation": "Special Enactment",
+    "company_type": "PSC - Commercial",
+    "government_share_pct": 100.0
+   },
+   "statement": {
+    "net_interest_income": {
+     "2024": 20575.0,
+     "2023": 24496.0,
+     "2022": 14537.0
+    },
+    "non_markup_income": {
+     "2024": 2672.0,
+     "2023": 2562.0,
+     "2022": 1421.0
+    },
+    "revenue": {
+     "2024": 23247.0,
+     "2023": 27058.0,
+     "2022": 15958.0
+    },
+    "provisions": {
+     "2024": -5609.0,
+     "2023": -5505.0,
+     "2022": -3653.0
+    },
+    "operating_expenses": {
+     "2024": 14285.0,
+     "2023": 14715.0,
+     "2022": 12153.0
+    },
+    "tax": {
+     "2024": 6162.0,
+     "2023": 6696.0,
+     "2022": 2335.0
+    },
+    "net_profit": {
+     "2024": 8409.0,
+     "2023": 11151.0,
+     "2022": 5123.0
+    },
+    "total_assets": {
+     "2024": 694530.0,
+     "2023": 562426.0,
+     "2022": 491092.0
+    },
+    "share_capital": {
+     "2024": 52678.0,
+     "2023": 52678.0,
+     "2022": 52678.0
+    },
+    "accumulated": {
+     "2024": 11790.0,
+     "2023": 11452.0,
+     "2022": -1204.0
+    },
+    "other_equity": {
+     "2024": 11790.0,
+     "2023": 11143.0,
+     "2022": 8238.0
+    },
+    "total_equity": {
+     "2024": 76258.0,
+     "2023": 75273.0,
+     "2022": 59713.0
+    },
+    "deposits": {
+     "2024": 50585.0,
+     "2023": 55863.0,
+     "2022": 47333.0
+    },
+    "other_liabilities": {
+     "2024": 567687.0,
+     "2023": 431289.0,
+     "2022": 384047.0
+    },
+    "total_liabilities": {
+     "2024": 618272.0,
+     "2023": 487152.0,
+     "2022": 431380.0
+    },
+    "operating_profit": {},
+    "profit_before_tax": {
+     "2024": 14571.0,
+     "2023": 17847.0,
+     "2022": 7458.0
+    }
+   },
+   "government": {
+    "subsidies": {
+     "2024": null,
+     "2023": null
+    },
+    "grants": {
+     "2024": null,
+     "2023": null
+    },
+    "equity_injection": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_in_year": {
+     "2024": null,
+     "2023": null
+    },
+    "total_outflow": {
+     "2024": null,
+     "2023": null
+    },
+    "loans_outstanding": {
+     "2024": null,
+     "2023": null
+    },
+    "guarantees_outstanding": {
+     "2024": 54000.0,
+     "2023": 54000.0
+    },
+    "other_tax": {
+     "2024": null,
+     "2023": null
+    },
+    "tax_revenue": {
+     "2024": 6162.0,
+     "2023": 6696.0
+    },
+    "dividend": {},
+    "markup_accrued": {
+     "2024": null,
+     "2023": null
+    },
+    "total_inflow": {
+     "2024": 6162.0,
+     "2023": 6696.0
+    },
+    "net_flows": {
+     "2024": 6162.0,
+     "2023": 6696.0
+    },
+    "cdl": {
+     "2024": null,
+     "2023": null
+    },
+    "foreign_relent": {
+     "2024": null,
+     "2023": null
+    },
+    "bank_loan": {
+     "2024": null,
+     "2023": null
+    },
+    "accrued_interest": {
+     "2024": null,
+     "2023": null
+    },
+    "other_loan": {
+     "2024": 54462.0,
+     "2023": 54462.0
+    },
+    "pension": {
+     "2024": null,
+     "2023": null
+    }
+   }
+  }
+ },
+ "macro": {
+  "2023": {
+   "nominal_gdp_pkr_b": {
+    "value": 83650.0,
+    "doc_id": "DMO-ADR-FY25",
+    "page": 7,
+    "note": "FY24 review p.8 gave 84,069."
+   },
+   "total_public_debt_pkr_b": {
+    "value": 62881.0,
+    "doc_id": "DMO-ADR-FY24",
+    "page": 8
+   },
+   "public_debt_to_gdp_pct": {
+    "value": 74.8,
+    "doc_id": "DMO-ADR-FY24",
+    "page": 8,
+    "note": "Published on GDP of 84,069, before the FY25 revision."
+   },
+   "total_guarantee_stock_pkr_b": {
+    "value": 3519.0,
+    "doc_id": "DMO-ADR-FY25",
+    "page": 18,
+    "note": "Excludes commodity-operation guarantees."
+   },
+   "total_new_guarantees_flow_pkr_b": {
+    "value": null,
+    "doc_id": null,
+    "page": null,
+    "note": "Neither review gives it. CMU-AAR-FY23 p.96 shows 223.5bn issued to PSC-Commercial SOEs only, which is not the whole-government measure."
+   },
+   "usd_pkr_avg": {
+    "value": 248.0388,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Monthly Avg. Ex. Rates in PKR!X800:X811",
+    "note": "Derived: simple mean of SBP's 12 monthly averages, July to June."
+   },
+   "usd_pkr_eop": {
+    "value": 286.1379,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Month-End Ex. Rates in PKR!X811"
+   },
+   "sbp_policy_rate_pct": {
+    "value": 22.0,
+    "doc_id": "SBP-SIR",
+    "page": 1,
+    "note": "In force from 27-Jun-23."
+   },
+   "kibor_6m_pct": {
+    "value": null,
+    "doc_id": null,
+    "page": null,
+    "note": "No primary SBP document obtained gives it."
+   },
+   "sofr_6m_pct": {
+    "value": 4.7834,
+    "doc_id": "NYFED-SOFRAI",
+    "page": null,
+    "effective_date": "2023-06-30",
+    "note": "SOFR 180-day compounded average (backward-looking); not a term SOFR."
+   }
+  },
+  "2024": {
+   "total_new_guarantees_flow_pkr_b": {
+    "value": 274.0,
+    "doc_id": "DMO-ADR-FY24",
+    "page": 25,
+    "note": "Includes roll-overs; stated as 0.26% of GDP."
+   },
+   "usd_pkr_avg": {
+    "value": 282.8985,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Monthly Avg. Ex. Rates in PKR!X812:X823",
+    "note": "Derived: simple mean of SBP's 12 monthly averages, July to June."
+   },
+   "usd_pkr_eop": {
+    "value": 278.3328,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Month-End Ex. Rates in PKR!X823"
+   },
+   "sbp_policy_rate_pct": {
+    "value": 20.5,
+    "doc_id": "SBP-SIR",
+    "page": 1,
+    "note": "In force from 11-Jun-24."
+   },
+   "kibor_6m_pct": {
+    "value": null,
+    "doc_id": null,
+    "page": null,
+    "note": "No primary SBP document obtained gives it."
+   },
+   "sofr_6m_pct": {
+    "value": 5.38728,
+    "doc_id": "NYFED-SOFRAI",
+    "page": null,
+    "effective_date": "2024-06-28",
+    "note": "SOFR 180-day compounded average (backward-looking); not a term SOFR."
+   }
+  },
+  "2025": {
+   "total_new_guarantees_flow_pkr_b": {
+    "value": 504.0,
+    "doc_id": "DMO-ADR-FY25",
+    "page": 18,
+    "note": "Fresh and renewed; stated as 0.44% of GDP."
+   },
+   "usd_pkr_avg": {
+    "value": 279.349,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Monthly Avg. Ex. Rates in PKR!X824:X835",
+    "note": "Derived: simple mean of SBP's 12 monthly averages, July to June."
+   },
+   "usd_pkr_eop": {
+    "value": 283.7286,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Month-End Ex. Rates in PKR!X835"
+   },
+   "sbp_policy_rate_pct": {
+    "value": 11.0,
+    "doc_id": "SBP-SIR",
+    "page": 1,
+    "note": "In force from 6-May-25."
+   },
+   "kibor_6m_pct": {
+    "value": null,
+    "doc_id": null,
+    "page": null,
+    "note": "No primary SBP document obtained gives it."
+   },
+   "sofr_6m_pct": {
+    "value": 4.37146,
+    "doc_id": "NYFED-SOFRAI",
+    "page": null,
+    "effective_date": "2025-06-30",
+    "note": "SOFR 180-day compounded average (backward-looking); not a term SOFR."
+   }
+  },
+  "2026": {
+   "usd_pkr_avg": {
+    "value": 280.5716,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Monthly Avg. Ex. Rates in PKR!X836:X847",
+    "note": "Derived: simple mean of SBP's 12 monthly averages, July to June."
+   },
+   "usd_pkr_eop": {
+    "value": 278.4375,
+    "doc_id": "SBP-FX-ARCHIVE",
+    "page": null,
+    "cell": "Month-End Ex. Rates in PKR!X847"
+   },
+   "sbp_policy_rate_pct": {
+    "value": 11.5,
+    "doc_id": "SBP-SIR",
+    "page": 1,
+    "note": "In force from 28-Apr-26."
+   },
+   "kibor_6m_pct": {
+    "value": null,
+    "doc_id": null,
+    "page": null,
+    "note": "No primary SBP document obtained gives it."
+   },
+   "sofr_6m_pct": {
+    "value": 3.67232,
+    "doc_id": "NYFED-SOFRAI",
+    "page": null,
+    "effective_date": "2026-06-30",
+    "note": "SOFR 180-day compounded average (backward-looking); not a term SOFR."
+   },
+   "kibor_6m_june_monthly_average_pct": {
+    "value": 12.27,
+    "doc_id": "SBP-SIR",
+    "page": 2,
+    "note": "June 2026 monthly average offer rate, not the 30 June rate."
+   }
+  }
+ },
+ "restatements": [
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "markup_accrued",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 91645.0,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 824
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "total_inflow",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 100515.0,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 8870.0,
+   "other_page": 824
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "net_flows",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 60090.0,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": -31555.0,
+   "other_page": 824
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "pension",
+   "fiscal_year": 2024,
+   "kind": "dash_in_fy2024_report",
+   "fy2024_report_value": null,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 76290.0,
+   "other_page": 824
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "loans_in_year",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 73347.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 766
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "total_outflow",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 117683.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 44337.0,
+   "other_page": 766
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "net_flows",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": -116632.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": -43285.0,
+   "other_page": 766
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 88.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 768
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "phl",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2024,
+   "kind": "rounding",
+   "fy2024_report_value": 152281.0,
+   "fy2024_report_page": 403,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 152282.0,
+   "other_page": 814
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "ogdcl",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 75.0,
+   "fy2024_report_page": 374,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 67.0,
+   "other_page": 783
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 50.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 22.0,
+   "other_page": 805
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 46.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 32.0,
+   "other_page": 822
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 244665.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 237883.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 211187.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 219256.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 33478.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 18627.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 24655.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 20577.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 14070.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 25959.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 4651.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 6817.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 70622.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 79429.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -71219.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -100521.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 2375.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 3010.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -73594.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -103531.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 61269.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 49159.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 328244.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 116998.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 389513.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 166157.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "share_capital",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 52345.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "share_capital",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 52345.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -785610.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -760780.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 142824.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 19191.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -590441.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -689245.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 432527.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 488619.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 547427.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 366783.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 979954.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 855402.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "loans_in_year",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 7000.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "total_outflow",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 7000.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 168000.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "guarantees_outstanding",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 247000.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "tax_revenue",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 2375.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "markup_accrued",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 3078.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "total_inflow",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 5453.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "net_flows",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -1547.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "cdl",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 168000.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "bank_loan",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 420920.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "accrued_interest",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 85458.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "other_loan",
+   "fiscal_year": 2024,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 23861.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 85.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": null,
+   "other_page": 811
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "pnsc",
+   "block": "government",
+   "field": "accrued_interest",
+   "fiscal_year": 2024,
+   "kind": "dash_in_fy2024_report",
+   "fy2024_report_value": null,
+   "fy2024_report_page": 417,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 108.0,
+   "other_page": 799
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 100.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 97.0,
+   "other_page": 827
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "nbp",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 76.0,
+   "fy2024_report_page": 354,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 0.0,
+   "other_page": 772
+  },
+  {
+   "comparison": "FY2025_report_vs_FY2024_report",
+   "soe_id": "ztbl",
+   "block": "header",
+   "field": "government_share_pct",
+   "fiscal_year": 2024,
+   "kind": "changed",
+   "fy2024_report_value": 100.0,
+   "fy2024_report_page": 353,
+   "other_doc_id": "CMU-AAR-FY25",
+   "other_value": 24.0,
+   "other_page": 829
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "usd_pkr_eop",
+   "fiscal_year": 2023,
+   "macro_doc_id": "DMO-DB-1HFY26",
+   "macro_page": 6,
+   "macro_value": 286.4,
+   "other_value": 286.1379,
+   "other_doc_id": "SBP-FX-ARCHIVE",
+   "other_page": null,
+   "note": "SBP month-end mid rate; the debt reviews use their own last-day average."
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "nominal_gdp_pkr_b",
+   "fiscal_year": 2024,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 6,
+   "macro_value": 105290.0,
+   "other_value": 106045.0,
+   "other_doc_id": "DMO-ADR-FY24",
+   "other_page": 8,
+   "note": null
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "nominal_gdp_pkr_b",
+   "fiscal_year": 2024,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 6,
+   "macro_value": 105290.0,
+   "other_value": 105143.0,
+   "other_doc_id": "DMO-ADR-FY25",
+   "other_page": 7,
+   "note": null
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "public_debt_to_gdp_pct",
+   "fiscal_year": 2024,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 7,
+   "macro_value": 67.7,
+   "other_value": 67.2,
+   "other_doc_id": "DMO-ADR-FY24",
+   "other_page": 8,
+   "note": null
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "nominal_gdp_pkr_b",
+   "fiscal_year": 2025,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 6,
+   "macro_value": 114039.0,
+   "other_value": 114692.0,
+   "other_doc_id": "DMO-ADR-FY25",
+   "other_page": 7,
+   "note": null
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "public_debt_to_gdp_pct",
+   "fiscal_year": 2025,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 7,
+   "macro_value": 70.6,
+   "other_value": null,
+   "other_doc_id": "DMO-ADR-FY25",
+   "other_page": 8,
+   "note": "FY25 review says 'around 70%'; its chart shows 47.5 domestic and 22.8 external."
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "total_guarantee_stock_pkr_b",
+   "fiscal_year": 2025,
+   "macro_doc_id": "DMO-ADR-FY26",
+   "macro_page": 20,
+   "macro_value": 4256.0,
+   "other_value": 4265.0,
+   "other_doc_id": "DMO-ADR-FY25",
+   "other_page": 23,
+   "note": "Includes 851bn of commodity operations, which the Jun-23 and Jun-24 stocks exclude."
+  },
+  {
+   "comparison": "other_vintage_vs_MACRO",
+   "field": "usd_pkr_eop",
+   "fiscal_year": 2025,
+   "macro_doc_id": "DMO-DB-1HFY26",
+   "macro_page": 6,
+   "macro_value": 283.7,
+   "other_value": 283.75,
+   "other_doc_id": "DMO-ADR-FY25",
+   "other_page": 8,
+   "note": null
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 83690.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 75952.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 7738.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 22115.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 22000.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 38362.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 30700.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "government",
+   "field": "equity_injection",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 38162.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 38000.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 26523.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 3898.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "qesco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 23850.0,
+   "fy2024_report_page": 385,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 23735.0,
+   "other_page": 161
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pesco",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 31936.0,
+   "fy2024_report_page": 387,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 32000.0,
+   "other_page": 163
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pesco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 39272.0,
+   "fy2024_report_page": 387,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 39200.0,
+   "other_page": 163
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pesco",
+   "block": "government",
+   "field": "equity_injection",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 38012.0,
+   "fy2024_report_page": 387,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 38000.0,
+   "other_page": 163
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pesco",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 12735.0,
+   "fy2024_report_page": 387,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 60.0,
+   "other_page": 163
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pesco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 35089.0,
+   "fy2024_report_page": 387,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 35153.0,
+   "other_page": 163
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 6825.0,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 6800.0,
+   "other_page": 168
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sepco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 6854.0,
+   "fy2024_report_page": 392,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 6829.0,
+   "other_page": 168
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 116741.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 87009.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 128215.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 85224.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -11475.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1785.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 26840.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 13107.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_in_fy2024_report",
+   "fy2024_report_value": null,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 4445.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 3658.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 2764.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 2067.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1837.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -36723.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -14840.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 956.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 800.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -37680.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -15640.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 34105.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 24200.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 9325.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "hesco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 956.0,
+   "fy2024_report_page": 384,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 800.0,
+   "other_page": 160
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 382965.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 446607.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 122819.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 122987.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 505784.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 569594.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "share_capital",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 90319.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 86896.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -274274.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -219423.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -177217.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -125789.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 398993.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 278885.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 284008.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 416498.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 683001.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 695383.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 99165.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 0.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 63373.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "government",
+   "field": "equity_injection",
+   "fiscal_year": 2023,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 20331.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 8670.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "lesco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 106161.0,
+   "fy2024_report_page": 388,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 6996.0,
+   "other_page": 164
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 45976.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 46000.0,
+   "other_page": 165
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 71500.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 24200.0,
+   "other_page": 165
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "government",
+   "field": "equity_injection",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 10600.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 11000.0,
+   "other_page": 165
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 13165.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 165
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "iesco",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 53166.0,
+   "fy2024_report_page": 389,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 53190.0,
+   "other_page": 165
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "wapda",
+   "block": "government",
+   "field": "grants",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 43901.0,
+   "fy2024_report_page": 399,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 174
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "wapda",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 232885.0,
+   "fy2024_report_page": 399,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 68856.0,
+   "other_page": 174
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "wapda",
+   "block": "government",
+   "field": "loans_in_year",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 25532.0,
+   "fy2024_report_page": 399,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 174
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "phl",
+   "block": "government",
+   "field": "grants",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 198810.0,
+   "fy2024_report_page": 403,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 164000.0,
+   "other_page": 178
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "phl",
+   "block": "government",
+   "field": "guarantees_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 765253.0,
+   "fy2024_report_page": 403,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 765000.0,
+   "other_page": 178
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 22387.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 20453.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 42840.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 594749.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 600695.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 195363.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 55704.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 790111.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 794444.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 513538.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 513657.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 540747.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 540867.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 177758.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 181132.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 71605.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 72445.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ppl",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 249364.0,
+   "fy2024_report_page": 375,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 253577.0,
+   "other_page": 154
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 3539155.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 3391111.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 3454750.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 3316265.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 84406.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 74846.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 22478.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 20477.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 4515.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 3176.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 15927.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 13507.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 43410.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 40334.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 29929.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 24366.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 20113.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 18703.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 9816.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 5663.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 989384.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 923349.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 78070.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 60047.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1067454.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 983396.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 227649.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 211865.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 232344.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 216560.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 813849.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 748345.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 21260.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 18491.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 835110.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 766836.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "government",
+   "field": "dividend",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 1055.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 0.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pso",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 275113.0,
+   "fy2024_report_page": 377,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 273703.0,
+   "other_page": 156
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1459044.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1037741.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1331585.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 972469.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 127458.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 65272.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 21431.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 19221.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 6022.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 36288.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 34467.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 120521.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 66768.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 15772.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 13750.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 5208.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 5351.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 10564.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 8399.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1400048.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1375652.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 284667.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 274666.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1684716.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1650318.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 39243.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 36948.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 45585.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 43290.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1438456.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1407370.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 200674.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 199658.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1639130.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1607028.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 178447.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 125000.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 377514.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 27141.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "sngpl",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 183655.0,
+   "fy2024_report_page": 378,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 130351.0,
+   "other_page": 158
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 449501.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 329056.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 423301.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 312738.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 26200.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 16318.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 40823.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 32057.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1908.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 5544.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 23559.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 11737.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 8619.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 5228.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -1591.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -14773.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 10.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 2577.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -1601.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -17350.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 867617.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 807950.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 197997.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 184411.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1065614.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 992361.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -76355.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -89769.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 64858.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 59124.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -2688.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -21836.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 986790.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 932748.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 81512.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 81449.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 1068302.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1014197.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 85252.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "ssgc",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 10.0,
+   "fy2024_report_page": 376,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 2577.0,
+   "other_page": 155
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "nha",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 2094293.0,
+   "fy2024_report_page": 418,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 3198000.0,
+   "other_page": 132
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "nha",
+   "block": "government",
+   "field": "loans_in_year",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 91800.0,
+   "fy2024_report_page": 418,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 91700.0,
+   "other_page": 132
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 88621.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 80578.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 353230.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 328915.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 441851.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 409493.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "share_capital",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 314739.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 289433.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -37834.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -42099.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 57293.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 57989.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 334198.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 305322.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 26722.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 24497.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 80930.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 79673.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-railways",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 107653.0,
+   "fy2024_report_page": 413,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 104170.0,
+   "other_page": 130
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 237883.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 186449.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 219256.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 165940.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 18627.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 20510.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 20577.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 15746.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_expenses",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 25959.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 25974.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 6817.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 5180.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 79429.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 58289.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -100521.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -74320.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 3010.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1435.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -103531.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -75755.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 49159.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 53690.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 116998.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 106693.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 166157.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 160383.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -760780.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -712888.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 19191.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 11096.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -689245.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -649447.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 488619.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 447935.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 366783.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 361895.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 855402.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 809830.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "piahcla",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 3010.0,
+   "fy2024_report_page": 416,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 1435.0,
+   "other_page": 134
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "tcp",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 1599.0,
+   "fy2024_report_page": 447,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 184
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "tcp",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "blank_in_other_report",
+   "fy2024_report_value": 388.0,
+   "fy2024_report_page": 447,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 184
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "passco",
+   "block": "government",
+   "field": "subsidies",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 16638.0,
+   "fy2024_report_page": 449,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 7000.0,
+   "other_page": 186
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 104472.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 121484.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -17012.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "operating_expenses",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 13286.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "other_income",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 32508.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "finance_cost",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 791.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 1419.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 1307.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 111.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "current_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 55469.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "non_current_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 9426.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "total_assets",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 64894.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "share_capital",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 738.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "accumulated",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": -13264.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "other_equity",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 16595.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "total_equity",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 4069.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 52774.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "non_current_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 8051.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "statement",
+   "field": "total_liabilities",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 60825.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "government",
+   "field": "other_tax",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 14805.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 500.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": null,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "usc",
+   "block": "government",
+   "field": "tax_revenue_plus_other_tax (derived sum)",
+   "fiscal_year": 2023,
+   "kind": "dash_or_zero_in_other_report",
+   "fy2024_report_value": 16112.0,
+   "fy2024_report_page": 448,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 0.0,
+   "other_page": 185
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "psm",
+   "block": "government",
+   "field": "loans_outstanding",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 103998.0,
+   "fy2024_report_page": 428,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 56158.0,
+   "other_page": 143
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-post",
+   "block": "statement",
+   "field": "revenue",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 7513.0,
+   "fy2024_report_page": 411,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 15463.0,
+   "other_page": 136
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-post",
+   "block": "statement",
+   "field": "cost_of_sales",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": 19265.0,
+   "fy2024_report_page": 411,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": 18698.0,
+   "other_page": 136
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-post",
+   "block": "statement",
+   "field": "gross_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -11752.0,
+   "fy2024_report_page": 411,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -3234.0,
+   "other_page": 136
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-post",
+   "block": "statement",
+   "field": "profit_before_tax",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -11752.0,
+   "fy2024_report_page": 411,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -3234.0,
+   "other_page": 136
+  },
+  {
+   "comparison": "FY2023_report_vs_FY2024_report",
+   "soe_id": "pak-post",
+   "block": "statement",
+   "field": "net_profit",
+   "fiscal_year": 2023,
+   "kind": "changed",
+   "fy2024_report_value": -11752.0,
+   "fy2024_report_page": 411,
+   "other_doc_id": "CMU-AAR-FY23",
+   "other_value": -3234.0,
+   "other_page": 136
+  }
+ ],
+ "sum_check_failures": [
+  {
+   "soe_id": "ppl",
+   "doc_id": "CMU-AAR-FY23",
+   "page": 154,
+   "fiscal_year": 2023,
+   "check": "assets",
+   "sum_of_parts": 656399.0,
+   "printed_total": 794444.0
+  }
+ ],
+ "blank_government_cells_fy2024_report": {
+  "qesco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "pesco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "sepco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "hesco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "lesco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "iesco": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "wapda": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "phl": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "sngpl": [
+   "dividend.2024"
+  ],
+  "ssgc": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "nha": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "pak-railways": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "piahcla": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "usc": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "psm": [
+   "dividend.2024",
+   "dividend.2023"
+  ],
+  "pak-post": [
+   "subsidies.2024",
+   "subsidies.2023",
+   "grants.2024",
+   "grants.2023",
+   "equity_injection.2024",
+   "equity_injection.2023",
+   "loans_in_year.2024",
+   "loans_in_year.2023",
+   "loans_outstanding.2024",
+   "loans_outstanding.2023",
+   "guarantees_outstanding.2024",
+   "guarantees_outstanding.2023",
+   "other_tax.2024",
+   "other_tax.2023",
+   "dividend.2024",
+   "dividend.2023",
+   "markup_accrued.2024",
+   "markup_accrued.2023",
+   "cdl.2024",
+   "cdl.2023",
+   "foreign_relent.2024",
+   "foreign_relent.2023",
+   "bank_loan.2024",
+   "bank_loan.2023",
+   "accrued_interest.2024",
+   "accrued_interest.2023",
+   "other_loan.2024",
+   "other_loan.2023",
+   "pension.2024",
+   "pension.2023"
+  ],
+  "nbp": [
+   "subsidies.2023",
+   "grants.2023",
+   "equity_injection.2023",
+   "loans_in_year.2023",
+   "loans_outstanding.2023",
+   "guarantees_outstanding.2023",
+   "other_tax.2023",
+   "dividend.2024",
+   "dividend.2023",
+   "markup_accrued.2023",
+   "cdl.2023",
+   "foreign_relent.2023",
+   "bank_loan.2023",
+   "accrued_interest.2023",
+   "other_loan.2023",
+   "pension.2023"
+  ],
+  "ztbl": [
+   "dividend.2024",
+   "dividend.2023"
+  ]
+ }
+}
