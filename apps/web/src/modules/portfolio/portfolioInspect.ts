@@ -29,7 +29,7 @@ function toComponents(
     label,
     valueFormatted: formatPkrBLabeled(value),
     sourceDocId,
-    dataStatus,
+    dataStatus: isReported(value) ? dataStatus : undefined,
   }));
 }
 
@@ -65,7 +65,7 @@ function buildRecord(row: PortfolioGridRow, year: number, spec: MetricSpec): Ins
     subtitle: entitySubtitle(row),
     valueFormatted: value,
     sourceDocId: source,
-    dataStatus: status,
+    dataStatus: isReported(spec.value) ? status : undefined,
     yoyVariancePct: formatYoyPct(spec.value, spec.prior),
     priorValueFormatted: isReported(spec.prior) ? formatPkrBLabeled(spec.prior) : null,
     formulaOrNote: spec.record ? spec.formulaOrNote : spec.absentNote,

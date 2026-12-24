@@ -19,7 +19,8 @@ export interface InspectionComponentLine {
   readonly label: string;
   readonly valueFormatted: string;
   readonly sourceDocId: string;
-  readonly dataStatus: DataStatus | RecordProvenance;
+  /** Absent when no figure is reported: there is nothing to have verified. */
+  readonly dataStatus?: DataStatus | RecordProvenance;
   readonly note?: string;
 }
 

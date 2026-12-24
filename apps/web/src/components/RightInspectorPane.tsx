@@ -285,7 +285,7 @@ export function RightInspectorPane({
                           </thead>
                           <tbody className="divide-y divide-[#E2E8F0]">
                             {inspectionRecord.components.map((comp) => {
-                              const badge = getProvenanceBadge(comp.dataStatus);
+                              const badge = comp.dataStatus ? getProvenanceBadge(comp.dataStatus) : null;
                               return (
                                 <tr key={comp.label} className="even:bg-[#F8FAFC]/60">
                                   <td className="px-2 py-1 text-[#0F172A]">
@@ -299,11 +299,15 @@ export function RightInspectorPane({
                                     {comp.valueFormatted}
                                   </td>
                                   <td className="whitespace-nowrap px-2 py-1 text-right">
-                                    <span
-                                      className={`inline-block rounded-sm border px-1 py-0.5 font-mono text-[9.5px] font-medium ${badge.className}`}
-                                    >
-                                      {badge.label}
-                                    </span>
+                                    {badge ? (
+                                      <span
+                                        className={`inline-block rounded-sm border px-1 py-0.5 font-mono text-[9.5px] font-medium ${badge.className}`}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                    ) : (
+                                      <span className="font-mono text-[9.5px] text-[#64748B]">—</span>
+                                    )}
                                   </td>
                                 </tr>
                               );

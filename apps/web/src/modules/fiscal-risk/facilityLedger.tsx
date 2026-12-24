@@ -160,7 +160,7 @@ export function buildFacilityInspection(row: FacilityRow): InspectionRecord {
     subtitle: `${asText(r.instrument_type)} · as of ${r.as_of_date}`,
     valueFormatted: principal,
     sourceDocId: source,
-    dataStatus: r.data_status,
+    dataStatus: isReported(r.principal_pkr_m) ? r.data_status : undefined,
     formulaOrNote: facilityFacts(r).join('\n'),
     statutoryTriggers: [
       ...(r.instrument_type === 'Sovereign_Guarantee'
