@@ -1,0 +1,1022 @@
+{
+  "$defs": {
+    "AuditOpinion": {
+      "enum": [
+        "Unqualified",
+        "Qualified",
+        "Adverse",
+        "Disclaimer",
+        "Unaudited"
+      ],
+      "title": "AuditOpinion",
+      "type": "string"
+    },
+    "CfDesk": {
+      "enum": [
+        "CF-I",
+        "CF-II",
+        "CF-III",
+        "CF-IV"
+      ],
+      "title": "CfDesk",
+      "type": "string"
+    },
+    "CmuTriageTier": {
+      "enum": [
+        "Green",
+        "Amber",
+        "Red"
+      ],
+      "title": "CmuTriageTier",
+      "type": "string"
+    },
+    "Currency": {
+      "enum": [
+        "PKR",
+        "USD",
+        "CNY",
+        "JPY",
+        "EUR",
+        "SDR"
+      ],
+      "title": "Currency",
+      "type": "string"
+    },
+    "DataStatus": {
+      "enum": [
+        "verified_public",
+        "indicative_estimate",
+        "internal_overlay"
+      ],
+      "title": "DataStatus",
+      "type": "string"
+    },
+    "DebtGuaranteeRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "accrued_markup_pkr_m": {
+          "minimum": 0.0,
+          "title": "Accrued Markup Pkr M",
+          "type": "number"
+        },
+        "currency": {
+          "$ref": "#/$defs/Currency"
+        },
+        "data_status": {
+          "$ref": "#/$defs/DataStatus"
+        },
+        "dmo_credit_band": {
+          "$ref": "#/$defs/DmoCreditBand"
+        },
+        "effective_rate_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Effective Rate Pct",
+          "type": "number"
+        },
+        "facility_id": {
+          "minLength": 1,
+          "title": "Facility Id",
+          "type": "string"
+        },
+        "frdla_risk_weight_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Frdla Risk Weight Pct",
+          "type": "number"
+        },
+        "instrument_type": {
+          "$ref": "#/$defs/InstrumentType"
+        },
+        "is_in_arrears": {
+          "title": "Is In Arrears",
+          "type": "boolean"
+        },
+        "issue_fy": {
+          "maximum": 2035,
+          "minimum": 1990,
+          "title": "Issue Fy",
+          "type": "integer"
+        },
+        "maturity_year": {
+          "maximum": 2075,
+          "minimum": 2000,
+          "title": "Maturity Year",
+          "type": "integer"
+        },
+        "principal_orig_ccy_m": {
+          "minimum": 0.0,
+          "title": "Principal Orig Ccy M",
+          "type": "number"
+        },
+        "principal_pkr_m": {
+          "minimum": 0.0,
+          "title": "Principal Pkr M",
+          "type": "number"
+        },
+        "rate_type": {
+          "$ref": "#/$defs/RateType"
+        },
+        "soe_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Soe Id",
+          "type": "string"
+        },
+        "source_doc_id": {
+          "minLength": 1,
+          "title": "Source Doc Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/FacilityStatus"
+        }
+      },
+      "required": [
+        "facility_id",
+        "soe_id",
+        "instrument_type",
+        "currency",
+        "principal_orig_ccy_m",
+        "principal_pkr_m",
+        "accrued_markup_pkr_m",
+        "rate_type",
+        "effective_rate_pct",
+        "issue_fy",
+        "maturity_year",
+        "frdla_risk_weight_pct",
+        "dmo_credit_band",
+        "is_in_arrears",
+        "status",
+        "data_status",
+        "source_doc_id"
+      ],
+      "title": "DebtGuaranteeRecord",
+      "type": "object"
+    },
+    "DmoCreditBand": {
+      "enum": [
+        "Low",
+        "Moderate",
+        "High",
+        "Critical"
+      ],
+      "title": "DmoCreditBand",
+      "type": "string"
+    },
+    "FacilityStatus": {
+      "enum": [
+        "Active",
+        "Rolled_Over",
+        "Called",
+        "Settled"
+      ],
+      "title": "FacilityStatus",
+      "type": "string"
+    },
+    "FinancialAnnual": {
+      "additionalProperties": false,
+      "properties": {
+        "accumulated_losses_pkr_m": {
+          "title": "Accumulated Losses Pkr M",
+          "type": "number"
+        },
+        "audit_opinion": {
+          "$ref": "#/$defs/AuditOpinion"
+        },
+        "cash_equiv_pkr_m": {
+          "minimum": 0.0,
+          "title": "Cash Equiv Pkr M",
+          "type": "number"
+        },
+        "current_assets_pkr_m": {
+          "minimum": 0.0,
+          "title": "Current Assets Pkr M",
+          "type": "number"
+        },
+        "current_liabilities_pkr_m": {
+          "title": "Current Liabilities Pkr M",
+          "type": "number"
+        },
+        "data_status": {
+          "$ref": "#/$defs/DataStatus"
+        },
+        "ebit_pkr_m": {
+          "title": "Ebit Pkr M",
+          "type": "number"
+        },
+        "ebitda_pkr_m": {
+          "title": "Ebitda Pkr M",
+          "type": "number"
+        },
+        "finance_cost_pkr_m": {
+          "title": "Finance Cost Pkr M",
+          "type": "number"
+        },
+        "fiscal_year": {
+          "maximum": 2035,
+          "minimum": 2015,
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "net_profit_pkr_m": {
+          "title": "Net Profit Pkr M",
+          "type": "number"
+        },
+        "operating_expenses_pkr_m": {
+          "title": "Operating Expenses Pkr M",
+          "type": "number"
+        },
+        "payroll_expense_pkr_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Payroll Expense Pkr M"
+        },
+        "period_type": {
+          "$ref": "#/$defs/PeriodType"
+        },
+        "revenue_pkr_m": {
+          "title": "Revenue Pkr M",
+          "type": "number"
+        },
+        "soe_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Soe Id",
+          "type": "string"
+        },
+        "source_doc_id": {
+          "minLength": 1,
+          "title": "Source Doc Id",
+          "type": "string"
+        },
+        "source_note": {
+          "title": "Source Note",
+          "type": "string"
+        },
+        "total_assets_pkr_m": {
+          "minimum": 0.0,
+          "title": "Total Assets Pkr M",
+          "type": "number"
+        },
+        "total_debt_pkr_m": {
+          "minimum": 0.0,
+          "title": "Total Debt Pkr M",
+          "type": "number"
+        },
+        "total_equity_pkr_m": {
+          "title": "Total Equity Pkr M",
+          "type": "number"
+        },
+        "total_liabilities_pkr_m": {
+          "title": "Total Liabilities Pkr M",
+          "type": "number"
+        },
+        "unfunded_pension_pkr_m": {
+          "minimum": 0.0,
+          "title": "Unfunded Pension Pkr M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "soe_id",
+        "fiscal_year",
+        "period_type",
+        "revenue_pkr_m",
+        "operating_expenses_pkr_m",
+        "ebitda_pkr_m",
+        "ebit_pkr_m",
+        "finance_cost_pkr_m",
+        "net_profit_pkr_m",
+        "total_assets_pkr_m",
+        "current_assets_pkr_m",
+        "cash_equiv_pkr_m",
+        "total_liabilities_pkr_m",
+        "current_liabilities_pkr_m",
+        "total_debt_pkr_m",
+        "total_equity_pkr_m",
+        "accumulated_losses_pkr_m",
+        "unfunded_pension_pkr_m",
+        "audit_opinion",
+        "data_status",
+        "source_doc_id",
+        "source_note"
+      ],
+      "title": "FinancialAnnual",
+      "type": "object"
+    },
+    "FiscalFlow": {
+      "additionalProperties": false,
+      "properties": {
+        "cdl_disbursed_pkr_m": {
+          "minimum": 0.0,
+          "title": "Cdl Disbursed Pkr M",
+          "type": "number"
+        },
+        "cdl_markup_paid_pkr_m": {
+          "minimum": 0.0,
+          "title": "Cdl Markup Paid Pkr M",
+          "type": "number"
+        },
+        "cdl_principal_repaid_pkr_m": {
+          "minimum": 0.0,
+          "title": "Cdl Principal Repaid Pkr M",
+          "type": "number"
+        },
+        "data_status": {
+          "$ref": "#/$defs/DataStatus"
+        },
+        "dividends_paid_pkr_m": {
+          "minimum": 0.0,
+          "title": "Dividends Paid Pkr M",
+          "type": "number"
+        },
+        "equity_injection_pkr_m": {
+          "minimum": 0.0,
+          "title": "Equity Injection Pkr M",
+          "type": "number"
+        },
+        "fiscal_year": {
+          "maximum": 2035,
+          "minimum": 2015,
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "grants_pkr_m": {
+          "minimum": 0.0,
+          "title": "Grants Pkr M",
+          "type": "number"
+        },
+        "guarantee_called_pkr_m": {
+          "minimum": 0.0,
+          "title": "Guarantee Called Pkr M",
+          "type": "number"
+        },
+        "guarantee_fee_paid_pkr_m": {
+          "minimum": 0.0,
+          "title": "Guarantee Fee Paid Pkr M",
+          "type": "number"
+        },
+        "net_fiscal_support_pkr_m": {
+          "title": "Net Fiscal Support Pkr M",
+          "type": "number"
+        },
+        "soe_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Soe Id",
+          "type": "string"
+        },
+        "source_doc_id": {
+          "minLength": 1,
+          "title": "Source Doc Id",
+          "type": "string"
+        },
+        "subsidy_commodity_pkr_m": {
+          "minimum": 0.0,
+          "title": "Subsidy Commodity Pkr M",
+          "type": "number"
+        },
+        "subsidy_other_pkr_m": {
+          "minimum": 0.0,
+          "title": "Subsidy Other Pkr M",
+          "type": "number"
+        },
+        "subsidy_tds_pkr_m": {
+          "minimum": 0.0,
+          "title": "Subsidy Tds Pkr M",
+          "type": "number"
+        },
+        "taxes_paid_pkr_m": {
+          "minimum": 0.0,
+          "title": "Taxes Paid Pkr M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "soe_id",
+        "fiscal_year",
+        "subsidy_tds_pkr_m",
+        "subsidy_commodity_pkr_m",
+        "subsidy_other_pkr_m",
+        "grants_pkr_m",
+        "equity_injection_pkr_m",
+        "cdl_disbursed_pkr_m",
+        "guarantee_called_pkr_m",
+        "dividends_paid_pkr_m",
+        "taxes_paid_pkr_m",
+        "cdl_principal_repaid_pkr_m",
+        "cdl_markup_paid_pkr_m",
+        "guarantee_fee_paid_pkr_m",
+        "net_fiscal_support_pkr_m",
+        "data_status",
+        "source_doc_id"
+      ],
+      "title": "FiscalFlow",
+      "type": "object"
+    },
+    "GovernanceCompliance": {
+      "additionalProperties": false,
+      "properties": {
+        "board_size": {
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Board Size",
+          "type": "integer"
+        },
+        "business_plan_3yr_approved": {
+          "title": "Business Plan 3Yr Approved",
+          "type": "boolean"
+        },
+        "cmu_governance_score": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Cmu Governance Score",
+          "type": "number"
+        },
+        "data_status": {
+          "$ref": "#/$defs/DataStatus"
+        },
+        "ex_officio_directors": {
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Ex Officio Directors",
+          "type": "integer"
+        },
+        "fiscal_year": {
+          "maximum": 2035,
+          "minimum": 2015,
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "has_independent_majority": {
+          "title": "Has Independent Majority",
+          "type": "boolean"
+        },
+        "ifrs_oct2026_compliant": {
+          "title": "Ifrs Oct2026 Compliant",
+          "type": "boolean"
+        },
+        "independent_directors": {
+          "maximum": 30,
+          "minimum": 0,
+          "title": "Independent Directors",
+          "type": "integer"
+        },
+        "internal_audit_sec19_20_compliant": {
+          "title": "Internal Audit Sec19 20 Compliant",
+          "type": "boolean"
+        },
+        "pso_agreement_signed": {
+          "$ref": "#/$defs/PsoAgreementStatus"
+        },
+        "sci_published": {
+          "title": "Sci Published",
+          "type": "boolean"
+        },
+        "soe_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Soe Id",
+          "type": "string"
+        },
+        "source_doc_id": {
+          "minLength": 1,
+          "title": "Source Doc Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "soe_id",
+        "fiscal_year",
+        "board_size",
+        "independent_directors",
+        "ex_officio_directors",
+        "has_independent_majority",
+        "sci_published",
+        "business_plan_3yr_approved",
+        "pso_agreement_signed",
+        "internal_audit_sec19_20_compliant",
+        "ifrs_oct2026_compliant",
+        "cmu_governance_score",
+        "data_status",
+        "source_doc_id"
+      ],
+      "title": "GovernanceCompliance",
+      "type": "object"
+    },
+    "IfrsRegime": {
+      "enum": [
+        "SECP_IFRS",
+        "SBP_BCO1962",
+        "AGP_Statutory"
+      ],
+      "title": "IfrsRegime",
+      "type": "string"
+    },
+    "InstrumentType": {
+      "enum": [
+        "Sovereign_Guarantee",
+        "CDL",
+        "Foreign_Relent_Loan",
+        "PHL_Facility",
+        "Commodity_Credit",
+        "Commercial_Bank_PSE",
+        "PPP_Contingent"
+      ],
+      "title": "InstrumentType",
+      "type": "string"
+    },
+    "InternalCircular": {
+      "additionalProperties": false,
+      "properties": {
+        "applicable_desks": {
+          "items": {
+            "$ref": "#/$defs/CfDesk"
+          },
+          "title": "Applicable Desks",
+          "type": "array"
+        },
+        "applicable_soes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Applicable Soes",
+          "type": "array"
+        },
+        "body_text": {
+          "minLength": 1,
+          "title": "Body Text",
+          "type": "string"
+        },
+        "circular_id": {
+          "minLength": 1,
+          "title": "Circular Id",
+          "type": "string"
+        },
+        "created_at": {
+          "minLength": 1,
+          "title": "Created At",
+          "type": "string"
+        },
+        "issue_date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Issue Date",
+          "type": "string"
+        },
+        "issuing_wing": {
+          "minLength": 1,
+          "title": "Issuing Wing",
+          "type": "string"
+        },
+        "ocr_used": {
+          "title": "Ocr Used",
+          "type": "boolean"
+        },
+        "om_reference": {
+          "minLength": 1,
+          "title": "Om Reference",
+          "type": "string"
+        },
+        "sensitivity": {
+          "$ref": "#/$defs/SensitivityLevel"
+        },
+        "source_filename": {
+          "minLength": 1,
+          "title": "Source Filename",
+          "type": "string"
+        },
+        "supersedes_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Supersedes Ref"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "circular_id",
+        "om_reference",
+        "title",
+        "issue_date",
+        "issuing_wing",
+        "applicable_desks",
+        "applicable_soes",
+        "sensitivity",
+        "body_text",
+        "source_filename",
+        "ocr_used",
+        "created_at"
+      ],
+      "title": "InternalCircular",
+      "type": "object"
+    },
+    "LegalForm": {
+      "enum": [
+        "CompaniesAct2017",
+        "StatutoryCorporation",
+        "BankingOrdinance1962"
+      ],
+      "title": "LegalForm",
+      "type": "string"
+    },
+    "MacroFrdlaParams": {
+      "additionalProperties": false,
+      "properties": {
+        "fiscal_year": {
+          "maximum": 2035,
+          "minimum": 2015,
+          "title": "Fiscal Year",
+          "type": "integer"
+        },
+        "frdla_annual_flow_cap_pct": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 100.0,
+          "title": "Frdla Annual Flow Cap Pct",
+          "type": "number"
+        },
+        "frdla_stock_cap_pct": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 100.0,
+          "title": "Frdla Stock Cap Pct",
+          "type": "number"
+        },
+        "kibor_6m_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Kibor 6M Pct",
+          "type": "number"
+        },
+        "nominal_gdp_pkr_b": {
+          "exclusiveMinimum": 0.0,
+          "title": "Nominal Gdp Pkr B",
+          "type": "number"
+        },
+        "ppp_contingent_exposure_pkr_b": {
+          "minimum": 0.0,
+          "title": "Ppp Contingent Exposure Pkr B",
+          "type": "number"
+        },
+        "public_debt_to_gdp_pct": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 300.0,
+          "title": "Public Debt To Gdp Pct",
+          "type": "number"
+        },
+        "sbp_policy_rate_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Sbp Policy Rate Pct",
+          "type": "number"
+        },
+        "sofr_6m_pct": {
+          "maximum": 50.0,
+          "minimum": 0.0,
+          "title": "Sofr 6M Pct",
+          "type": "number"
+        },
+        "source_doc_id": {
+          "minLength": 1,
+          "title": "Source Doc Id",
+          "type": "string"
+        },
+        "total_new_guarantees_flow_pkr_b": {
+          "minimum": 0.0,
+          "title": "Total New Guarantees Flow Pkr B",
+          "type": "number"
+        },
+        "total_risk_weighted_guarantee_stock_pkr_b": {
+          "minimum": 0.0,
+          "title": "Total Risk Weighted Guarantee Stock Pkr B",
+          "type": "number"
+        },
+        "usd_pkr_avg": {
+          "exclusiveMinimum": 0.0,
+          "title": "Usd Pkr Avg",
+          "type": "number"
+        },
+        "usd_pkr_eop": {
+          "exclusiveMinimum": 0.0,
+          "title": "Usd Pkr Eop",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fiscal_year",
+        "nominal_gdp_pkr_b",
+        "usd_pkr_avg",
+        "usd_pkr_eop",
+        "sbp_policy_rate_pct",
+        "kibor_6m_pct",
+        "sofr_6m_pct",
+        "frdla_annual_flow_cap_pct",
+        "frdla_stock_cap_pct",
+        "public_debt_to_gdp_pct",
+        "total_new_guarantees_flow_pkr_b",
+        "total_risk_weighted_guarantee_stock_pkr_b",
+        "ppp_contingent_exposure_pkr_b",
+        "source_doc_id"
+      ],
+      "title": "MacroFrdlaParams",
+      "type": "object"
+    },
+    "PeriodType": {
+      "enum": [
+        "FY",
+        "H1"
+      ],
+      "title": "PeriodType",
+      "type": "string"
+    },
+    "PsoAgreementStatus": {
+      "enum": [
+        "Yes",
+        "No",
+        "Not_Applicable"
+      ],
+      "title": "PsoAgreementStatus",
+      "type": "string"
+    },
+    "RateType": {
+      "enum": [
+        "Fixed",
+        "KIBOR_Spread",
+        "SOFR_Spread"
+      ],
+      "title": "RateType",
+      "type": "string"
+    },
+    "SensitivityLevel": {
+      "enum": [
+        "Internal",
+        "Restricted"
+      ],
+      "title": "SensitivityLevel",
+      "type": "string"
+    },
+    "SoeCategory": {
+      "enum": [
+        "Strategic",
+        "Essential",
+        "Commercial",
+        "Privatization"
+      ],
+      "title": "SoeCategory",
+      "type": "string"
+    },
+    "SoeMaster": {
+      "additionalProperties": false,
+      "properties": {
+        "administrative_ministry": {
+          "minLength": 2,
+          "title": "Administrative Ministry",
+          "type": "string"
+        },
+        "cf_desk": {
+          "$ref": "#/$defs/CfDesk"
+        },
+        "cmu_triage_tier": {
+          "$ref": "#/$defs/CmuTriageTier"
+        },
+        "federal_ownership_pct": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Federal Ownership Pct",
+          "type": "number"
+        },
+        "ifrs_regime": {
+          "$ref": "#/$defs/IfrsRegime"
+        },
+        "in_pswf_schedule_i": {
+          "title": "In Pswf Schedule I",
+          "type": "boolean"
+        },
+        "is_psx_listed": {
+          "title": "Is Psx Listed",
+          "type": "boolean"
+        },
+        "legal_form": {
+          "$ref": "#/$defs/LegalForm"
+        },
+        "name": {
+          "minLength": 2,
+          "title": "Name",
+          "type": "string"
+        },
+        "psx_symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Psx Symbol"
+        },
+        "sector": {
+          "minLength": 2,
+          "title": "Sector",
+          "type": "string"
+        },
+        "short_name": {
+          "minLength": 2,
+          "title": "Short Name",
+          "type": "string"
+        },
+        "soe_category": {
+          "$ref": "#/$defs/SoeCategory"
+        },
+        "soe_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Soe Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "soe_id",
+        "name",
+        "short_name",
+        "sector",
+        "administrative_ministry",
+        "cf_desk",
+        "legal_form",
+        "ifrs_regime",
+        "soe_category",
+        "is_psx_listed",
+        "in_pswf_schedule_i",
+        "federal_ownership_pct",
+        "cmu_triage_tier"
+      ],
+      "title": "SoeMaster",
+      "type": "object"
+    },
+    "StatutoryClause": {
+      "additionalProperties": false,
+      "properties": {
+        "amendment_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amendment Note"
+        },
+        "clause_id": {
+          "minLength": 1,
+          "title": "Clause Id",
+          "type": "string"
+        },
+        "effective_date": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Effective Date",
+          "type": "string"
+        },
+        "instrument": {
+          "$ref": "#/$defs/StatutoryInstrument"
+        },
+        "precedence_rank": {
+          "minimum": 1,
+          "title": "Precedence Rank",
+          "type": "integer"
+        },
+        "section_ref": {
+          "minLength": 1,
+          "title": "Section Ref",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "trigger_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Trigger Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "clause_id",
+        "instrument",
+        "section_ref",
+        "title",
+        "text",
+        "effective_date",
+        "trigger_tags",
+        "precedence_rank"
+      ],
+      "title": "StatutoryClause",
+      "type": "object"
+    },
+    "StatutoryInstrument": {
+      "enum": [
+        "SOE_Act_2023",
+        "SOE_Policy_2023",
+        "PFM_Act_2019",
+        "FRDLA_2005",
+        "PSWF_Act_2023",
+        "P3A_FCCL"
+      ],
+      "title": "StatutoryInstrument",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Top-level wrapper exported as canonical.schema.json for cross-language parity checks.",
+  "properties": {
+    "debt_and_guarantees": {
+      "items": {
+        "$ref": "#/$defs/DebtGuaranteeRecord"
+      },
+      "title": "Debt And Guarantees",
+      "type": "array"
+    },
+    "financials_annual": {
+      "items": {
+        "$ref": "#/$defs/FinancialAnnual"
+      },
+      "title": "Financials Annual",
+      "type": "array"
+    },
+    "fiscal_flows": {
+      "items": {
+        "$ref": "#/$defs/FiscalFlow"
+      },
+      "title": "Fiscal Flows",
+      "type": "array"
+    },
+    "governance_compliance": {
+      "items": {
+        "$ref": "#/$defs/GovernanceCompliance"
+      },
+      "title": "Governance Compliance",
+      "type": "array"
+    },
+    "internal_circulars": {
+      "items": {
+        "$ref": "#/$defs/InternalCircular"
+      },
+      "title": "Internal Circulars",
+      "type": "array"
+    },
+    "macro_frdla_params": {
+      "items": {
+        "$ref": "#/$defs/MacroFrdlaParams"
+      },
+      "title": "Macro Frdla Params",
+      "type": "array"
+    },
+    "soes_master": {
+      "items": {
+        "$ref": "#/$defs/SoeMaster"
+      },
+      "title": "Soes Master",
+      "type": "array"
+    },
+    "statutory_corpus": {
+      "items": {
+        "$ref": "#/$defs/StatutoryClause"
+      },
+      "title": "Statutory Corpus",
+      "type": "array"
+    }
+  },
+  "required": [
+    "soes_master",
+    "financials_annual",
+    "fiscal_flows",
+    "debt_and_guarantees",
+    "governance_compliance",
+    "macro_frdla_params",
+    "statutory_corpus",
+    "internal_circulars"
+  ],
+  "title": "CanonicalSchemaBundle",
+  "type": "object"
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "fiscal_year": 2023,
+    "nominal_gdp_pkr_b": 84069.0,
+    "usd_pkr_avg": 248.0,
+    "usd_pkr_eop": 286.0,
+    "sbp_policy_rate_pct": 22.0,
+    "kibor_6m_pct": 22.97,
+    "sofr_6m_pct": 5.39,
+    "frdla_annual_flow_cap_pct": 2.0,
+    "frdla_stock_cap_pct": 10.0,
+    "public_debt_to_gdp_pct": 74.8,
+    "total_new_guarantees_flow_pkr_b": 982.0,
+    "total_risk_weighted_guarantee_stock_pkr_b": 3890.0,
+    "ppp_contingent_exposure_pkr_b": 365.0,
+    "source_doc_id": "DMO-ADR-FY23"
+  },
+  {
+    "fiscal_year": 2024,
+    "nominal_gdp_pkr_b": 105144.0,
+    "usd_pkr_avg": 283.0,
+    "usd_pkr_eop": 278.3,
+    "sbp_policy_rate_pct": 20.5,
+    "kibor_6m_pct": 20.14,
+    "sofr_6m_pct": 5.25,
+    "frdla_annual_flow_cap_pct": 2.0,
+    "frdla_stock_cap_pct": 10.0,
+    "public_debt_to_gdp_pct": 67.6,
+    "total_new_guarantees_flow_pkr_b": 1245.0,
+    "total_risk_weighted_guarantee_stock_pkr_b": 4420.0,
+    "ppp_contingent_exposure_pkr_b": 428.0,
+    "source_doc_id": "DMO-ADR-FY24"
+  },
+  {
+    "fiscal_year": 2025,
+    "nominal_gdp_pkr_b": 114692.0,
+    "usd_pkr_avg": 279.5,
+    "usd_pkr_eop": 283.8,
+    "sbp_policy_rate_pct": 11.0,
+    "kibor_6m_pct": 11.28,
+    "sofr_6m_pct": 4.22,
+    "frdla_annual_flow_cap_pct": 2.0,
+    "frdla_stock_cap_pct": 10.0,
+    "public_debt_to_gdp_pct": 69.2,
+    "total_new_guarantees_flow_pkr_b": 1410.0,
+    "total_risk_weighted_guarantee_stock_pkr_b": 4780.0,
+    "ppp_contingent_exposure_pkr_b": 472.0,
+    "source_doc_id": "DMO-ADR-FY25"
+  }
+]

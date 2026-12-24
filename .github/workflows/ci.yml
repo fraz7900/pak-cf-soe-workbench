@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "latest"
+
+      - name: Setup Python 3.14
+        run: uv python install 3.14
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install Python dependencies
+        run: uv sync --project packages/etl-python
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Python tests
+        run: uv run --project packages/etl-python pytest
+
+      - name: Validate canonical public dataset
+        run: uv run --project packages/etl-python python -m etl.validate_dataset
+
+      - name: Export & verify JSON Schema parity
+        run: |
+          uv run --project packages/etl-python python -m etl.export_json_schema
+          git diff --exit-code packages/domain-rules/schema/canonical.schema.json
+
+      - name: Run domain-rules tests
+        run: pnpm --filter @cf-workbench/domain-rules test
+
+      - name: Typecheck workspace
+        run: pnpm typecheck
+
+      - name: Build static web bundle
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+        run: pnpm --filter web build
+
+      - name: Check GitHub Pages size budget
+        run: |
+          SIZE_MB=$(du -sm apps/web/dist | awk '{print $1}')
+          echo "dist/ size: ${SIZE_MB} MB"
+          test "$SIZE_MB" -le 100

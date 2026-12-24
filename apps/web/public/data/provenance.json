@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-24T00:00:00Z",
+  "cutoff_date": "2026-10-02",
+  "notes": "Public baseline dataset covering 25 fiscally critical federal SOEs across CF-I to CF-IV (FY2023\u2013FY2025). Flagship FY2024/FY2025 losses (NHA, QESCO, PESCO, Pakistan Railways, SEPCO) are tagged verified_public; reconstructed sub-line items are explicitly tagged indicative_estimate.",
+  "datasets": {
+    "soes_master": {
+      "filename": "soes_master.json",
+      "record_count": 25,
+      "cutoff_date": "2026-10-02",
+      "sources": [
+        "MoF CMU Federal SOE Reports (FY2023\u2013FY2025)",
+        "PSWF Act 2023 Schedule I"
+      ],
+      "verification_status": "verified_public"
+    },
+    "financials_annual": {
+      "filename": "financials_annual.json",
+      "record_count": 75,
+      "cutoff_date": "2025-06-30",
+      "sources": [
+        "MoF CMU Annual Federal SOE Reports (FY2023\u2013FY2025)"
+      ],
+      "verification_status": "mixed_verified_and_indicative"
+    },
+    "fiscal_flows": {
+      "filename": "fiscal_flows.json",
+      "record_count": 75,
+      "cutoff_date": "2025-06-30",
+      "sources": [
+        "MoF CMU Aggregate Reports",
+        "Federal Budget Statements"
+      ],
+      "verification_status": "indicative_estimate"
+    },
+    "debt_and_guarantees": {
+      "filename": "debt_and_guarantees.json",
+      "record_count": 32,
+      "cutoff_date": "2025-06-30",
+      "sources": [
+        "MoF DMO Annual Debt Reviews (FY2023\u2013FY2025)"
+      ],
+      "verification_status": "indicative_estimate"
+    },
+    "governance_compliance": {
+      "filename": "governance_compliance.json",
+      "record_count": 75,
+      "cutoff_date": "2026-10-02",
+      "sources": [
+        "MoF CMU Governance Scorecards",
+        "SOE Policy 2023 (Oct 2, 2026 Amendment)"
+      ],
+      "verification_status": "indicative_estimate"
+    },
+    "macro_frdla_params": {
+      "filename": "macro_frdla_params.json",
+      "record_count": 3,
+      "cutoff_date": "2025-06-30",
+      "sources": [
+        "MoF DMO Annual Debt Reviews",
+        "Pakistan Economic Survey",
+        "SBP"
+      ],
+      "verification_status": "verified_public"
+    },
+    "statutory_corpus": {
+      "filename": "statutory_corpus.json",
+      "record_count": 24,
+      "cutoff_date": "2026-10-02",
+      "sources": [
+        "SOE Act 2023",
+        "SOE Policy 2023 + Oct 2, 2026 IFRS Amendment SRO",
+        "FRDLA 2005 (amended)",
+        "PFM Act 2019 (amended through 2024)",
+        "PSWF Act 2023 & 2026 Amendment Bill",
+        "P3A Act Art. 12A & RMU FCCL Framework"
+      ],
+      "verification_status": "verified_public"
+    }
+  }
+}
