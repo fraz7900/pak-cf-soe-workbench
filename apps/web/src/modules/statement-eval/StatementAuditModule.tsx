@@ -6,7 +6,7 @@ import {
   type FinancialAnnual,
   type MergedWorkbenchDataset,
 } from '@cf-workbench/domain-rules';
-import { AlertTriangle, FileText, Upload } from 'lucide-react';
+import { AlertTriangle, Download, FileText, Upload } from 'lucide-react';
 import {
   extractDocumentText,
   parseSpreadsheetOverlay,
@@ -14,6 +14,7 @@ import {
   SAMPLE_UPLOAD_STATEMENT_CSV,
 } from '../../lib/docParsers';
 import { formatPct, formatRatio } from '../../components/Formatters';
+import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
 
 interface StatementAuditModuleProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -173,30 +174,76 @@ export function StatementAuditModule({
     return { soe, ratios, peerBenchmarks, anomalies };
   }, [statement, selectedSoeId, dataset, activeYear]);
 
+  const buildRatioExport = () => {
+    if (!auditResult || !statement) return null;
+    const headers = ['Ratio', 'Statement', 'Sector Median', 'Sector P75'];
+    const rows = [
+      [
+        'DSCR',
+        formatRatio(auditResult.ratios.dscr),
+        formatRatio(auditResult.peerBenchmarks.dscr.median),
+        formatRatio(auditResult.peerBenchmarks.dscr.p75),
+      ],
+      [
+        'Interest coverage',
+        formatRatio(auditResult.ratios.interestCoverage),
+        formatRatio(auditResult.peerBenchmarks.interestCoverage.median),
+        formatRatio(auditResult.peerBenchmarks.interestCoverage.p75),
+      ],
+      [
+        'Current ratio',
+        formatRatio(auditResult.ratios.currentRatio),
+        formatRatio(auditResult.peerBenchmarks.currentRatio.median),
+        formatRatio(auditResult.peerBenchmarks.currentRatio.p75),
+      ],
+      [
+        'Payroll / revenue',
+        formatPct(auditResult.ratios.payrollToRevenuePct),
+        formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.median),
+        formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.p75),
+      ],
+      [
+        'Net margin',
+        formatPct(auditResult.ratios.netMarginPct),
+        formatPct(auditResult.peerBenchmarks.netMarginPct.median),
+        formatPct(auditResult.peerBenchmarks.netMarginPct.p75),
+      ],
+    ];
+    return {
+      headers,
+      rows,
+      baseName: `statement-audit-${auditResult.soe.short_name.toLowerCase()}-fy${statement.fiscal_year}`,
+    };
+  };
+
   return (
-    <div className="space-y-4">
-      <section className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--rule-hairline)] pb-3">
-          <div>
-            <h2 className="font-serif-official text-base font-semibold text-[var(--ink-primary)]">
-              Local financial statement audit
-            </h2>
-            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-              Files are parsed inside your browser and never transmitted externally.
-            </p>
-          </div>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-[15px] font-semibold tracking-tight text-[#0F294A]">
+          Local Financial Statement Audit
+        </h1>
+        <span className="font-mono text-[11px] text-[#475569]">
+          100% browser-side parsing · Zero external upload
+        </span>
+      </div>
+
+      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
+          <p className="text-[12px] text-[#475569]">
+            Upload CSV, XLSX, or PDF statements to compute ratios vs. sector medians.
+          </p>
           <button
             type="button"
             onClick={handleLoadSample}
-            className="border border-[var(--treasury-green)] bg-[var(--bg-paper)] px-3 py-1.5 text-xs font-medium text-[var(--treasury-green)] hover:bg-[var(--treasury-green)] hover:text-white transition-colors"
+            className="rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1.5 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
           >
             Load sample FY26 DISCO statement
           </button>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="block text-[11px] text-[var(--ink-muted)]">
-            Fallback SOE (for PDF or untagged CSV)
+        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <label className="block text-[10.5px] font-medium text-[#475569]">
+            Fallback SOE (for PDF / untagged CSV)
             <select
               value={selectedSoeId}
               onChange={(e) => {
@@ -205,7 +252,7 @@ export function StatementAuditModule({
                   setStatement({ ...statement, soe_id: e.target.value });
                 }
               }}
-              className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+              className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
             >
               {dataset.soes_master.map((s) => (
                 <option key={s.soe_id} value={s.soe_id}>
@@ -226,26 +273,26 @@ export function StatementAuditModule({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-full min-h-[54px] w-full items-center justify-center gap-2 border border-dashed border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--treasury-green)]"
+              className="flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-[12px] font-medium text-[#0F172A] hover:border-[#065F46]"
             >
-              <Upload className="h-4 w-4 text-[var(--treasury-green)]" />
+              <Upload className="h-4 w-4 text-[#065F46]" />
               Drop or select statement (.csv, .xlsx, .pdf)
             </button>
           </div>
         </div>
 
         {statusMessage && (
-          <p className="mt-2.5 border border-[#0A4D38]/30 bg-[#0A4D38]/8 px-3 py-1.5 text-xs text-[#0A4D38]">
+          <p className="mt-2 rounded-sm border border-[#15803D]/30 bg-[#F0FDF4] px-2.5 py-1.5 text-[12px] text-[#15803D]">
             {statusMessage}
           </p>
         )}
         {extractedPdfNote && (
-          <p className="mt-2.5 border border-[#A6721E]/40 bg-[#A6721E]/10 px-3 py-1.5 text-xs text-[#724D10]">
+          <p className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[12px] text-[#B45309]">
             {extractedPdfNote}
           </p>
         )}
         {errorMessage && (
-          <p className="mt-2.5 border border-[#9E2A2B]/40 bg-[#9E2A2B]/10 px-3 py-1.5 text-xs text-[#9E2A2B]">
+          <p className="mt-2 rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-2.5 py-1.5 text-[12px] text-[#B91C1C]">
             {errorMessage}
           </p>
         )}
@@ -253,41 +300,40 @@ export function StatementAuditModule({
 
       {statement && auditResult && (
         <>
-          {/* Editable figures */}
-          <section className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-4">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+          <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
               <div>
-                <h3 className="text-xs font-semibold text-[var(--ink-primary)]">
-                  Parsed figures — {auditResult.soe.short_name} FY{statement.fiscal_year} (
+                <h3 className="text-[12px] font-semibold text-[#0F172A]">
+                  Parsed Figures — {auditResult.soe.short_name} FY{statement.fiscal_year} (
                   {statement.period_type})
                 </h3>
-                <p className="text-[11px] text-[var(--ink-muted)]">
-                  Adjust any value inline to correct extraction errors before sending to the brief.
+                <p className="text-[11px] text-[#475569]">
+                  Adjust any value inline before sending to the ECC / CCoSOE Drafter.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => onSendAuditToBrief(statement)}
-                className="inline-flex items-center gap-1.5 border border-[var(--treasury-green)] bg-[var(--treasury-green)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#083c2b]"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Send statement audit to brief
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
               {EDITABLE_FIELDS.map(({ key, label }) => {
                 const rawVal = statement[key];
                 const displayVal = rawVal === null || rawVal === undefined ? '' : String(rawVal);
                 return (
-                  <label key={key} className="block text-[10px] text-[var(--ink-muted)]">
+                  <label key={key} className="block text-[10px] font-medium text-[#475569]">
                     {label}
                     <input
                       type="number"
                       step="any"
                       value={displayVal}
                       onChange={(e) => handleFieldEdit(key, e.target.value)}
-                      className="mt-0.5 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1 text-xs tabular-nums text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                      className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[12px] font-normal tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
                     />
                   </label>
                 );
@@ -295,80 +341,106 @@ export function StatementAuditModule({
             </div>
           </section>
 
-          {/* Ratios vs Sector Peer Medians */}
-          <section className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-4">
-            <h3 className="mb-2 text-xs font-semibold text-[var(--ink-primary)]">
-              Computed ratios vs {auditResult.peerBenchmarks.sector} peer medians (n=
-              {auditResult.peerBenchmarks.peerCount})
-            </h3>
-            <div className="ledger-scroll overflow-x-auto border border-[var(--rule-hairline)]">
-              <table className="w-full border-collapse text-left text-xs">
+          <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[12px] font-semibold text-[#0F172A]">
+                Computed Ratios vs. {auditResult.peerBenchmarks.sector} Peer Medians (n=
+                {auditResult.peerBenchmarks.peerCount})
+              </h3>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = buildRatioExport();
+                    if (p) exportRowsToCsv(`${p.baseName}.csv`, p.headers, p.rows);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
+                >
+                  <Download className="h-3 w-3" />
+                  CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = buildRatioExport();
+                    if (p) exportRowsToXlsx(`${p.baseName}.xlsx`, 'Ratio Comparison', p.headers, p.rows);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
+                >
+                  <Download className="h-3 w-3" />
+                  XLSX
+                </button>
+              </div>
+            </div>
+
+            <div className="ledger-scroll overflow-x-auto rounded-sm border border-[#E2E8F0]">
+              <table className="w-full border-collapse text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[var(--rule-hairline)] bg-[var(--bg-paper)] text-[11px] font-semibold text-[var(--ink-muted)]">
-                    <th className="px-3 py-1.5">Ratio</th>
-                    <th className="px-3 py-1.5 text-right">Statement</th>
-                    <th className="px-3 py-1.5 text-right">Sector median</th>
-                    <th className="px-3 py-1.5 text-right">Sector P75</th>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase text-[#475569]">
+                    <th className="px-2.5 py-1.5">Ratio</th>
+                    <th className="px-2.5 py-1.5 text-right">Statement</th>
+                    <th className="px-2.5 py-1.5 text-right">Sector Median</th>
+                    <th className="px-2.5 py-1.5 text-right">Sector P75</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--rule-hairline)]">
-                  <tr>
-                    <td className="px-3 py-1.5">DSCR</td>
-                    <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  <tr className="even:bg-[#F8FAFC]/60">
+                    <td className="px-2.5 py-1.5">DSCR</td>
+                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
                       {formatRatio(auditResult.ratios.dscr)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.dscr.median)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.dscr.p75)}
                     </td>
                   </tr>
-                  <tr>
-                    <td className="px-3 py-1.5">Interest coverage</td>
-                    <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                  <tr className="even:bg-[#F8FAFC]/60">
+                    <td className="px-2.5 py-1.5">Interest coverage</td>
+                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
                       {formatRatio(auditResult.ratios.interestCoverage)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.interestCoverage.median)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.interestCoverage.p75)}
                     </td>
                   </tr>
-                  <tr>
-                    <td className="px-3 py-1.5">Current ratio</td>
-                    <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                  <tr className="even:bg-[#F8FAFC]/60">
+                    <td className="px-2.5 py-1.5">Current ratio</td>
+                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
                       {formatRatio(auditResult.ratios.currentRatio)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.currentRatio.median)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatRatio(auditResult.peerBenchmarks.currentRatio.p75)}
                     </td>
                   </tr>
-                  <tr>
-                    <td className="px-3 py-1.5">Payroll / revenue</td>
-                    <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                  <tr className="even:bg-[#F8FAFC]/60">
+                    <td className="px-2.5 py-1.5">Payroll / revenue</td>
+                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
                       {formatPct(auditResult.ratios.payrollToRevenuePct)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.median)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatPct(auditResult.peerBenchmarks.payrollToRevenuePct.p75)}
                     </td>
                   </tr>
-                  <tr>
-                    <td className="px-3 py-1.5">Net margin</td>
-                    <td className="px-3 py-1.5 text-right font-semibold tabular-nums">
+                  <tr className="even:bg-[#F8FAFC]/60">
+                    <td className="px-2.5 py-1.5">Net margin</td>
+                    <td className="px-2.5 py-1.5 text-right font-mono font-semibold tabular-nums">
                       {formatPct(auditResult.ratios.netMarginPct)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatPct(auditResult.peerBenchmarks.netMarginPct.median)}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-[var(--ink-muted)]">
+                    <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                       {formatPct(auditResult.peerBenchmarks.netMarginPct.p75)}
                     </td>
                   </tr>
@@ -377,20 +449,20 @@ export function StatementAuditModule({
             </div>
 
             <div className="mt-3">
-              <h4 className="mb-1.5 text-xs font-semibold text-[var(--ink-primary)]">
-                Detected anomalies ({auditResult.anomalies.length})
+              <h4 className="mb-1.5 text-[11px] font-semibold uppercase text-[#475569]">
+                Detected Anomalies ({auditResult.anomalies.length})
               </h4>
               {auditResult.anomalies.length === 0 ? (
-                <p className="text-xs text-[var(--ink-muted)]">No anomaly thresholds triggered.</p>
+                <p className="text-[12px] text-[#475569]">No anomaly thresholds triggered.</p>
               ) : (
-                <ul className="space-y-1.5">
+                <ul className="space-y-1">
                   {auditResult.anomalies.map((flag) => (
                     <li
                       key={flag.code}
-                      className={`flex items-start gap-2 border px-2.5 py-1.5 text-xs ${
+                      className={`flex items-start gap-2 rounded-sm border px-2.5 py-1.5 text-[12px] ${
                         flag.severity === 'critical'
-                          ? 'border-[#9E2A2B]/35 bg-[#9E2A2B]/8 text-[#7B1E1F]'
-                          : 'border-[#A6721E]/40 bg-[#A6721E]/10 text-[#724D10]'
+                          ? 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]'
+                          : 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]'
                       }`}
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

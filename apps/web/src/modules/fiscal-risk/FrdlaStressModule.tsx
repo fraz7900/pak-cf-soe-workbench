@@ -1,8 +1,17 @@
 import { useMemo, useState } from 'react';
 import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
+} from '@tanstack/react-table';
+import {
   evaluateFrdlaHeadroom,
   simulateMacroStress,
-  type FrdlaMetricCheck,
+  type DebtGuaranteeRecord,
   type MergedWorkbenchDataset,
   type ProposedGuaranteeInput,
 } from '@cf-workbench/domain-rules';
@@ -15,101 +24,36 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { FileText } from 'lucide-react';
-import { formatPkrBDirect, getFrdlaStatusStyle } from '../../components/Formatters';
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileText, Printer, Search } from 'lucide-react';
+import {
+  formatPkrBDirect,
+  getFrdlaStatusStyle,
+  getProvenanceBadge,
+} from '../../components/Formatters';
+import type { InspectionRecord } from '../../types/workbench';
+import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
+import { FrdlaBulletChart, type BulletThresholdMetric } from './FrdlaBulletChart';
 
 interface FrdlaStressModuleProps {
   readonly dataset: MergedWorkbenchDataset;
   readonly activeYear: number;
   readonly onApplyProposalToBrief: (proposal: ProposedGuaranteeInput) => void;
+  readonly onInspect: (record: InspectionRecord) => void;
 }
 
-function CeilingGauge({
-  label,
-  sublabel,
-  metric,
-}: {
-  readonly label: string;
-  readonly sublabel: string;
-  readonly metric: FrdlaMetricCheck;
-}) {
-  const style = getFrdlaStatusStyle(metric.status);
-  const scaleMax = Math.max(120, Math.ceil(metric.postProposalUtilizationPct / 10) * 10);
-  const baselineWidth = Math.min(100, (metric.baselineUtilizationPct / scaleMax) * 100);
-  const addedWidth = Math.min(
-    100 - baselineWidth,
-    ((metric.postProposalUtilizationPct - metric.baselineUtilizationPct) / scaleMax) * 100,
-  );
-  const warnTick = (85 / scaleMax) * 100;
-  const capTick = (100 / scaleMax) * 100;
-
-  return (
-    <div className="border-t border-[var(--rule-hairline)] pt-3 first:border-t-0 first:pt-0">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <span className="text-xs font-semibold text-[var(--ink-primary)]">{label}</span>
-          <span className="ml-2 text-[11px] text-[var(--ink-muted)]">{sublabel}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="font-mono-ref text-xs tabular-nums text-[var(--ink-primary)]">
-            {metric.postProposalPctOfGdp.toFixed(2)}% / {metric.capPctOfGdp.toFixed(1)}% GDP
-          </span>
-          <span className={`border px-1.5 py-0.5 font-mono-ref text-[10px] font-semibold ${style.badgeClass}`}>
-            {metric.status}
-          </span>
-        </div>
-      </div>
-
-      <div className="relative mt-2 h-5 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)]">
-        <div
-          className="absolute inset-y-0 left-0 bg-[#162328]/75 transition-all"
-          style={{ width: `${baselineWidth}%` }}
-          title={`Baseline: ${metric.baselineUtilizationPct.toFixed(1)}% of cap`}
-        />
-        {addedWidth > 0 && (
-          <div
-            className="absolute inset-y-0 transition-all"
-            style={{
-              left: `${baselineWidth}%`,
-              width: `${addedWidth}%`,
-              backgroundColor: style.barColor,
-            }}
-            title={`Proposed addition: PKR ${metric.proposedAdditionPkrB.toFixed(1)}B`}
-          />
-        )}
-        <div
-          className="absolute inset-y-0 w-px bg-[#A6721E]"
-          style={{ left: `${warnTick}%` }}
-          title="85% warning threshold"
-        />
-        <div
-          className="absolute inset-y-0 w-0.5 bg-[#9E2A2B]"
-          style={{ left: `${capTick}%` }}
-          title="100% statutory cap"
-        />
-      </div>
-
-      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
-        <span>
-          Baseline {formatPkrBDirect(metric.baselinePkrB)} ({metric.baselineUtilizationPct.toFixed(1)}% utilized)
-        </span>
-        <span
-          className={`font-medium tabular-nums ${
-            metric.headroomRemainingPkrB < 0 ? 'text-[#9E2A2B]' : 'text-[var(--ink-primary)]'
-          }`}
-        >
-          Headroom {metric.headroomRemainingPkrB < 0 ? 'breach by ' : 'remaining: '}
-          {formatPkrBDirect(Math.abs(metric.headroomRemainingPkrB))}
-        </span>
-      </div>
-    </div>
-  );
+interface FacilityRow {
+  readonly record: DebtGuaranteeRecord;
+  readonly soeShortName: string;
+  readonly cfDesk: string;
 }
+
+const facilityCol = createColumnHelper<FacilityRow>();
 
 export function FrdlaStressModule({
   dataset,
   activeYear,
   onApplyProposalToBrief,
+  onInspect,
 }: FrdlaStressModuleProps) {
   const macro = useMemo(
     () =>
@@ -128,6 +72,11 @@ export function FrdlaStressModule({
   const [kiborShockBps, setKiborShockBps] = useState(200);
   const [sofrShockBps, setSofrShockBps] = useState(100);
   const [cdlDefaultRatePct, setCdlDefaultRatePct] = useState(10);
+
+  const [ledgerFilter, setLedgerFilter] = useState('');
+  const [ledgerSorting, setLedgerSorting] = useState<SortingState>([
+    { id: 'principalPkrM', desc: true },
+  ]);
 
   const parsedAmount = Math.max(0, Number(amountPkrB) || 0);
   const parsedWeight = Math.min(100, Math.max(0, Number(riskWeightPct) || 0));
@@ -160,9 +109,221 @@ export function FrdlaStressModule({
     cdlDefaultRatePct,
   ]);
 
+  const soeMap = useMemo(() => {
+    const map = new Map<string, { shortName: string; desk: string }>();
+    for (const s of dataset.soes_master) {
+      map.set(s.soe_id, { shortName: s.short_name, desk: s.cf_desk });
+    }
+    return map;
+  }, [dataset.soes_master]);
+
+  const cdlExposure = useMemo(() => {
+    const cdls = dataset.debt_and_guarantees.filter(
+      (f) => f.instrument_type.toUpperCase().includes('CDL') || f.is_in_arrears,
+    );
+    const totalPkrB = cdls.reduce((acc, f) => acc + f.principal_pkr_m + f.accrued_markup_pkr_m, 0) / 1000;
+    const arrearsPkrB =
+      dataset.debt_and_guarantees
+        .filter((f) => f.is_in_arrears)
+        .reduce((acc, f) => acc + f.principal_pkr_m + f.accrued_markup_pkr_m, 0) / 1000;
+    const pctGdp = macro && macro.nominal_gdp_pkr_b > 0 ? (totalPkrB / macro.nominal_gdp_pkr_b) * 100 : 0;
+    const capPctGdp = 5.0; // Internal watch benchmark for CDL & arrears stock
+    return { totalPkrB, arrearsPkrB, pctGdp, capPctGdp };
+  }, [dataset.debt_and_guarantees, macro]);
+
+  const bulletMetrics = useMemo<readonly BulletThresholdMetric[]>(() => {
+    if (!frdlaResult || !macro) return [];
+    const cdlCapPkrB = (macro.nominal_gdp_pkr_b * cdlExposure.capPctGdp) / 100;
+    const cdlRatio = cdlExposure.pctGdp / cdlExposure.capPctGdp;
+    const cdlStatus = cdlRatio >= 1 ? 'BREACH' : cdlRatio >= 0.85 ? 'WARNING' : 'PASS';
+    return [
+      {
+        id: 'frdla-flow',
+        label: 'Annual New Guarantee Flow',
+        sublabel: 'FRDLA 2005 Sec. 3(3) · 2.0% GDP Statutory Cap',
+        baselineValue: frdlaResult.flow.baselinePctOfGdp,
+        proposedValue: frdlaResult.flow.postProposalPctOfGdp,
+        capValue: frdlaResult.flow.capPctOfGdp,
+        valueUnit: '% GDP',
+        baselinePkrB: frdlaResult.flow.baselinePkrB,
+        proposedAdditionPkrB: frdlaResult.flow.proposedAdditionPkrB,
+        headroomPkrB: frdlaResult.flow.headroomRemainingPkrB,
+        status: frdlaResult.flow.status,
+      },
+      {
+        id: 'frdla-stock',
+        label: 'Risk-Weighted Guarantee Stock',
+        sublabel: 'FRDLA 2005 · 10.0% GDP Statutory Cap',
+        baselineValue: frdlaResult.stock.baselinePctOfGdp,
+        proposedValue: frdlaResult.stock.postProposalPctOfGdp,
+        capValue: frdlaResult.stock.capPctOfGdp,
+        valueUnit: '% GDP',
+        baselinePkrB: frdlaResult.stock.baselinePkrB,
+        proposedAdditionPkrB: frdlaResult.stock.proposedAdditionPkrB,
+        headroomPkrB: frdlaResult.stock.headroomRemainingPkrB,
+        status: frdlaResult.stock.status,
+      },
+      {
+        id: 'cdl-arrears',
+        label: 'CDL Stock & Arrears Exposure',
+        sublabel: `Internal Watch Benchmark (${cdlExposure.capPctGdp.toFixed(1)}% GDP) · Arrears ${formatPkrBDirect(cdlExposure.arrearsPkrB)}`,
+        baselineValue: cdlExposure.pctGdp,
+        proposedValue: cdlExposure.pctGdp,
+        capValue: cdlExposure.capPctGdp,
+        valueUnit: '% GDP',
+        baselinePkrB: cdlExposure.totalPkrB,
+        proposedAdditionPkrB: 0,
+        headroomPkrB: cdlCapPkrB - cdlExposure.totalPkrB,
+        status: cdlStatus,
+      },
+    ];
+  }, [frdlaResult, macro, cdlExposure]);
+
+  const facilityRows = useMemo<FacilityRow[]>(() => {
+    const q = ledgerFilter.trim().toLowerCase();
+    return dataset.debt_and_guarantees
+      .map((rec) => {
+        const meta = soeMap.get(rec.soe_id);
+        return {
+          record: rec,
+          soeShortName: meta?.shortName ?? rec.soe_id.toUpperCase(),
+          cfDesk: meta?.desk ?? '—',
+        };
+      })
+      .filter((r) => {
+        if (!q) return true;
+        return (
+          r.record.facility_id.toLowerCase().includes(q) ||
+          r.soeShortName.toLowerCase().includes(q) ||
+          r.record.instrument_type.toLowerCase().includes(q) ||
+          r.record.currency.toLowerCase().includes(q) ||
+          r.record.status.toLowerCase().includes(q)
+        );
+      });
+  }, [dataset.debt_and_guarantees, soeMap, ledgerFilter]);
+
+  const columns = useMemo<ColumnDef<FacilityRow, any>[]>(
+    () => [
+      facilityCol.accessor((r) => r.record.facility_id, {
+        id: 'facilityId',
+        header: 'Facility ID',
+        cell: (info) => (
+          <span className="font-mono text-[11px] font-medium text-[#0F294A]">
+            {info.getValue()}
+          </span>
+        ),
+      }),
+      facilityCol.accessor('soeShortName', {
+        id: 'soe',
+        header: 'SOE',
+        cell: (info) => (
+          <span className="font-semibold text-[#0F172A]">
+            {info.getValue()}{' '}
+            <span className="font-mono text-[10px] font-normal text-[#64748B]">
+              {info.row.original.cfDesk}
+            </span>
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.instrument_type, {
+        id: 'instrument',
+        header: 'Instrument',
+        cell: (info) => (
+          <span className="text-[12px] text-[#475569]">
+            {String(info.getValue()).replace(/_/g, ' ')}
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.currency, {
+        id: 'ccy',
+        header: 'CCY',
+        cell: (info) => (
+          <span className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1 py-0.5 font-mono text-[10px] text-[#0F172A]">
+            {info.getValue()}
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.principal_pkr_m, {
+        id: 'principalPkrM',
+        header: 'Principal (PKR B)',
+        cell: (info) => (
+          <span className="block text-right font-mono text-[12px] font-medium tabular-nums text-[#0F172A]">
+            {(Number(info.getValue()) / 1000).toFixed(1)}
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.frdla_risk_weight_pct, {
+        id: 'weight',
+        header: 'Risk Wt.',
+        cell: (info) => (
+          <span className="block text-right font-mono text-[11px] tabular-nums text-[#475569]">
+            {info.getValue()}%
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.effective_rate_pct, {
+        id: 'rate',
+        header: 'Rate %',
+        cell: (info) => (
+          <span className="block text-right font-mono text-[11px] tabular-nums text-[#475569]">
+            {Number(info.getValue()).toFixed(2)}%
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.maturity_year, {
+        id: 'maturity',
+        header: 'Mat.',
+        cell: (info) => (
+          <span className="block text-right font-mono text-[11px] tabular-nums text-[#475569]">
+            {info.getValue()}
+          </span>
+        ),
+      }),
+      facilityCol.accessor((r) => r.record.status, {
+        id: 'status',
+        header: 'Status',
+        cell: (info) => {
+          const rec = info.row.original.record;
+          const badgeCls = rec.is_in_arrears
+            ? 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]'
+            : rec.status === 'Rolled_Over'
+              ? 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]'
+              : 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
+          return (
+            <span className={`inline-block whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${badgeCls}`}>
+              {rec.is_in_arrears ? 'In Arrears' : rec.status.replace(/_/g, ' ')}
+            </span>
+          );
+        },
+      }),
+      facilityCol.accessor((r) => r.record.data_status, {
+        id: 'source',
+        header: 'Source',
+        cell: (info) => {
+          const b = getProvenanceBadge(info.getValue());
+          return (
+            <span className={`inline-block whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${b.className}`}>
+              {b.label}
+            </span>
+          );
+        },
+      }),
+    ],
+    [],
+  );
+
+  const ledgerTable = useReactTable({
+    data: facilityRows,
+    columns,
+    state: { sorting: ledgerSorting },
+    onSortingChange: setLedgerSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
+
   if (!macro || !frdlaResult || !stressResult) {
     return (
-      <div className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-muted)]">
+      <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-6 text-[13px] text-[#475569]">
         Macro FRDLA parameters unavailable for FY{activeYear}.
       </div>
     );
@@ -178,51 +339,101 @@ export function FrdlaStressModule({
     });
   };
 
+  const inspectFacility = (row: FacilityRow) => {
+    const r = row.record;
+    const principalB = (r.principal_pkr_m / 1000).toFixed(1);
+    const markupB = (r.accrued_markup_pkr_m / 1000).toFixed(1);
+    onInspect({
+      id: `facility-${r.facility_id}`,
+      category: 'Facility',
+      title: `${r.facility_id} — ${row.soeShortName}`,
+      subtitle: `${r.instrument_type.replace(/_/g, ' ')} · ${r.currency} · Maturity ${r.maturity_year}`,
+      valueFormatted: `PKR ${principalB}B`,
+      sourceDocId: r.source_doc_id,
+      dataStatus: r.data_status,
+      formulaOrNote: `Principal PKR ${principalB}B + Accrued Markup PKR ${markupB}B · Rate: ${r.effective_rate_pct.toFixed(2)}% (${r.rate_type.replace(/_/g, ' ')}) · FRDLA Risk Weight: ${r.frdla_risk_weight_pct}% · DMO Credit Band: ${r.dmo_credit_band}.`,
+      statutoryTriggers: [
+        'FRDLA 2005 Risk-Weighted Guarantee Cap (10% GDP)',
+        r.is_in_arrears ? 'Arrears Escalation — Mandatory DMO Review' : 'PFM Act 2019 Contingent Liability Reporting',
+      ],
+      formattedCitation: `[Facility ${r.facility_id} (${row.soeShortName}, ${r.instrument_type.replace(/_/g, ' ')}): PKR ${principalB}B, ${r.frdla_risk_weight_pct}% RW, ${r.is_in_arrears ? 'IN ARREARS' : r.status}; Source: ${r.source_doc_id}]`,
+      tone: r.is_in_arrears ? 'critical' : r.status === 'Rolled_Over' ? 'warning' : 'positive',
+    });
+  };
+
+  const buildLedgerExport = () => {
+    const headers = [
+      'Facility ID',
+      'SOE',
+      'Desk',
+      'Instrument',
+      'Currency',
+      'Principal (PKR B)',
+      'Accrued Markup (PKR B)',
+      'Risk Weight (%)',
+      'Effective Rate (%)',
+      'Maturity Year',
+      'Status',
+      'In Arrears',
+      'Source Doc',
+    ];
+    const rows = ledgerTable.getRowModel().rows.map((r) => {
+      const rec = r.original.record;
+      return [
+        rec.facility_id,
+        r.original.soeShortName,
+        r.original.cfDesk,
+        rec.instrument_type,
+        rec.currency,
+        Number((rec.principal_pkr_m / 1000).toFixed(2)),
+        Number((rec.accrued_markup_pkr_m / 1000).toFixed(2)),
+        rec.frdla_risk_weight_pct,
+        rec.effective_rate_pct,
+        rec.maturity_year,
+        rec.status,
+        rec.is_in_arrears ? 'Yes' : 'No',
+        rec.source_doc_id,
+      ];
+    });
+    return { headers, rows, baseName: `frdla-facility-ledger-fy${macro.fiscal_year}` };
+  };
+
   return (
-    <div className="space-y-4">
-      {/* FRDLA Statutory Ceiling Gauges */}
-      <section className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-4">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
-          <div>
-            <h2 className="font-serif-official text-base font-semibold text-[var(--ink-primary)]">
-              FRDLA 2005 statutory guarantee ceilings (FY{macro.fiscal_year})
-            </h2>
-            <p className="text-[11px] text-[var(--ink-muted)]">
-              Nominal GDP baseline {formatPkrBDirect(macro.nominal_gdp_pkr_b, 0)}{' '}
-              <span className="mx-1.5 text-[var(--rule-hairline)]">|</span> Amber line 85% warning{' '}
-              <span className="mx-1.5 text-[var(--rule-hairline)]">|</span> Crimson line 100% cap
-            </p>
-          </div>
-          <span className="font-mono-ref text-[11px] text-[var(--ink-muted)]">
-            PPP contingent ref: {formatPkrBDirect(macro.ppp_contingent_exposure_pkr_b, 0)}
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-[15px] font-semibold tracking-tight text-[#0F294A]">
+          FRDLA Guarantee Ledger &amp; Fiscal Stress Simulator (FY{macro.fiscal_year})
+        </h1>
+        <span className="font-mono text-[11px] text-[#475569]">
+          GDP {formatPkrBDirect(macro.nominal_gdp_pkr_b, 0)} · PPP Ref{' '}
+          {formatPkrBDirect(macro.ppp_contingent_exposure_pkr_b, 0)}
+        </span>
+      </div>
+
+      {/* Bullet / Threshold Charts */}
+      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+        <div className="mb-2.5 flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+          <h2 className="text-[12px] font-semibold text-[#0F172A]">
+            Statutory Ceiling Bullet Charts
+          </h2>
+          <span
+            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${getFrdlaStatusStyle(frdlaResult.status).badgeClass}`}
+          >
+            Verdict: {frdlaResult.status}
           </span>
         </div>
 
-        <div className="space-y-4">
-          <CeilingGauge
-            label="Annual new guarantee flow"
-            sublabel="2.0% GDP statutory cap"
-            metric={frdlaResult.flow}
-          />
-          <CeilingGauge
-            label="Risk-weighted guarantee stock"
-            sublabel="10.0% GDP statutory cap"
-            metric={frdlaResult.stock}
-          />
-        </div>
+        <FrdlaBulletChart metrics={bulletMetrics} />
 
-        {/* What-If Guarantee Proposal */}
-        <div className="mt-4 border-t border-[var(--rule-hairline)] pt-3.5">
-          <h3 className="mb-2.5 text-xs font-semibold text-[var(--ink-primary)]">
-            What-if new guarantee proposal
-          </h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <label className="block text-[11px] text-[var(--ink-muted)]">
+        {/* Compact What-If Guarantee Proposal */}
+        <div className="mt-3 border-t border-[#E2E8F0] pt-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            <label className="block text-[10px] font-medium uppercase text-[#475569]">
               Target SOE
               <select
                 value={targetSoeId}
                 onChange={(e) => setTargetSoeId(e.target.value)}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 {dataset.soes_master.map((s) => (
                   <option key={s.soe_id} value={s.soe_id}>
@@ -232,20 +443,20 @@ export function FrdlaStressModule({
               </select>
             </label>
 
-            <label className="block text-[11px] text-[var(--ink-muted)]">
-              Guarantee amount (PKR B)
+            <label className="block text-[10px] font-medium uppercase text-[#475569]">
+              Amount (PKR B)
               <input
                 type="number"
                 min={0}
                 step={10}
                 value={amountPkrB}
                 onChange={(e) => setAmountPkrB(e.target.value)}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs tabular-nums text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               />
             </label>
 
-            <label className="block text-[11px] text-[var(--ink-muted)]">
-              Risk weight (%)
+            <label className="block text-[10px] font-medium uppercase text-[#475569]">
+              Risk Wt. (%)
               <input
                 type="number"
                 min={0}
@@ -253,73 +464,63 @@ export function FrdlaStressModule({
                 step={5}
                 value={riskWeightPct}
                 onChange={(e) => setRiskWeightPct(e.target.value)}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs tabular-nums text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               />
             </label>
 
-            <label className="block text-[11px] text-[var(--ink-muted)]">
+            <label className="block text-[10px] font-medium uppercase text-[#475569]">
               Currency
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as 'PKR' | 'USD' | 'CNY')}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 <option value="PKR">PKR</option>
                 <option value="USD">USD</option>
                 <option value="CNY">CNY</option>
               </select>
             </label>
-          </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-[var(--ink-muted)]">
-              Overall verdict:{' '}
-              <span
-                className={`ml-1 inline-block border px-1.5 py-0.5 font-mono-ref text-[11px] font-semibold ${getFrdlaStatusStyle(frdlaResult.status).badgeClass}`}
+            <div className="flex items-end">
+              <button
+                type="button"
+                onClick={handleApplyProposal}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
               >
-                {frdlaResult.status}
-              </span>
+                <FileText className="h-3.5 w-3.5" />
+                Apply proposal to ECC brief
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleApplyProposal}
-              className="inline-flex items-center gap-1.5 border border-[var(--treasury-green)] bg-[var(--treasury-green)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#083c2b]"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              Apply proposal to ECC brief
-            </button>
           </div>
         </div>
       </section>
 
       {/* Macro Stress Simulator */}
-      <section className="border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-4">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--rule-hairline)] pb-2.5">
+      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+        <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-2">
           <div>
-            <h2 className="font-serif-official text-base font-semibold text-[var(--ink-primary)]">
-              Macro fiscal-risk stress simulator
+            <h2 className="text-[12px] font-semibold text-[#0F172A]">
+              Macro Fiscal-Risk Stress Simulator
             </h2>
-            <p className="text-[11px] text-[var(--ink-muted)]">
-              Evaluates {stressResult.activeFacilityCount} active and rolled-over facilities
+            <p className="text-[11px] text-[#475569]">
+              {stressResult.activeFacilityCount} active &amp; rolled-over facilities shocked
             </p>
           </div>
           <div className="text-right">
-            <div className="text-base font-semibold tabular-nums text-[#9E2A2B]">
+            <span className="font-mono text-[14px] font-semibold tabular-nums text-[#B91C1C]">
               +{formatPkrBDirect(stressResult.totalIncrementalCostPkrB)}
-            </div>
-            <div className="text-[11px] tabular-nums text-[var(--ink-muted)]">
-              {stressResult.pctOfGdpImpact.toFixed(2)}% of GDP incremental burden
-            </div>
+            </span>
+            <span className="ml-2 font-mono text-[11px] text-[#475569]">
+              ({stressResult.pctOfGdpImpact.toFixed(2)}% GDP)
+            </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="block text-[11px] text-[var(--ink-muted)]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="block text-[11px] text-[#475569]">
             <div className="flex justify-between">
-              <span>USD/PKR depreciation</span>
-              <span className="font-mono-ref font-medium text-[var(--ink-primary)]">
-                {fxDepreciationPct}%
-              </span>
+              <span>USD/PKR dep.</span>
+              <span className="font-mono font-semibold text-[#0F172A]">{fxDepreciationPct}%</span>
             </div>
             <input
               type="range"
@@ -328,16 +529,13 @@ export function FrdlaStressModule({
               step={1}
               value={fxDepreciationPct}
               onChange={(e) => setFxDepreciationPct(Number(e.target.value))}
-              className="ledger-slider mt-2 w-full"
+              className="ledger-slider mt-1.5 w-full"
             />
           </label>
-
-          <label className="block text-[11px] text-[var(--ink-muted)]">
+          <label className="block text-[11px] text-[#475569]">
             <div className="flex justify-between">
               <span>KIBOR shock</span>
-              <span className="font-mono-ref font-medium text-[var(--ink-primary)]">
-                {kiborShockBps} bps
-              </span>
+              <span className="font-mono font-semibold text-[#0F172A]">{kiborShockBps} bps</span>
             </div>
             <input
               type="range"
@@ -346,16 +544,13 @@ export function FrdlaStressModule({
               step={25}
               value={kiborShockBps}
               onChange={(e) => setKiborShockBps(Number(e.target.value))}
-              className="ledger-slider mt-2 w-full"
+              className="ledger-slider mt-1.5 w-full"
             />
           </label>
-
-          <label className="block text-[11px] text-[var(--ink-muted)]">
+          <label className="block text-[11px] text-[#475569]">
             <div className="flex justify-between">
               <span>SOFR shock</span>
-              <span className="font-mono-ref font-medium text-[var(--ink-primary)]">
-                {sofrShockBps} bps
-              </span>
+              <span className="font-mono font-semibold text-[#0F172A]">{sofrShockBps} bps</span>
             </div>
             <input
               type="range"
@@ -364,16 +559,13 @@ export function FrdlaStressModule({
               step={25}
               value={sofrShockBps}
               onChange={(e) => setSofrShockBps(Number(e.target.value))}
-              className="ledger-slider mt-2 w-full"
+              className="ledger-slider mt-1.5 w-full"
             />
           </label>
-
-          <label className="block text-[11px] text-[var(--ink-muted)]">
+          <label className="block text-[11px] text-[#475569]">
             <div className="flex justify-between">
               <span>CDL default rate</span>
-              <span className="font-mono-ref font-medium text-[var(--ink-primary)]">
-                {cdlDefaultRatePct}%
-              </span>
+              <span className="font-mono font-semibold text-[#0F172A]">{cdlDefaultRatePct}%</span>
             </div>
             <input
               type="range"
@@ -382,44 +574,43 @@ export function FrdlaStressModule({
               step={1}
               value={cdlDefaultRatePct}
               onChange={(e) => setCdlDefaultRatePct(Number(e.target.value))}
-              className="ledger-slider mt-2 w-full"
+              className="ledger-slider mt-1.5 w-full"
             />
           </label>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-[var(--rule-hairline)] pt-4 xl:grid-cols-12">
-          {/* Instrument Breakdown Table */}
+        <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#E2E8F0] pt-3 xl:grid-cols-12">
           <div className="xl:col-span-6">
-            <h3 className="mb-2 text-xs font-semibold text-[var(--ink-primary)]">
-              Incremental burden by instrument (PKR B)
+            <h3 className="mb-1.5 text-[11px] font-semibold text-[#0F172A]">
+              Incremental Burden by Instrument (PKR B)
             </h3>
-            <div className="ledger-scroll overflow-x-auto border border-[var(--rule-hairline)]">
-              <table className="w-full border-collapse text-left text-xs">
+            <div className="ledger-scroll overflow-x-auto rounded-sm border border-[#E2E8F0]">
+              <table className="w-full border-collapse text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-[var(--rule-hairline)] bg-[var(--bg-paper)] text-[11px] font-semibold text-[var(--ink-muted)]">
-                    <th className="px-2.5 py-1.5">Instrument</th>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[10.5px] font-semibold uppercase text-[#475569]">
+                    <th className="px-2 py-1.5">Instrument</th>
                     <th className="px-2 py-1.5 text-right">FX</th>
                     <th className="px-2 py-1.5 text-right">Rate</th>
                     <th className="px-2 py-1.5 text-right">CDL</th>
-                    <th className="px-2.5 py-1.5 text-right">Total</th>
+                    <th className="px-2 py-1.5 text-right">Total</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--rule-hairline)]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {stressResult.byInstrumentType.map((row) => (
-                    <tr key={row.instrumentType}>
-                      <td className="px-2.5 py-1.5 text-[var(--ink-primary)]">
+                    <tr key={row.instrumentType} className="even:bg-[#F8FAFC]/60">
+                      <td className="px-2 py-1.5 text-[#0F172A]">
                         {row.instrumentType.replace(/_/g, ' ')}
                       </td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">
+                      <td className="px-2 py-1.5 text-right font-mono tabular-nums">
                         {row.fxRevaluationPkrB.toFixed(1)}
                       </td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">
+                      <td className="px-2 py-1.5 text-right font-mono tabular-nums">
                         {row.interestRateShockPkrB.toFixed(1)}
                       </td>
-                      <td className="px-2 py-1.5 text-right tabular-nums">
+                      <td className="px-2 py-1.5 text-right font-mono tabular-nums">
                         {row.cdlDefaultBurdenPkrB.toFixed(1)}
                       </td>
-                      <td className="px-2.5 py-1.5 text-right font-semibold tabular-nums">
+                      <td className="px-2 py-1.5 text-right font-mono font-semibold tabular-nums text-[#B91C1C]">
                         {row.totalIncrementalPkrB.toFixed(1)}
                       </td>
                     </tr>
@@ -429,52 +620,158 @@ export function FrdlaStressModule({
             </div>
           </div>
 
-          {/* Top 10 Risk SOEs Horizontal Bar Chart */}
           <div className="xl:col-span-6">
-            <h3 className="mb-2 text-xs font-semibold text-[var(--ink-primary)]">
-              Top 10 risk-contributing SOEs (PKR B)
+            <h3 className="mb-1.5 text-[11px] font-semibold text-[#0F172A]">
+              Top 10 Risk-Contributing SOEs (PKR B)
             </h3>
-            <div className="h-[240px] w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] p-2">
+            <div className="h-[205px] w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={[...stressResult.top10Soes]}
                   layout="vertical"
-                  margin={{ top: 4, right: 16, left: 6, bottom: 4 }}
+                  margin={{ top: 2, right: 14, left: 6, bottom: 2 }}
                 >
-                  <CartesianGrid strokeDasharray="2 2" stroke="#D7DFDC" horizontal={false} />
+                  <CartesianGrid strokeDasharray="2 2" stroke="#E2E8F0" horizontal={false} />
                   <XAxis
                     type="number"
-                    tick={{ fill: '#52646B', fontSize: 10 }}
-                    axisLine={{ stroke: '#D7DFDC' }}
+                    tick={{ fill: '#475569', fontSize: 10 }}
+                    axisLine={{ stroke: '#E2E8F0' }}
                     tickLine={false}
                   />
                   <YAxis
                     type="category"
                     dataKey="short_name"
-                    width={64}
-                    tick={{ fill: '#162328', fontSize: 10 }}
+                    width={62}
+                    tick={{ fill: '#0F172A', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     formatter={(val: unknown) => [`PKR ${Number(val).toFixed(1)}B`, 'Incremental burden']}
                     contentStyle={{
-                      border: '1px solid #D7DFDC',
-                      borderRadius: 0,
+                      border: '1px solid #E2E8F0',
+                      borderRadius: 2,
                       background: '#FFFFFF',
-                      fontSize: '12px',
+                      fontSize: '11px',
                     }}
                   />
-                  <Bar
-                    dataKey="totalIncrementalPkrB"
-                    fill="#9E2A2B"
-                    radius={[0, 0, 0, 0]}
-                    maxBarSize={16}
-                  />
+                  <Bar dataKey="totalIncrementalPkrB" fill="#B91C1C" radius={[0, 2, 2, 0]} maxBarSize={14} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Facility Guarantee & CDL Ledger (@tanstack/react-table) */}
+      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="relative w-full max-w-xs">
+              <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+              <input
+                type="text"
+                value={ledgerFilter}
+                onChange={(e) => setLedgerFilter(e.target.value)}
+                placeholder="Filter facility ID, SOE, instrument..."
+                className="w-full rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] py-1 pl-7 pr-2 text-[12px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:outline-none"
+              />
+            </div>
+            <span className="hidden whitespace-nowrap font-mono text-[11px] text-[#475569] sm:inline">
+              {facilityRows.length} facilities · Click row for provenance
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                const { headers, rows, baseName } = buildLedgerExport();
+                exportRowsToCsv(`${baseName}.csv`, headers, rows);
+              }}
+              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
+            >
+              <Download className="h-3 w-3" />
+              CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const { headers, rows, baseName } = buildLedgerExport();
+                exportRowsToXlsx(`${baseName}.xlsx`, 'Facility Ledger', headers, rows);
+              }}
+              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
+            >
+              <Download className="h-3 w-3" />
+              XLSX
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1 rounded-sm border border-[#0F294A] bg-[#0F294A] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#173964]"
+            >
+              <Printer className="h-3 w-3" />
+              Print Brief
+            </button>
+          </div>
+        </div>
+
+        <div className="ledger-scroll max-h-[340px] overflow-auto">
+          <table className="w-full border-collapse text-left text-[12px]">
+            <thead className="sticky top-0 z-10 bg-[#F8FAFC]">
+              {ledgerTable.getHeaderGroups().map((hg) => (
+                <tr key={hg.id} className="border-b border-[#E2E8F0]">
+                  {hg.headers.map((header) => {
+                    const sorted = header.column.getIsSorted();
+                    const isNum = ['principalPkrM', 'weight', 'rate', 'maturity'].includes(header.id);
+                    return (
+                      <th
+                        key={header.id}
+                        className={`whitespace-nowrap border-r border-[#E2E8F0] px-2.5 py-1.5 text-[10.5px] font-semibold uppercase text-[#475569] last:border-r-0 ${
+                          isNum ? 'text-right' : 'text-left'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={header.column.getToggleSortingHandler()}
+                          className={`inline-flex items-center gap-1 hover:text-[#0F172A] ${
+                            isNum ? 'ml-auto flex-row-reverse' : ''
+                          }`}
+                        >
+                          <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
+                          {sorted === 'asc' ? (
+                            <ArrowUp className="h-3 w-3 text-[#065F46]" />
+                          ) : sorted === 'desc' ? (
+                            <ArrowDown className="h-3 w-3 text-[#065F46]" />
+                          ) : (
+                            <ArrowUpDown className="h-3 w-3 text-[#94A3B8]" />
+                          )}
+                        </button>
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {ledgerTable.getRowModel().rows.map((row) => (
+                <tr
+                  key={row.id}
+                  onClick={() => inspectFacility(row.original)}
+                  className="cursor-pointer bg-[#FFFFFF] even:bg-[#F8FAFC]/60 hover:bg-[#F1F5F9]"
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className="border-r border-[#E2E8F0]/70 px-2.5 py-1.5 last:border-r-0"
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
     </div>

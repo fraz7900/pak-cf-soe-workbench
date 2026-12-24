@@ -2,17 +2,40 @@ import type {
   AnalystVerdict,
   CmuTriageTier,
   ComplianceGateStatus,
+  DataStatus,
   FrdlaStatus,
   IfrsRegime,
   RecordProvenance,
 } from '@cf-workbench/domain-rules';
 
-export function formatPkrB(millions: number, options?: { accounting?: boolean; showSign?: boolean }): string {
+export function formatPkrB(
+  millions: number,
+  options?: { accounting?: boolean; showSign?: boolean; decimals?: number },
+): string {
   if (!Number.isFinite(millions)) return 'N/A';
+  const decimals = options?.decimals ?? 1;
   const billions = millions / 1000;
   const absFormatted = Math.abs(billions).toLocaleString('en-US', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  if (billions < 0) {
+    return options?.accounting ? `(${absFormatted})` : `-${absFormatted}`;
+  }
+  const sign = options?.showSign && billions > 0 ? '+' : '';
+  return `${sign}${absFormatted}`;
+}
+
+export function formatPkrBLabeled(
+  millions: number,
+  options?: { accounting?: boolean; showSign?: boolean; decimals?: number },
+): string {
+  if (!Number.isFinite(millions)) return 'N/A';
+  const decimals = options?.decimals ?? 1;
+  const billions = millions / 1000;
+  const absFormatted = Math.abs(billions).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   });
   if (billions < 0) {
     return options?.accounting ? `(PKR ${absFormatted}B)` : `-PKR ${absFormatted}B`;
@@ -40,6 +63,13 @@ export function formatPct(val: number | null | undefined, decimals = 1): string 
   return `${val.toFixed(decimals)}%`;
 }
 
+export function formatYoyPct(current: number, prior: number | null | undefined): number | null {
+  if (prior === null || prior === undefined || !Number.isFinite(prior) || Math.abs(prior) < 1e-6) {
+    return null;
+  }
+  return ((current - prior) / Math.abs(prior)) * 100;
+}
+
 export function formatRatio(val: number | null | undefined, suffix = 'x', decimals = 2): string {
   if (val === null || val === undefined || !Number.isFinite(val)) return 'N/A';
   return `${val.toFixed(decimals)}${suffix}`;
@@ -59,33 +89,47 @@ export function formatIfrsRegimeLabel(regime: IfrsRegime): string {
 export function getTriageBadgeClass(tier: CmuTriageTier): string {
   switch (tier) {
     case 'Red':
-      return 'border-[#9E2A2B]/35 bg-[#9E2A2B]/10 text-[#9E2A2B]';
+      return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
     case 'Amber':
-      return 'border-[#A6721E]/35 bg-[#A6721E]/10 text-[#A6721E]';
+      return 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]';
     case 'Green':
-      return 'border-[#0A4D38]/30 bg-[#0A4D38]/8 text-[#0A4D38]';
+      return 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
   }
 }
 
-export function getProvenanceBadge(prov: RecordProvenance | 'public_statute' | 'internal_om'): {
+export function getProvenanceBadge(
+  prov: RecordProvenance | DataStatus | 'public_statute' | 'internal_om',
+): {
   readonly label: string;
   readonly className: string;
 } {
   if (prov === 'internal_overlay' || prov === 'internal_om') {
     return {
       label: prov === 'internal_om' ? 'Internal OM' : 'Internal Overlay',
-      className: 'border-[#A6721E]/45 bg-[#A6721E]/12 text-[#855A13]',
+      className: 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]',
+    };
+  }
+  if (prov === 'verified_public') {
+    return {
+      label: 'Verified Public',
+      className: 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]',
+    };
+  }
+  if (prov === 'indicative_estimate') {
+    return {
+      label: 'Estimate',
+      className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
     };
   }
   if (prov === 'public_statute') {
     return {
       label: 'Public Statute',
-      className: 'border-[#D7DFDC] bg-[#F6F7F5] text-[#52646B]',
+      className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
     };
   }
   return {
     label: 'Public',
-    className: 'border-[#D7DFDC] bg-[#F6F7F5] text-[#52646B]',
+    className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
   };
 }
 
@@ -98,26 +142,26 @@ export function getVerdictStyle(verdict: AnalystVerdict): {
     case 'SUPPORTED':
       return {
         label: 'SUPPORTED',
-        className: 'bg-[#0A4D38]/10 text-[#0A4D38] border-[#0A4D38]/40',
-        borderColor: '#0A4D38',
+        className: 'bg-[#F0FDF4] text-[#15803D] border-[#15803D]/35',
+        borderColor: '#15803D',
       };
     case 'CONDITIONALLY_SUPPORTED':
       return {
         label: 'CONDITIONALLY SUPPORTED',
-        className: 'bg-[#A6721E]/12 text-[#855A13] border-[#A6721E]/45',
-        borderColor: '#A6721E',
+        className: 'bg-[#FFFBEB] text-[#B45309] border-[#B45309]/40',
+        borderColor: '#B45309',
       };
     case 'NOT_SUPPORTED':
       return {
         label: 'NOT SUPPORTED',
-        className: 'bg-[#9E2A2B]/10 text-[#9E2A2B] border-[#9E2A2B]/45',
-        borderColor: '#9E2A2B',
+        className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/40',
+        borderColor: '#B91C1C',
       };
     case 'ESCALATE_NOMINEE_VETO':
       return {
         label: 'ESCALATE: NOMINEE VETO REQUIRED',
-        className: 'bg-[#9E2A2B]/12 text-[#9E2A2B] border-[#9E2A2B]/60',
-        borderColor: '#9E2A2B',
+        className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/50',
+        borderColor: '#B91C1C',
       };
   }
 }
@@ -129,18 +173,18 @@ export function getFrdlaStatusStyle(status: FrdlaStatus): {
   switch (status) {
     case 'BREACH':
       return {
-        barColor: '#9E2A2B',
-        badgeClass: 'border-[#9E2A2B]/40 bg-[#9E2A2B]/10 text-[#9E2A2B]',
+        barColor: '#B91C1C',
+        badgeClass: 'border-[#B91C1C]/40 bg-[#FEF2F2] text-[#B91C1C]',
       };
     case 'WARNING':
       return {
-        barColor: '#A6721E',
-        badgeClass: 'border-[#A6721E]/45 bg-[#A6721E]/12 text-[#855A13]',
+        barColor: '#B45309',
+        badgeClass: 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]',
       };
     case 'PASS':
       return {
-        barColor: '#0A4D38',
-        badgeClass: 'border-[#0A4D38]/35 bg-[#0A4D38]/10 text-[#0A4D38]',
+        barColor: '#15803D',
+        badgeClass: 'border-[#15803D]/35 bg-[#F0FDF4] text-[#15803D]',
       };
   }
 }
@@ -149,10 +193,10 @@ export function getGateStatusClass(status: ComplianceGateStatus): string {
   switch (status) {
     case 'ESCALATE_VETO':
     case 'FAIL':
-      return 'border-[#9E2A2B]/40 bg-[#9E2A2B]/10 text-[#9E2A2B]';
+      return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
     case 'WARNING':
-      return 'border-[#A6721E]/45 bg-[#A6721E]/12 text-[#855A13]';
+      return 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]';
     case 'PASS':
-      return 'border-[#0A4D38]/35 bg-[#0A4D38]/10 text-[#0A4D38]';
+      return 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
   }
 }

@@ -1,0 +1,284 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
+import { BookOpen, Building2, CornerDownLeft, Layers, Lock, Search, X } from 'lucide-react';
+import type { NavRouteId } from '../types/workbench';
+
+interface CommandPaletteProps {
+  readonly open: boolean;
+  readonly onClose: () => void;
+  readonly dataset: MergedWorkbenchDataset;
+  readonly onNavigateRoute: (route: NavRouteId) => void;
+  readonly onSelectSoe: (soeId: string, deskRoute: NavRouteId) => void;
+  readonly onSelectClause: (clauseId: string, queryHint: string) => void;
+}
+
+interface PaletteItem {
+  readonly id: string;
+  readonly group: 'Navigation' | 'SOEs (25)' | 'Statutes & Internal OMs';
+  readonly title: string;
+  readonly subtitle: string;
+  readonly badge: string;
+  readonly searchText: string;
+  readonly action: () => void;
+}
+
+const NAV_COMMANDS: readonly {
+  readonly id: NavRouteId;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly badge: string;
+}[] = [
+  { id: 'wing_overview', title: 'Wing Overview', subtitle: 'All 25 federal SOEs portfolio ledger & waterfall', badge: 'VIEW' },
+  { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'DISCOs, GENCOs, OGDCL, PPL, PSO, SNGPL, SSGC', badge: 'CF-I' },
+  { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'NHA, Pakistan Railways, PIAHCLA, PNSC, KPT', badge: 'CF-II' },
+  { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'TCP, PASSCO, PSM, USC, Heavy Electrical', badge: 'CF-III' },
+  { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'DFIs, postal, media, investment holding PSEs', badge: 'CF-IV' },
+  { id: 'frdla_ledger', title: 'FRDLA Guarantee Ledger', subtitle: '2% flow / 10% stock caps, stress simulator & facility ledger', badge: 'RISK' },
+  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Searchable SOE Act 2023, Oct 2026 IFRS, FRDLA & Internal OMs', badge: 'LAW' },
+  { id: 'statement_audit', title: 'Statement Audit', subtitle: 'Local CSV/XLSX/PDF financial statement ratio evaluator', badge: 'AUDIT' },
+  { id: 'private_vault', title: 'Private Local Vault', subtitle: 'Internal OMs, Excel overlays, custom rules & AES-GCM backup', badge: 'VAULT' },
+];
+
+function deskToRoute(desk: string): NavRouteId {
+  switch (desk) {
+    case 'CF-I':
+      return 'cf_1';
+    case 'CF-II':
+      return 'cf_2';
+    case 'CF-III':
+      return 'cf_3';
+    case 'CF-IV':
+      return 'cf_4';
+    default:
+      return 'wing_overview';
+  }
+}
+
+export function CommandPalette({
+  open,
+  onClose,
+  dataset,
+  onNavigateRoute,
+  onSelectSoe,
+  onSelectClause,
+}: CommandPaletteProps) {
+  const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) {
+      setQuery('');
+      setActiveIndex(0);
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }, [open]);
+
+  const allItems = useMemo<readonly PaletteItem[]>(() => {
+    const navItems: PaletteItem[] = NAV_COMMANDS.map((n) => ({
+      id: `nav-${n.id}`,
+      group: 'Navigation',
+      title: n.title,
+      subtitle: n.subtitle,
+      badge: n.badge,
+      searchText: `${n.title} ${n.subtitle} ${n.badge}`.toLowerCase(),
+      action: () => {
+        onNavigateRoute(n.id);
+        onClose();
+      },
+    }));
+
+    const soeItems: PaletteItem[] = dataset.soes_master.map((s) => ({
+      id: `soe-${s.soe_id}`,
+      group: 'SOEs (25)',
+      title: `${s.short_name} — ${s.name}`,
+      subtitle: `${s.sector} · ${s.administrative_ministry}`,
+      badge: s.cf_desk,
+      searchText: `${s.short_name} ${s.name} ${s.sector} ${s.cf_desk} ${s.soe_id}`.toLowerCase(),
+      action: () => {
+        onSelectSoe(s.soe_id, deskToRoute(s.cf_desk));
+        onClose();
+      },
+    }));
+
+    const clauseItems: PaletteItem[] = dataset.statutory_corpus.map((c) => ({
+      id: `clause-${c.clause_id}`,
+      group: 'Statutes & Internal OMs',
+      title: `${c.section_ref} — ${c.title}`,
+      subtitle: `${c.instrument.replace(/_/g, ' ')} · Effective ${c.effective_date}${c.amendment_note ? ` · ${c.amendment_note}` : ''}`,
+      badge: c.instrument.replace(/_/g, ' ').slice(0, 12),
+      searchText: `${c.section_ref} ${c.title} ${c.instrument} ${c.text} ${c.amendment_note ?? ''} ${c.trigger_tags.join(' ')}`.toLowerCase(),
+      action: () => {
+        onSelectClause(c.clause_id, c.section_ref);
+        onClose();
+      },
+    }));
+
+    const omItems: PaletteItem[] = dataset.internal_circulars.map((om) => ({
+      id: `om-${om.circular_id}`,
+      group: 'Statutes & Internal OMs',
+      title: `${om.om_reference} — ${om.title}`,
+      subtitle: `Internal OM · ${om.issuing_wing} · ${om.issue_date}`,
+      badge: 'INTERNAL OM',
+      searchText: `${om.om_reference} ${om.title} ${om.body_text} ${om.issuing_wing}`.toLowerCase(),
+      action: () => {
+        onSelectClause(om.circular_id, om.om_reference);
+        onClose();
+      },
+    }));
+
+    return [...navItems, ...soeItems, ...omItems, ...clauseItems];
+  }, [dataset, onNavigateRoute, onSelectSoe, onSelectClause, onClose]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      return allItems.slice(0, 18);
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return allItems
+      .filter((item) => tokens.every((tok) => item.searchText.includes(tok)))
+      .slice(0, 24);
+  }, [allItems, query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+          filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0,
+        );
+      } else if (e.key === 'Enter' && filtered[activeIndex]) {
+        e.preventDefault();
+        filtered[activeIndex].action();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, filtered, activeIndex, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Global command palette"
+      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-[#0F172A]/45 px-4 pt-[12vh]"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-[640px] overflow-hidden rounded-sm border border-[#0F294A] bg-[#FFFFFF]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Search Header */}
+        <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
+          <Search className="h-4 w-4 shrink-0 text-[#0F294A]" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Jump to SOE (OGDCL, QESCO), clause (Section 22, IFRS), or view..."
+            className="flex-1 bg-transparent text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close command palette"
+            className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-1 text-[#475569] hover:text-[#0F172A]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+
+        {/* Results List */}
+        <div className="ledger-scroll max-h-[55vh] overflow-y-auto py-1">
+          {filtered.length === 0 ? (
+            <div className="px-4 py-8 text-center text-[13px] text-[#475569]">
+              No matching SOEs, statutory clauses, or views for &ldquo;{query}&rdquo;.
+            </div>
+          ) : (
+            filtered.map((item, idx) => {
+              const isSelected = idx === activeIndex;
+              const prevGroup = idx > 0 ? filtered[idx - 1]?.group : null;
+              const showHeader = item.group !== prevGroup;
+              const Icon =
+                item.group === 'Navigation'
+                  ? item.badge === 'VAULT'
+                    ? Lock
+                    : Layers
+                  : item.group === 'SOEs (25)'
+                    ? Building2
+                    : BookOpen;
+
+              return (
+                <div key={item.id}>
+                  {showHeader && (
+                    <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+                      {item.group}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={item.action}
+                    className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors ${
+                      isSelected ? 'bg-[#F0FDF4] text-[#0F172A]' : 'bg-[#FFFFFF] text-[#0F172A] hover:bg-[#F1F5F9]'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          isSelected ? 'text-[#065F46]' : 'text-[#64748B]'
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className="truncate text-[13px] font-medium">{item.title}</div>
+                        <div className="truncate text-[11px] text-[#475569]">{item.subtitle}</div>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <span
+                        className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                          item.badge === 'INTERNAL OM'
+                            ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
+                            : isSelected
+                              ? 'border-[#065F46]/35 bg-[#FFFFFF] text-[#065F46]'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                      {isSelected && <CornerDownLeft className="h-3.5 w-3.5 text-[#065F46]" />}
+                    </div>
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer Hints */}
+        <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[10px] text-[#64748B]">
+          <span>↑↓ Navigate · Enter Open · Esc Close</span>
+          <span>
+            {dataset.soes_master.length} SOEs · {dataset.statutory_corpus.length} clauses ·{' '}
+            {dataset.internal_circulars.length} internal OMs
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

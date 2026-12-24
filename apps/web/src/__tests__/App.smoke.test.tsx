@@ -21,7 +21,6 @@ vi.mock('../lib/vaultDb', () => ({
 }));
 
 beforeEach(() => {
-  // Recharts ResponsiveContainer expects ResizeObserver in jsdom
   if (typeof globalThis.ResizeObserver === 'undefined') {
     globalThis.ResizeObserver = class {
       observe() {}
@@ -52,48 +51,69 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('CF-SOE Workbench end-to-end UI integration', () => {
-  it('boots with real Top-25 baseline, navigates all 4 modules, and updates the official briefing sheet', async () => {
+describe('Institutional Quantitative Policy Workbench integration', () => {
+  it('renders 3-zone shell, grouped TanStack grid with sparklines, Ctrl+K palette, rulebook citations, and all modules', async () => {
     render(<App />);
 
-    // 1. Secretariat header & Top-25 Portfolio Ledger render
+    // 1. Three-zone persistent shell: Left Nav Rail + Top KPI Strip + Portfolio Grid
     await waitFor(() => {
-      expect(screen.getByText('Corporate Finance Wing')).toBeInTheDocument();
+      expect(screen.getByText('Wing Overview')).toBeInTheDocument();
     });
-    expect(screen.getByText('Offline ready')).toBeInTheDocument();
-    expect(screen.getAllByText(/NHA/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/GOVERNMENT OF PAKISTAN/i).length).toBeGreaterThan(0);
+    expect(screen.getByText('CF-I: Energy & Power')).toBeInTheDocument();
+    expect(screen.getByText('FRDLA Guarantee Ledger')).toBeInTheDocument();
+    expect(screen.getByText('SOE Act Rulebook')).toBeInTheDocument();
 
-    // 2. Switch to FRDLA & Stress tab and verify 2% / 10% ceilings render
-    fireEvent.click(screen.getByRole('button', { name: /FRDLA & Stress/i }));
+    // Multi-level grouped column headers + CSV/XLSX export toolbar + SVG sparklines
+    expect(screen.getByText('Financial Performance')).toBeInTheDocument();
+    expect(screen.getByText('Fiscal & Contingent Exposure')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^CSV$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^XLSX$/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: /Multi-year net profit trajectory/i }).length).toBeGreaterThan(0);
+
+    // 2. Global Ctrl+K Command Palette opens & searches OGDCL
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    const cmdInput = await screen.findByPlaceholderText(/Jump to SOE/i);
+    fireEvent.change(cmdInput, { target: { value: 'OGDCL' } });
     await waitFor(() => {
-      expect(screen.getByText(/Annual new guarantee flow/i)).toBeInTheDocument();
+      expect(screen.getAllByText(/OGDCL/i).length).toBeGreaterThan(0);
+    });
+    fireEvent.keyDown(window, { key: 'Escape' });
+
+    // 3. SOE Act Rulebook -> Insert citation into draft opens Right Drafter with citation
+    fireEvent.click(screen.getByRole('button', { name: /SOE Act Rulebook/i }));
+    const insertButtons = await screen.findAllByRole('button', {
+      name: /Insert citation into draft/i,
+    });
+    const firstInsertBtn = insertButtons[0];
+    expect(firstInsertBtn).toBeDefined();
+    if (firstInsertBtn) fireEvent.click(firstInsertBtn);
+
+    await waitFor(() => {
+      expect(screen.getAllByText(/GOVERNMENT OF PAKISTAN/i).length).toBeGreaterThan(0);
     });
 
-    // 3. Switch to Statement Audit and load sample FY26 DISCO statement
+    // 4. FRDLA Guarantee Ledger renders bullet charts
+    fireEvent.click(screen.getByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Annual New Guarantee Flow/i)).toBeInTheDocument();
+    });
+
+    // 5. Statement Audit loads sample FY26 DISCO statement
     fireEvent.click(screen.getByRole('button', { name: /Statement Audit/i }));
     const loadSampleBtn = await screen.findByRole('button', {
       name: /Load sample FY26 DISCO statement/i,
     });
     fireEvent.click(loadSampleBtn);
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Send statement audit to brief/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: /Send statement audit to brief/i }),
+      ).toBeInTheDocument();
     });
 
-    // 4. Switch to Private Vault and confirm internal circulars + encrypted backup UI
-    fireEvent.click(screen.getByRole('button', { name: /Private Vault/i }));
+    // 6. Private Local Vault renders internal circulars
+    fireEvent.click(screen.getByRole('button', { name: /Private Local Vault/i }));
     await waitFor(() => {
       expect(screen.getByText(/Internal circulars/i)).toBeInTheDocument();
-    });
-
-    // 5. Trigger Board Risk Brief with Sec. 22(2) reserved item in right Briefing Sheet
-    const missionSelect = screen.getByLabelText(/Mission/i);
-    fireEvent.change(missionSelect, { target: { value: 'board_brief' } });
-    const ceoCheckbox = await screen.findByLabelText(/CEO Appointment \/ Removal/i);
-    fireEvent.click(ceoCheckbox);
-
-    await waitFor(() => {
-      expect(screen.getByText(/ESCALATE: NOMINEE VETO REQUIRED/i)).toBeInTheDocument();
     });
   });
 });

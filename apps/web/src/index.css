@@ -1,24 +1,40 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #F6F7F5;
+  /* Institutional Quantitative Policy Workbench Tokens */
+  --bg-app: #F8FAFC;
   --bg-surface: #FFFFFF;
-  --ink-primary: #162328;
-  --ink-muted: #52646B;
-  --treasury-green: #0A4D38;
-  --breach-crimson: #9E2A2B;
-  --seal-amber: #A6721E;
-  --rule-hairline: #D7DFDC;
+  --border-hairline: #E2E8F0;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --brand-navy: #0F294A;
+  --brand-emerald: #065F46;
+
+  /* Semantic Risk States */
+  --risk-positive-text: #15803D;
+  --risk-positive-bg: #F0FDF4;
+  --risk-warning-text: #B45309;
+  --risk-warning-bg: #FFFBEB;
+  --risk-critical-text: #B91C1C;
+  --risk-critical-bg: #FEF2F2;
+
+  /* Backwards-compatible aliases */
+  --bg-paper: #F8FAFC;
+  --ink-muted: #475569;
+  --treasury-green: #065F46;
+  --breach-crimson: #B91C1C;
+  --seal-amber: #B45309;
+  --rule-hairline: #E2E8F0;
 
   --font-serif: 'Source Serif 4', Georgia, Cambria, serif;
-  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'IBM Plex Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-paper);
+    background-color: var(--bg-app);
     color: var(--ink-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -36,55 +52,59 @@
   font-family: var(--font-serif);
 }
 
-.font-mono-ref {
+.font-mono-ref,
+.font-mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp custom range sliders for macro stress tests */
+/* Crisp sharp institutional sliders */
 input[type='range'].ledger-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
-  background: var(--rule-hairline);
-  border-radius: 0;
+  background: var(--border-hairline);
+  border-radius: 2px;
   outline: none;
 }
 
 input[type='range'].ledger-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 16px;
-  background: var(--treasury-green);
-  border: 1px solid #063325;
+  width: 11px;
+  height: 15px;
+  background: var(--brand-navy);
+  border: 1px solid #091a30;
+  border-radius: 2px;
   cursor: pointer;
 }
 
 input[type='range'].ledger-slider::-moz-range-thumb {
-  width: 12px;
-  height: 16px;
-  background: var(--treasury-green);
-  border: 1px solid #063325;
-  border-radius: 0;
+  width: 11px;
+  height: 15px;
+  background: var(--brand-navy);
+  border: 1px solid #091a30;
+  border-radius: 2px;
   cursor: pointer;
 }
 
-/* Subtle horizontal scrollbar for dense ledger tables */
+/* Subtle quantitative scrollbars */
 .ledger-scroll::-webkit-scrollbar {
   height: 6px;
   width: 6px;
 }
 
 .ledger-scroll::-webkit-scrollbar-track {
-  background: var(--bg-paper);
+  background: #F8FAFC;
 }
 
 .ledger-scroll::-webkit-scrollbar-thumb {
-  background: #bcc6c2;
+  background: #CBD5E1;
+  border-radius: 2px;
 }
 
 /* Official Briefing Sheet print layout: print ONLY the briefing paper */
@@ -96,6 +116,8 @@ input[type='range'].ledger-slider::-moz-range-thumb {
 
   html,
   body {
+    height: auto !important;
+    overflow: visible !important;
     background: #FFFFFF !important;
     color: #000000 !important;
   }
@@ -108,6 +130,8 @@ input[type='range'].ledger-slider::-moz-range-thumb {
     display: block !important;
     width: 100% !important;
     max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
     padding: 0 !important;
     margin: 0 !important;
     border: none !important;
@@ -116,7 +140,7 @@ input[type='range'].ledger-slider::-moz-range-thumb {
 
   .briefing-sheet {
     border: none !important;
-    border-top: 3px solid #0A4D38 !important;
+    border-top: 3px solid #0F294A !important;
     padding: 8px 0 0 0 !important;
     margin: 0 !important;
     box-shadow: none !important;

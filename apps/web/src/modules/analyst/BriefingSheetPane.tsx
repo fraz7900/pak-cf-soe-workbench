@@ -8,7 +8,7 @@ import type {
   MergedWorkbenchDataset,
   MissionType,
 } from '@cf-workbench/domain-rules';
-import { Check, ChevronDown, ChevronRight, Copy, FileDown, Printer } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Copy, FileDown, Printer, X } from 'lucide-react';
 import { downloadBriefDocx } from '../../lib/docxExport';
 import {
   getGateStatusClass,
@@ -21,6 +21,10 @@ interface BriefingSheetPaneProps {
   readonly mission: AnalystMissionRequest;
   readonly onMissionChange: (patch: Partial<AnalystMissionRequest>) => void;
   readonly result: AnalystResult;
+  readonly draftNotes: string;
+  readonly onDraftNotesChange: (next: string) => void;
+  readonly insertedCitations: readonly string[];
+  readonly onRemoveCitation: (index: number) => void;
 }
 
 const MISSION_OPTIONS: readonly { readonly value: MissionType; readonly label: string }[] = [
@@ -55,6 +59,10 @@ export function BriefingSheetPane({
   mission,
   onMissionChange,
   result,
+  draftNotes,
+  onDraftNotesChange,
+  insertedCitations,
+  onRemoveCitation,
 }: BriefingSheetPaneProps) {
   const [auditOpen, setAuditOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -72,9 +80,34 @@ export function BriefingSheetPane({
     onMissionChange({ boardAgendaItems: next });
   };
 
+  const buildCombinedResult = (): AnalystResult => {
+    const extraBlocks: string[] = [];
+    if (draftNotes.trim()) {
+      extraBlocks.push(`## Officer's Draft Notes & Cabinet Summary\n\n${draftNotes.trim()}`);
+    }
+    if (insertedCitations.length > 0) {
+      extraBlocks.push(
+        `## Inserted Source & Statutory Citations\n\n${insertedCitations.map((c) => `- ${c}`).join('\n')}`,
+      );
+    }
+    if (extraBlocks.length === 0) return result;
+    const appendedMd = `${result.brief.markdown}\n\n${extraBlocks.join('\n\n')}`;
+    const appendedSummary = draftNotes.trim()
+      ? `${result.brief.executiveSummary}\n\nOfficer's Draft Note: ${draftNotes.trim()}`
+      : result.brief.executiveSummary;
+    return {
+      ...result,
+      brief: {
+        ...result.brief,
+        executiveSummary: appendedSummary,
+        markdown: appendedMd,
+      },
+    };
+  };
+
   const handleCopyMarkdown = async () => {
     try {
-      await navigator.clipboard.writeText(result.brief.markdown);
+      await navigator.clipboard.writeText(buildCombinedResult().brief.markdown);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -85,27 +118,25 @@ export function BriefingSheetPane({
   const handleExportDocx = async () => {
     setExporting(true);
     try {
-      await downloadBriefDocx(result);
+      await downloadBriefDocx(buildCombinedResult());
     } finally {
       setExporting(false);
     }
   };
 
   return (
-    <aside className="flex flex-col gap-3">
-      {/* Compact Analyst Mission Bar (hidden when printing) */}
-      <section className="no-print border border-[var(--rule-hairline)] bg-[var(--bg-surface)] p-3.5">
-        <div className="mb-2.5 flex items-center justify-between border-b border-[var(--rule-hairline)] pb-2">
-          <h2 className="text-xs font-semibold text-[var(--ink-primary)]">
-            Analyst mission controls
+    <div className="flex flex-col gap-3">
+      {/* Compact Mission & Sec. 22(2) Controls */}
+      <section className="no-print rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+        <div className="mb-2 flex items-center justify-between border-b border-[#E2E8F0] pb-1.5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-[#0F294A]">
+            Mission &amp; Governance Controls
           </h2>
-          <span className="font-mono-ref text-[10px] text-[var(--ink-muted)]">
-            Deterministic engine
-          </span>
+          <span className="font-mono text-[10px] text-[#64748B]">Deterministic</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <label className="block text-[11px] text-[var(--ink-muted)]">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <label className="block text-[10.5px] font-medium text-[#475569]">
             Mission
             <select
               value={mission.missionType}
@@ -121,7 +152,7 @@ export function BriefingSheetPane({
                         : 'Portfolio_Review',
                 });
               }}
-              className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+              className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
             >
               {MISSION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -132,12 +163,12 @@ export function BriefingSheetPane({
           </label>
 
           {mission.missionType === 'desk_brief' ? (
-            <label className="block text-[11px] text-[var(--ink-muted)]">
+            <label className="block text-[10.5px] font-medium text-[#475569]">
               Target desk
               <select
                 value={mission.desk ?? 'CF-I'}
                 onChange={(e) => onMissionChange({ desk: e.target.value as CfDesk })}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 <option value="CF-I">CF-I</option>
                 <option value="CF-II">CF-II</option>
@@ -146,12 +177,12 @@ export function BriefingSheetPane({
               </select>
             </label>
           ) : (
-            <label className="block text-[11px] text-[var(--ink-muted)]">
+            <label className="block text-[10.5px] font-medium text-[#475569]">
               Target SOE
               <select
                 value={mission.soeId ?? dataset.soes_master[0]?.soe_id ?? ''}
                 onChange={(e) => onMissionChange({ soeId: e.target.value })}
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 {dataset.soes_master.map((s) => (
                   <option key={s.soe_id} value={s.soe_id}>
@@ -163,14 +194,14 @@ export function BriefingSheetPane({
           )}
 
           {mission.missionType === 'ecc_summary' && (
-            <label className="block text-[11px] text-[var(--ink-muted)] sm:col-span-2">
+            <label className="block text-[10.5px] font-medium text-[#475569] sm:col-span-2">
               ECC / CCoSOE action type
               <select
                 value={mission.actionType ?? 'Sovereign_Guarantee'}
                 onChange={(e) =>
                   onMissionChange({ actionType: e.target.value as ComplianceActionType })
                 }
-                className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] focus:border-[var(--treasury-green)] focus:outline-none"
+                className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 {ACTION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -183,10 +214,10 @@ export function BriefingSheetPane({
 
           {mission.missionType === 'board_brief' && (
             <div className="sm:col-span-2">
-              <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                <span className="text-[var(--ink-muted)]">Board agenda items</span>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-[10.5px]">
+                <span className="font-medium text-[#475569]">Board agenda items</span>
                 {hasReservedChecked && (
-                  <span className="border border-[#9E2A2B]/45 bg-[#9E2A2B]/10 px-1.5 py-0.5 font-mono-ref text-[10px] font-medium text-[#9E2A2B]">
+                  <span className="rounded-sm border border-[#B91C1C]/40 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-[#B91C1C]">
                     Sec. 22(2) 3/4 + Nominee Veto
                   </span>
                 )}
@@ -197,17 +228,17 @@ export function BriefingSheetPane({
                   return (
                     <label
                       key={opt.value}
-                      className={`flex cursor-pointer items-center gap-1.5 border px-2 py-1 text-[11px] ${
+                      className={`flex cursor-pointer items-center gap-1.5 rounded-sm border px-2 py-1 text-[11px] ${
                         checked && opt.reserved
-                          ? 'border-[#9E2A2B]/45 bg-[#9E2A2B]/8 text-[#7B1E1F]'
-                          : 'border-[var(--rule-hairline)] bg-[var(--bg-paper)] text-[var(--ink-primary)]'
+                          ? 'border-[#B91C1C]/40 bg-[#FEF2F2] text-[#B91C1C]'
+                          : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]'
                       }`}
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleAgendaItem(opt.value)}
-                        className="accent-[var(--treasury-green)]"
+                        className="accent-[#065F46]"
                       />
                       {opt.label}
                     </label>
@@ -217,8 +248,8 @@ export function BriefingSheetPane({
             </div>
           )}
 
-          <label className="block text-[11px] text-[var(--ink-muted)] sm:col-span-2">
-            Citation filter keywords (optional)
+          <label className="block text-[10.5px] font-medium text-[#475569] sm:col-span-2">
+            Citation filter keywords
             <input
               type="text"
               value={keywordInput}
@@ -231,139 +262,184 @@ export function BriefingSheetPane({
                   .filter(Boolean);
                 onMissionChange({ queryKeywords: kws });
               }}
-              className="mt-1 w-full border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2 py-1.5 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--treasury-green)] focus:outline-none"
+              className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[12px] font-normal text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:outline-none"
             />
           </label>
         </div>
 
+        {/* Live Officer Draft Notes & Inserted Citations Strip */}
+        <div className="mt-2.5 border-t border-[#E2E8F0] pt-2.5">
+          <div className="mb-1 flex items-center justify-between">
+            <label
+              htmlFor="officer-draft-notes"
+              className="text-[10.5px] font-semibold uppercase tracking-wide text-[#0F294A]"
+            >
+              Officer&apos;s Draft Notes / Cabinet Summary
+            </label>
+            <span className="font-mono text-[9.5px] text-[#64748B]">14px prose</span>
+          </div>
+          {insertedCitations.length > 0 && (
+            <div className="mb-1.5 flex flex-wrap gap-1">
+              {insertedCitations.map((cit, idx) => (
+                <span
+                  key={`${cit}-${idx}`}
+                  className="inline-flex max-w-full items-center gap-1 rounded-sm border border-[#065F46]/30 bg-[#F0FDF4] px-1.5 py-0.5 font-mono text-[10px] text-[#065F46]"
+                >
+                  <span className="truncate">{cit}</span>
+                  <button
+                    type="button"
+                    aria-label="Remove citation"
+                    onClick={() => onRemoveCitation(idx)}
+                    className="shrink-0 hover:text-[#B91C1C]"
+                  >
+                    <X className="h-2.5 w-2.5" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <textarea
+            id="officer-draft-notes"
+            rows={4}
+            value={draftNotes}
+            onChange={(e) => onDraftNotesChange(e.target.value)}
+            placeholder="Click 'Insert citation into draft' on any KPI, metric, or statutory clause, or type Cabinet/ECC observations here..."
+            className="prose-editor w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
+          />
+        </div>
+
         {/* Action Toolbar */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--rule-hairline)] pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[#E2E8F0] pt-2.5">
           <button
             type="button"
             disabled={exporting}
             onClick={() => void handleExportDocx()}
-            className="inline-flex items-center gap-1.5 border border-[var(--treasury-green)] bg-[var(--treasury-green)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#083c2b] disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39] disabled:opacity-60"
           >
             <FileDown className="h-3.5 w-3.5" />
-            {exporting ? 'Exporting...' : 'Export Word brief'}
+            {exporting ? 'Exporting...' : 'Export DOCX'}
           </button>
           <button
             type="button"
             onClick={() => void handleCopyMarkdown()}
-            className="inline-flex items-center gap-1.5 border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--treasury-green)]"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[var(--treasury-green)]" />
+                <Check className="h-3.5 w-3.5 text-[#15803D]" />
                 Copied
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
-                Copy Markdown
+                <Copy className="h-3.5 w-3.5 text-[#475569]" />
+                Copy MD
               </>
             )}
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--treasury-green)]"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#0F294A] bg-[#0F294A] px-2 py-1.5 text-[11px] font-medium text-white hover:bg-[#173964]"
           >
-            <Printer className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
-            Print PDF
+            <Printer className="h-3.5 w-3.5" />
+            Print Brief
           </button>
         </div>
       </section>
 
-      {/* Official Briefing Paper Sheet */}
-      <article className="briefing-sheet border border-[var(--rule-hairline)] border-t-[3px] border-t-[var(--treasury-green)] bg-[var(--bg-surface)] px-5 py-5">
-        <header className="border-b border-[var(--rule-hairline)] pb-3 text-center">
-          <div className="font-serif-official text-sm font-bold tracking-wide text-[var(--treasury-green)]">
+      {/* Official Briefing Paper Preview */}
+      <article className="briefing-sheet rounded-sm border border-[#E2E8F0] border-t-[3px] border-t-[#0F294A] bg-[#FFFFFF] px-4 py-4">
+        <header className="border-b border-[#E2E8F0] pb-2 text-center">
+          <div className="text-[12px] font-bold tracking-wider text-[#0F294A]">
             GOVERNMENT OF PAKISTAN
           </div>
-          <div className="font-serif-official mt-0.5 text-xs font-semibold text-[var(--ink-muted)]">
-            FINANCE DIVISION (CORPORATE FINANCE WING)
+          <div className="mt-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#475569]">
+            Finance Division (Corporate Finance Wing)
           </div>
         </header>
 
-        <h1 className="font-serif-official mt-3.5 text-lg font-semibold leading-snug text-[var(--ink-primary)]">
+        <h1 className="mt-3 text-[15px] font-semibold leading-snug text-[#0F172A]">
           {result.brief.title}
         </h1>
 
-        <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-3 py-2 text-[11px] sm:grid-cols-2">
+        <dl className="mt-2.5 grid grid-cols-1 gap-x-3 gap-y-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-[11px] sm:grid-cols-2">
           <div>
-            <dt className="text-[var(--ink-muted)]">File Ref</dt>
-            <dd className="font-mono-ref font-medium text-[var(--ink-primary)]">
-              {result.brief.fileRef}
-            </dd>
+            <dt className="text-[#64748B]">File Ref</dt>
+            <dd className="font-mono font-medium text-[#0F172A]">{result.brief.fileRef}</dd>
           </div>
           <div>
-            <dt className="text-[var(--ink-muted)]">Date</dt>
-            <dd className="font-mono-ref text-[var(--ink-primary)]">{result.brief.date}</dd>
+            <dt className="text-[#64748B]">Date</dt>
+            <dd className="font-mono text-[#0F172A]">{result.brief.date}</dd>
           </div>
           <div>
-            <dt className="text-[var(--ink-muted)]">Desk</dt>
-            <dd className="font-medium text-[var(--ink-primary)]">{result.brief.desk}</dd>
+            <dt className="text-[#64748B]">Desk</dt>
+            <dd className="font-medium text-[#0F172A]">{result.brief.desk}</dd>
           </div>
           <div>
-            <dt className="text-[var(--ink-muted)]">Subject</dt>
-            <dd className="font-medium text-[var(--ink-primary)]">{result.brief.subject}</dd>
+            <dt className="text-[#64748B]">Subject</dt>
+            <dd className="font-medium text-[#0F172A]">{result.brief.subject}</dd>
           </div>
         </dl>
 
         {/* Verdict Stamp */}
         <div
-          className={`mt-3 border border-l-4 px-3 py-2 text-xs ${verdictStyle.className}`}
+          className={`mt-2.5 rounded-sm border border-l-4 px-2.5 py-1.5 text-[11.5px] ${verdictStyle.className}`}
           style={{ borderLeftColor: verdictStyle.borderColor }}
         >
-          <span className="mr-2 font-mono-ref text-[10px] font-medium uppercase opacity-80">
+          <span className="mr-2 font-mono text-[9.5px] font-medium uppercase opacity-80">
             Determination
           </span>
           <span className="font-semibold">{verdictStyle.label}</span>
         </div>
 
         {/* Executive Summary */}
-        <div className="mt-4">
-          <h3 className="font-serif-official border-b border-[var(--rule-hairline)] pb-1 text-sm font-semibold text-[var(--treasury-green)]">
+        <div className="mt-3">
+          <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
             Executive summary
           </h3>
-          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-primary)]">
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#0F172A]">
             {result.brief.executiveSummary.replace(/\*\*/g, '')}
           </p>
+          {draftNotes.trim() && (
+            <div className="mt-2 rounded-sm border border-[#065F46]/30 bg-[#F0FDF4]/60 p-2 text-[12px] leading-relaxed text-[#0F172A]">
+              <div className="mb-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#065F46]">
+                Officer&apos;s Draft Notes
+              </div>
+              <div className="whitespace-pre-line">{draftNotes.trim()}</div>
+            </div>
+          )}
         </div>
 
         {/* Compliance Gates */}
-        <div className="mt-4">
-          <h3 className="font-serif-official border-b border-[var(--rule-hairline)] pb-1 text-sm font-semibold text-[var(--treasury-green)]">
+        <div className="mt-3">
+          <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
             Statutory and internal circular gates
           </h3>
-          <ul className="mt-2 space-y-1.5">
+          <ul className="mt-1.5 space-y-1">
             {result.compliance.gates.map((g) => (
               <li
                 key={g.gateId}
-                className="border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2.5 py-1.5 text-[11px]"
+                className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[11px]"
               >
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="font-semibold text-[var(--ink-primary)]">
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="font-semibold text-[#0F172A]">
                     {g.statute}{' '}
-                    <span className="font-mono-ref font-normal text-[var(--ink-muted)]">
-                      ({g.sectionRef})
-                    </span>
+                    <span className="font-mono font-normal text-[#475569]">({g.sectionRef})</span>
                   </span>
                   <div className="flex items-center gap-1">
                     {g.sourceLayer === 'internal_om' && (
-                      <span className="border border-[#A6721E]/45 bg-[#A6721E]/12 px-1 py-0.5 font-mono-ref text-[9px] text-[#855A13]">
+                      <span className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-1 py-0.2 font-mono text-[9px] text-[#B45309]">
                         Internal OM
                       </span>
                     )}
                     <span
-                      className={`border px-1 py-0.5 font-mono-ref text-[9px] font-semibold ${getGateStatusClass(g.status)}`}
+                      className={`rounded-sm border px-1 py-0.2 font-mono text-[9px] font-semibold ${getGateStatusClass(g.status)}`}
                     >
                       {g.status}
                     </span>
                   </div>
                 </div>
-                <p className="mt-0.5 text-[var(--ink-muted)]">{g.finding}</p>
+                <p className="mt-0.5 text-[#475569]">{g.finding}</p>
               </li>
             ))}
           </ul>
@@ -371,28 +447,30 @@ export function BriefingSheetPane({
 
         {/* Bordered Financial Tables */}
         {result.brief.tables.map((tbl) => (
-          <div key={tbl.title} className="mt-4">
-            <h3 className="font-serif-official border-b border-[var(--rule-hairline)] pb-1 text-sm font-semibold text-[var(--treasury-green)]">
+          <div key={tbl.title} className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
               {tbl.title}
             </h3>
-            <div className="ledger-scroll mt-2 overflow-x-auto border border-[var(--rule-hairline)]">
+            <div className="ledger-scroll mt-1.5 overflow-x-auto rounded-sm border border-[#E2E8F0]">
               <table className="w-full border-collapse text-left text-[11px]">
                 <thead>
-                  <tr className="border-b border-[var(--rule-hairline)] bg-[var(--bg-paper)] font-semibold text-[var(--ink-muted)]">
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] font-semibold text-[#475569]">
                     {tbl.headers.map((h) => (
-                      <th key={h} className="px-2 py-1.5">
+                      <th key={h} className="px-2 py-1">
                         {h}
                       </th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--rule-hairline)]">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {tbl.rows.map((row, idx) => (
-                    <tr key={idx}>
+                    <tr key={idx} className="even:bg-[#F8FAFC]/60">
                       {row.map((cell, ci) => (
                         <td
                           key={ci}
-                          className={`px-2 py-1 tabular-nums ${ci === 0 ? 'font-medium text-[var(--ink-primary)]' : 'text-[var(--ink-primary)]'}`}
+                          className={`px-2 py-1 font-mono tabular-nums ${
+                            ci === 0 ? 'font-sans font-medium text-[#0F172A]' : 'text-[#0F172A]'
+                          }`}
                         >
                           {cell}
                         </td>
@@ -407,31 +485,29 @@ export function BriefingSheetPane({
 
         {/* Citations */}
         {result.legalHits.length > 0 && (
-          <div className="mt-4">
-            <h3 className="font-serif-official border-b border-[var(--rule-hairline)] pb-1 text-sm font-semibold text-[var(--treasury-green)]">
+          <div className="mt-3">
+            <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
               Ranked statutory and OM citations
             </h3>
-            <ul className="mt-2 space-y-1 text-[11px]">
+            <ul className="mt-1.5 space-y-1 text-[11px]">
               {result.legalHits.map((hit) => {
                 const badge = getProvenanceBadge(hit.sourceLayer);
                 return (
                   <li
                     key={hit.id}
-                    className={`border px-2 py-1 ${
+                    className={`rounded-sm border px-2 py-1 ${
                       hit.sourceLayer === 'internal_om'
-                        ? 'border-[#A6721E]/45 bg-[#A6721E]/10'
-                        : 'border-[var(--rule-hairline)] bg-[var(--bg-paper)]'
+                        ? 'border-[#B45309]/40 bg-[#FFFBEB]'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
-                      <span className="font-medium text-[var(--ink-primary)]">{hit.title}</span>
-                      <span className={`border px-1 py-0.5 font-mono-ref text-[9px] ${badge.className}`}>
+                      <span className="font-medium text-[#0F172A]">{hit.title}</span>
+                      <span className={`rounded-sm border px-1 py-0.2 font-mono text-[9px] ${badge.className}`}>
                         {badge.label}
                       </span>
                     </div>
-                    <span className="font-mono-ref text-[10px] text-[var(--ink-muted)]">
-                      {hit.citationRef}
-                    </span>
+                    <span className="font-mono text-[10px] text-[#475569]">{hit.citationRef}</span>
                   </li>
                 );
               })}
@@ -440,49 +516,49 @@ export function BriefingSheetPane({
         )}
 
         {/* Collapsible Deterministic Audit Trail */}
-        <div className="no-print mt-4 border-t border-[var(--rule-hairline)] pt-2.5">
+        <div className="no-print mt-3 border-t border-[#E2E8F0] pt-2">
           <button
             type="button"
             onClick={() => setAuditOpen((o) => !o)}
-            className="flex w-full items-center justify-between text-left text-xs font-semibold text-[var(--ink-primary)]"
+            className="flex w-full items-center justify-between text-left text-[11px] font-semibold text-[#0F172A]"
           >
             <span>Deterministic audit trail ({result.auditTrail.length} steps)</span>
             {auditOpen ? (
-              <ChevronDown className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+              <ChevronDown className="h-3.5 w-3.5 text-[#475569]" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+              <ChevronRight className="h-3.5 w-3.5 text-[#475569]" />
             )}
           </button>
           {auditOpen && (
-            <ol className="mt-2 space-y-1.5">
+            <ol className="mt-1.5 space-y-1">
               {result.auditTrail.map((step) => (
                 <li
                   key={step.step}
-                  className="border border-[var(--rule-hairline)] bg-[var(--bg-paper)] px-2.5 py-1.5 font-mono-ref text-[10px]"
+                  className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[10px]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="font-semibold text-[var(--ink-primary)]">
+                    <span className="font-semibold text-[#0F294A]">
                       Step {step.step}: {step.tool}
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {step.provenance.map((p) => {
                         const b = getProvenanceBadge(p);
                         return (
-                          <span key={p} className={`border px-1 py-0.5 text-[9px] ${b.className}`}>
+                          <span key={p} className={`rounded-sm border px-1 py-0.2 text-[9px] ${b.className}`}>
                             {b.label}
                           </span>
                         );
                       })}
                     </div>
                   </div>
-                  <div className="mt-0.5 text-[var(--ink-muted)]">In: {step.inputsSummary}</div>
-                  <div className="text-[var(--ink-primary)]">Out: {step.outputsSummary}</div>
+                  <div className="mt-0.5 text-[#475569]">In: {step.inputsSummary}</div>
+                  <div className="text-[#0F172A]">Out: {step.outputsSummary}</div>
                 </li>
               ))}
             </ol>
           )}
         </div>
       </article>
-    </aside>
+    </div>
   );
 }

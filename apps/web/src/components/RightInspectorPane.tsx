@@ -1,0 +1,330 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type {
+  AnalystMissionRequest,
+  AnalystResult,
+  MergedWorkbenchDataset,
+} from '@cf-workbench/domain-rules';
+import { FileText, Info, PlusCircle, ShieldCheck } from 'lucide-react';
+import type { InspectionRecord, InspectorTab } from '../types/workbench';
+import { getProvenanceBadge } from './Formatters';
+import { BriefingSheetPane } from '../modules/analyst/BriefingSheetPane';
+
+interface RightInspectorPaneProps {
+  readonly dataset: MergedWorkbenchDataset;
+  readonly activeYear: number;
+  readonly widthPx: number;
+  readonly onWidthChange: (nextPx: number) => void;
+  readonly activeTab: InspectorTab;
+  readonly onTabChange: (tab: InspectorTab) => void;
+  readonly inspectionRecord: InspectionRecord | null;
+  readonly onInsertCitation: (citation: string) => void;
+  readonly mission: AnalystMissionRequest;
+  readonly onMissionChange: (patch: Partial<AnalystMissionRequest>) => void;
+  readonly result: AnalystResult;
+  readonly draftNotes: string;
+  readonly onDraftNotesChange: (next: string) => void;
+  readonly insertedCitations: readonly string[];
+  readonly onRemoveCitation: (index: number) => void;
+}
+
+const MIN_WIDTH = 420;
+const MAX_WIDTH = 560;
+
+export function RightInspectorPane({
+  dataset,
+  activeYear,
+  widthPx,
+  onWidthChange,
+  activeTab,
+  onTabChange,
+  inspectionRecord,
+  onInsertCitation,
+  mission,
+  onMissionChange,
+  result,
+  draftNotes,
+  onDraftNotesChange,
+  insertedCitations,
+  onRemoveCitation,
+}: RightInspectorPaneProps) {
+  const draggingRef = useRef(false);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    draggingRef.current = true;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!draggingRef.current) return;
+      const nextWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, window.innerWidth - e.clientX));
+      onWidthChange(nextWidth);
+    };
+    const handleMouseUp = () => {
+      if (!draggingRef.current) return;
+      draggingRef.current = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [onWidthChange]);
+
+  const macro = dataset.macro_frdla_params.find((m) => m.fiscal_year === activeYear) ?? null;
+
+  return (
+    <aside
+      aria-label="Contextual inspector and policy drafter"
+      style={{ width: `${widthPx}px` }}
+      className="print-only-root relative flex shrink-0 border-l border-[#E2E8F0] bg-[#FFFFFF] max-lg:!w-full"
+    >
+      {/* Crisp 4px interactive drag handle */}
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize inspector pane"
+        onMouseDown={handleMouseDown}
+        className="no-print hidden w-[4px] shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-[#065F46]/40 lg:block"
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Persistent Top 2-Tab Toggle */}
+        <div className="no-print flex h-12 shrink-0 items-stretch border-b border-[#E2E8F0] bg-[#F8FAFC]">
+          <button
+            type="button"
+            onClick={() => onTabChange('provenance')}
+            className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 px-3 text-[12px] font-medium transition-colors ${
+              activeTab === 'provenance'
+                ? 'border-[#065F46] bg-[#FFFFFF] text-[#065F46]'
+                : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Audit &amp; Provenance
+          </button>
+          <button
+            type="button"
+            onClick={() => onTabChange('drafter')}
+            className={`flex flex-1 items-center justify-center gap-1.5 border-b-2 border-l border-l-[#E2E8F0] px-3 text-[12px] font-medium transition-colors ${
+              activeTab === 'drafter'
+                ? 'border-[#065F46] bg-[#FFFFFF] text-[#065F46]'
+                : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+            }`}
+          >
+            <FileText className="h-3.5 w-3.5" />
+            ECC / CCoSOE Drafter
+            {insertedCitations.length > 0 && (
+              <span className="rounded-sm border border-[#065F46]/30 bg-[#F0FDF4] px-1 font-mono text-[10px] text-[#065F46]">
+                {insertedCitations.length}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="ledger-scroll flex-1 overflow-y-auto p-3">
+          {activeTab === 'provenance' && (
+            <div className="space-y-3">
+              {inspectionRecord ? (
+                <section className="rounded-sm border border-[#E2E8F0] border-t-2 border-t-[#0F294A] bg-[#FFFFFF] p-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+                    <div>
+                      <span className="inline-block rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase text-[#475569]">
+                        {inspectionRecord.category}
+                      </span>
+                      <h2 className="mt-1 text-[14px] font-semibold text-[#0F294A]">
+                        {inspectionRecord.title}
+                      </h2>
+                      {inspectionRecord.subtitle && (
+                        <p className="text-[11px] text-[#475569]">{inspectionRecord.subtitle}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Primary Figure & YoY */}
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
+                    <div>
+                      <div className="text-[10px] font-medium uppercase text-[#64748B]">
+                        Current Value
+                      </div>
+                      <div
+                        className={`mt-0.5 font-mono text-[16px] font-semibold tabular-nums ${
+                          inspectionRecord.tone === 'critical'
+                            ? 'text-[#B91C1C]'
+                            : inspectionRecord.tone === 'positive'
+                              ? 'text-[#15803D]'
+                              : inspectionRecord.tone === 'warning'
+                                ? 'text-[#B45309]'
+                                : 'text-[#0F172A]'
+                        }`}
+                      >
+                        {inspectionRecord.valueFormatted}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-medium uppercase text-[#64748B]">
+                        YoY Variance
+                      </div>
+                      <div className="mt-0.5 font-mono text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                        {inspectionRecord.yoyVariancePct !== null &&
+                        inspectionRecord.yoyVariancePct !== undefined ? (
+                          <span
+                            className={
+                              inspectionRecord.yoyVariancePct > 0
+                                ? 'text-[#B45309]'
+                                : 'text-[#15803D]'
+                            }
+                          >
+                            {inspectionRecord.yoyVariancePct >= 0 ? '+' : ''}
+                            {inspectionRecord.yoyVariancePct.toFixed(1)}%
+                          </span>
+                        ) : (
+                          <span className="text-[#64748B]">N/A</span>
+                        )}
+                      </div>
+                      {inspectionRecord.priorValueFormatted && (
+                        <div className="font-mono text-[10px] text-[#64748B]">
+                          Prior: {inspectionRecord.priorValueFormatted}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Source Metadata */}
+                  <dl className="mt-3 space-y-2 text-[12px]">
+                    <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-1.5">
+                      <dt className="text-[#475569]">Source Doc ID</dt>
+                      <dd className="font-mono text-[11px] font-medium text-[#0F294A]">
+                        {inspectionRecord.sourceDocId}
+                      </dd>
+                    </div>
+                    {inspectionRecord.dataStatus && (
+                      <div className="flex items-center justify-between gap-2 border-b border-[#E2E8F0] pb-1.5">
+                        <dt className="text-[#475569]">Data Status</dt>
+                        <dd>
+                          {(() => {
+                            const b = getProvenanceBadge(inspectionRecord.dataStatus);
+                            return (
+                              <span
+                                className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium ${b.className}`}
+                              >
+                                {b.label}
+                              </span>
+                            );
+                          })()}
+                        </dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt className="mb-1 text-[10.5px] font-semibold uppercase text-[#475569]">
+                        Formula / Basis / Text
+                      </dt>
+                      <dd className="whitespace-pre-line rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 text-[12px] leading-relaxed text-[#0F172A]">
+                        {inspectionRecord.formulaOrNote}
+                      </dd>
+                    </div>
+                    {inspectionRecord.statutoryTriggers &&
+                      inspectionRecord.statutoryTriggers.length > 0 && (
+                        <div>
+                          <dt className="mb-1 text-[10.5px] font-semibold uppercase text-[#475569]">
+                            Related Statutory Triggers
+                          </dt>
+                          <dd className="flex flex-wrap gap-1">
+                            {inspectionRecord.statutoryTriggers.map((t) => (
+                              <span
+                                key={t}
+                                className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] text-[#0F294A]"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </dd>
+                        </div>
+                      )}
+                  </dl>
+
+                  {/* Primary 1-Click Citation Action */}
+                  <div className="mt-3 border-t border-[#E2E8F0] pt-3">
+                    <button
+                      type="button"
+                      onClick={() => onInsertCitation(inspectionRecord.formattedCitation)}
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-2 text-[12px] font-medium text-white hover:bg-[#054d39]"
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      Insert citation into draft
+                    </button>
+                    <p className="mt-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[10px] text-[#475569]">
+                      {inspectionRecord.formattedCitation}
+                    </p>
+                  </div>
+                </section>
+              ) : (
+                <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
+                  <div className="flex items-center gap-2 border-b border-[#E2E8F0] pb-2">
+                    <Info className="h-4 w-4 text-[#0F294A]" />
+                    <h2 className="text-[13px] font-semibold text-[#0F294A]">
+                      Audit &amp; Provenance Manifest (FY{activeYear})
+                    </h2>
+                  </div>
+                  <p className="mt-2 text-[12px] leading-relaxed text-[#475569]">
+                    Click any KPI in the top strip, numeric cell in the Portfolio grid, guarantee
+                    facility row, or clause in the SOE Act Rulebook to inspect its exact source
+                    document, formula, YoY variance, and insert citations into the ECC / CCoSOE
+                    Drafter.
+                  </p>
+                  {macro && (
+                    <dl className="mt-3 space-y-1.5 border-t border-[#E2E8F0] pt-2.5 text-[11.5px]">
+                      <div className="flex justify-between">
+                        <dt className="text-[#475569]">Nominal GDP Baseline</dt>
+                        <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
+                          PKR {macro.nominal_gdp_pkr_b.toLocaleString('en-US')}B
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-[#475569]">USD / PKR (EoP)</dt>
+                        <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
+                          {macro.usd_pkr_eop.toFixed(1)}
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-[#475569]">6M KIBOR / 6M SOFR</dt>
+                        <dd className="font-mono font-medium tabular-nums text-[#0F172A]">
+                          {macro.kibor_6m_pct.toFixed(2)}% / {macro.sofr_6m_pct.toFixed(2)}%
+                        </dd>
+                      </div>
+                      <div className="flex justify-between">
+                        <dt className="text-[#475569]">FRDLA Macro Source</dt>
+                        <dd className="font-mono text-[11px] text-[#0F294A]">
+                          {macro.source_doc_id}
+                        </dd>
+                      </div>
+                    </dl>
+                  )}
+                </section>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'drafter' && (
+            <BriefingSheetPane
+              dataset={dataset}
+              mission={mission}
+              onMissionChange={onMissionChange}
+              result={result}
+              draftNotes={draftNotes}
+              onDraftNotesChange={onDraftNotesChange}
+              insertedCitations={insertedCitations}
+              onRemoveCitation={onRemoveCitation}
+            />
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+}
