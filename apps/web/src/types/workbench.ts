@@ -1,4 +1,4 @@
-import type { CfDesk, DataStatus, RecordProvenance } from '@cf-workbench/domain-rules';
+import type { CfDesk, DataStatus, DocumentType, RecordProvenance } from '@cf-workbench/domain-rules';
 
 export type NavRouteId =
   | 'wing_overview'
@@ -34,12 +34,12 @@ export type WaterfallBucketKey =
 
 export interface InspectionRecord {
   readonly id: string;
-  readonly category: 'KPI' | 'SOE Metric' | 'Facility' | 'Statutory Clause' | 'Internal OM';
+  readonly category: 'KPI' | 'SOE Metric' | 'Facility' | 'Statutory Clause' | 'Uploaded Document';
   readonly title: string;
   readonly subtitle?: string;
   readonly valueFormatted: string;
   readonly sourceDocId: string;
-  readonly dataStatus?: DataStatus | RecordProvenance | 'public_statute' | 'internal_om';
+  readonly dataStatus?: DataStatus | RecordProvenance | 'public_statute' | 'internal_om' | DocumentType;
   readonly yoyVariancePct?: number | null;
   readonly priorValueFormatted?: string | null;
   readonly formulaOrNote: string;

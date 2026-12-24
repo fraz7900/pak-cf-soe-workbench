@@ -11,6 +11,12 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class DocumentType(StrEnum):
+    LAW = "law"
+    OM = "om"
+    CASE_PAPER = "case_paper"
+
+
 class CfDesk(StrEnum):
     CF_I = "CF-I"
     CF_II = "CF-II"
@@ -299,6 +305,7 @@ class InternalCircular(_StrictModel):
     source_filename: str = Field(..., min_length=1)
     ocr_used: bool
     created_at: str = Field(..., min_length=1)
+    document_type: DocumentType = DocumentType.OM
 
 
 class CanonicalSchemaBundle(_StrictModel):

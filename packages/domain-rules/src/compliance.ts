@@ -21,9 +21,11 @@ import {
   evaluateReservedMattersGate,
   type BoardAgendaItem,
 } from './soeActGates.js';
+import { concernsEntity, DOCUMENT_TYPE_LABELS, documentTypeOf, mentions, supersededBy } from './documents.js';
 import type { CustomComplianceRule } from './merge.js';
 import type {
   CfDesk,
+  DocumentType,
   GovernanceCompliance,
   InternalCircular,
   MacroFrdlaParams,
@@ -43,6 +45,9 @@ export interface MatchedInternalCircular {
   readonly sensitivity: SensitivityLevel;
   readonly matchReason: string;
   readonly precedenceBoost: number;
+  readonly documentType: DocumentType;
+  /** Reference of an upload that says it supersedes this one. */
+  readonly supersededBy?: string;
 }
 
 /** A portfolio brief covers every entity; `desk` is the desk it was requested for, if any. */
@@ -112,10 +117,11 @@ function circularMatch(
 ): MatchedInternalCircular | null {
   const desk = input.soe?.cf_desk;
   const soeId = input.soe?.soe_id;
+  if (!concernsEntity(circ, soeId)) return null;
   const keywords = (input.keywords ?? []).map((k) => k.trim().toLowerCase()).filter(Boolean);
   const actionKeyword = input.actionType.replace(/_/g, ' ').toLowerCase();
-  const haystack = `${circ.title} ${circ.body_text} ${circ.om_reference}`.toLowerCase();
-  const matchedKws = keywords.filter((kw) => haystack.includes(kw));
+  const haystack = `${circ.title} ${circ.body_text} ${circ.om_reference}`;
+  const matchedKws = keywords.filter((kw) => mentions(haystack, kw));
 
   const scoped = portfolioReason(input.portfolio, circ.applicable_desks, circ.applicable_soes);
   const hits: readonly (readonly [string, number])[] = [
@@ -124,7 +130,7 @@ function circularMatch(
     ...(soeId && circ.applicable_soes.includes(soeId) ? [[`Explicitly references SOE ${soeId}`, 2] as const] : []),
     ...(matchedKws.length > 0
       ? [[`Keyword match: ${matchedKws.join(', ')}`, matchedKws.length] as const]
-      : haystack.includes(actionKeyword)
+      : mentions(haystack, actionKeyword)
         ? [[`Matches action "${input.actionType}"`, 1] as const]
         : []),
   ];
@@ -137,14 +143,22 @@ function circularMatch(
     issue_date: circ.issue_date,
     sensitivity: circ.sensitivity,
     matchReason: hits.map(([reason]) => reason).join('; '),
+    documentType: documentTypeOf(circ),
     precedenceBoost: hits.reduce((acc, [, boost]) => acc + boost, 1),
   };
 }
 
 function matchInternalCirculars(input: ComplianceGateInput): readonly MatchedInternalCircular[] {
+  const newer = supersededBy(
+    (input.internalCirculars ?? []).filter((c) => concernsEntity(c, input.soe?.soe_id)),
+  );
   return (input.internalCirculars ?? [])
     .map((circ) => circularMatch(circ, input))
     .filter((m): m is MatchedInternalCircular => m !== null)
+    .map((m) => {
+      const by = newer.get(m.circular_id);
+      return by ? { ...m, supersededBy: by } : m;
+    })
     .sort((a, b) => b.precedenceBoost - a.precedenceBoost || b.issue_date.localeCompare(a.issue_date));
 }
 
@@ -155,19 +169,46 @@ function internalGate(
   return { ...gate, sourceLayer: 'internal_om', clauseIds: [], missingInputs };
 }
 
-/** A matched circular is a reference to read; the tool does not evaluate its content. */
+const DOCUMENT_STATUTE: Readonly<Record<DocumentType, string>> = {
+  law: `${DOCUMENT_TYPE_LABELS.law} (not checked against an official text)`,
+  om: 'Internal Finance Division OM / Circular',
+  case_paper: `${DOCUMENT_TYPE_LABELS.case_paper} (facts, not authority)`,
+};
+
+/** A portfolio note leaves out documents tied to a company, and must say so. */
+function companyDocumentsGate(input: ComplianceGateInput): ComplianceGateCheck | null {
+  const tied = input.portfolio
+    ? (input.internalCirculars ?? []).filter((c) => c.applicable_soes.length > 0).length
+    : 0;
+  if (tied === 0) return null;
+  return internalGate({
+    gateId: 'INTERNAL-COMPANY-DOCS',
+    statute: 'Uploaded documents tied to a company',
+    sectionRef: 'Portfolio scope',
+    status: 'NOT_CHECKED',
+    title: 'Company documents are not part of a portfolio note',
+    finding: `${tied} uploaded document(s) tied to one company are left out of this portfolio note.`,
+    requiredAction: "Read them with that company's own brief.",
+    sensitivity: 'Internal',
+  });
+}
+
+/** A matched document is a reference to read; the tool does not evaluate its content. */
 function circularGate(circ: MatchedInternalCircular): ComplianceGateCheck {
   const restricted = circ.sensitivity === 'Restricted';
+  const next =
+    circ.documentType === 'case_paper'
+      ? `Read ${circ.om_reference} and confirm the facts it states.`
+      : `Read ${circ.om_reference} and confirm alignment.`;
   return internalGate({
     gateId: `INTERNAL-OM-${circ.circular_id}`,
-    statute: 'Internal Finance Division OM / Circular',
+    statute: DOCUMENT_STATUTE[circ.documentType],
     sectionRef: circ.om_reference,
-    status: restricted ? 'WARNING' : 'NOT_CHECKED',
+    // Nothing has read it, whatever its sensitivity, so it can never count as cleared.
+    status: 'NOT_CHECKED',
     title: circ.title,
-    finding: `Matched internal circular (${circ.sensitivity}, issued ${circ.issue_date}): ${circ.matchReason}. Precedence boost +${circ.precedenceBoost}. Its requirements are not evaluated automatically.`,
-    requiredAction: restricted
-      ? `Apply Restricted handling controls and verify alignment with ${circ.om_reference}.`
-      : `Read ${circ.om_reference} and confirm alignment.`,
+    finding: `Matched uploaded document (${circ.sensitivity}, dated ${circ.issue_date}): ${circ.matchReason}. Its requirements are not evaluated automatically.${circ.supersededBy ? ` Another upload says it is superseded by ${circ.supersededBy}.` : ''}`,
+    requiredAction: restricted ? `Apply Restricted handling controls. ${next}` : next,
     sensitivity: circ.sensitivity,
   });
 }
@@ -210,22 +251,26 @@ function unmatchedDeskGate(
   matched: ReadonlySet<string>,
 ): ComplianceGateCheck | null {
   if (!input.soe || input.soe.cf_desk) return null;
-  const skipped = [
-    ...(input.customRules ?? []).filter((r) => r.applicable_desks.length > 0 && !matched.has(r.rule_id)),
-    ...(input.internalCirculars ?? []).filter(
-      (c) => c.applicable_desks.length > 0 && !matched.has(c.circular_id),
-    ),
-  ];
-  if (skipped.length === 0) return null;
+  const rules = (input.customRules ?? []).filter(
+    (r) => r.applicable_desks.length > 0 && !matched.has(r.rule_id),
+  );
+  const documents = (input.internalCirculars ?? []).filter(
+    (c) => !matched.has(c.circular_id) && concernsEntity(c, input.soe?.soe_id),
+  );
+  if (rules.length + documents.length === 0) return null;
+  const unread =
+    documents.length > 0
+      ? ` The words looked for were not found in: ${documents.map((d) => d.om_reference).join(', ')}.`
+      : '';
   return internalGate(
     {
       gateId: 'INTERNAL-DESK-SCOPE',
-      statute: 'Internal desk-scoped circulars and rules',
+      statute: 'Uploaded documents and desk-scoped rules',
       sectionRef: 'Desk applicability',
       status: 'NOT_CHECKED',
-      title: 'Desk-scoped internal items could not be matched',
-      finding: `${skipped.length} desk-scoped item(s) could not be matched: no verified desk assignment exists for ${input.soe.short_name}.`,
-      requiredAction: 'Review desk-scoped circulars and rules manually for this entity.',
+      title: 'Internal items could not be matched',
+      finding: `${rules.length + documents.length} item(s) could not be matched: no verified desk assignment exists for ${input.soe.short_name}.${unread}`,
+      requiredAction: 'Read the unmatched documents and desk-scoped rules for this entity.',
       sensitivity: 'Internal',
     },
     ['CF desk assignment'],
@@ -280,6 +325,7 @@ export function evaluateComplianceGate(input: ComplianceGateInput): ComplianceGa
     ...matchedCirculars.map(circularGate),
     ...appliedRules.map(customRuleGate),
     unmatchedDeskGate(input, matchedIds),
+    companyDocumentsGate(input),
   ].filter((g): g is ComplianceGateCheck => g !== null);
 
   const uncheckedGateIds = gates.filter((g) => g.status === 'NOT_CHECKED').map((g) => g.gateId);

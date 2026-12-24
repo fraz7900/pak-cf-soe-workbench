@@ -276,6 +276,15 @@
       "title": "DmoCreditBand",
       "type": "string"
     },
+    "DocumentType": {
+      "enum": [
+        "law",
+        "om",
+        "case_paper"
+      ],
+      "title": "DocumentType",
+      "type": "string"
+    },
     "FacilityStatus": {
       "enum": [
         "Active",
@@ -1057,6 +1066,10 @@
           "minLength": 1,
           "title": "Created At",
           "type": "string"
+        },
+        "document_type": {
+          "$ref": "#/$defs/DocumentType",
+          "default": "om"
         },
         "issue_date": {
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",

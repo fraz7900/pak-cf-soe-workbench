@@ -227,6 +227,8 @@ export const StatutoryClauseSchema = z
   })
   .strict();
 
+export const DocumentTypeSchema = z.enum(['law', 'om', 'case_paper']);
+
 export const InternalCircularSchema = z
   .object({
     circular_id: z.string().min(1),
@@ -242,6 +244,8 @@ export const InternalCircularSchema = z
     source_filename: z.string().min(1),
     ocr_used: z.boolean(),
     created_at: z.string().min(1),
+    /** Absent on documents saved before types existed: read as 'om'. */
+    document_type: DocumentTypeSchema.optional(),
   })
   .strict();
 
@@ -289,5 +293,6 @@ export type DebtGuaranteeRecord = z.infer<typeof DebtGuaranteeRecordSchema>;
 export type GovernanceCompliance = z.infer<typeof GovernanceComplianceSchema>;
 export type MacroFrdlaParams = z.infer<typeof MacroFrdlaParamsSchema>;
 export type StatutoryClause = z.infer<typeof StatutoryClauseSchema>;
+export type DocumentType = z.infer<typeof DocumentTypeSchema>;
 export type InternalCircular = z.infer<typeof InternalCircularSchema>;
 export type ProvenanceManifest = z.infer<typeof ProvenanceManifestSchema>;

@@ -1,0 +1,250 @@
+import { useState, type FormEvent } from 'react';
+import {
+  DOCUMENT_TYPE_LABELS,
+  type CfDesk,
+  type DocumentType,
+  type InternalCircular,
+  type SensitivityLevel,
+  type SoeMaster,
+} from '@cf-workbench/domain-rules';
+import { Upload } from 'lucide-react';
+import { extractDocumentText } from '../../lib/docParsers';
+
+export interface Feedback {
+  readonly type: 'ok' | 'err' | 'warn';
+  readonly msg: string;
+}
+
+interface DocumentFormProps {
+  readonly companies: readonly SoeMaster[];
+  readonly onFeedback: (feedback: Feedback | null) => void;
+  readonly onSave: (document: InternalCircular) => Promise<void>;
+}
+
+const ALL_DESKS: readonly CfDesk[] = ['CF-I', 'CF-II', 'CF-III', 'CF-IV'];
+const DEFAULT_ISSUER: Readonly<Record<DocumentType, string>> = {
+  om: 'Corporate Finance Wing',
+  law: 'Issuer not stated',
+  case_paper: 'Issuer not stated',
+};
+const EMPTY = {
+  reference: '',
+  title: '',
+  date: '',
+  issuer: '',
+  supersedes: '',
+  body: '',
+  filename: 'manual-entry',
+  scanned: false,
+};
+const FIELD =
+  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] focus:border-[#065F46] focus:outline-none';
+const LABEL = 'flex flex-col gap-0.5 text-[10.5px] font-medium text-[#475569]';
+
+/** Adds a law, OM or case paper to the local vault. */
+export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProps) {
+  const [kind, setKind] = useState<DocumentType>('om');
+  const [company, setCompany] = useState('');
+  const [desks, setDesks] = useState<readonly CfDesk[]>(ALL_DESKS);
+  const [sensitivity, setSensitivity] = useState<SensitivityLevel>('Restricted');
+  const [fields, setFields] = useState(EMPTY);
+  const set = (patch: Partial<typeof EMPTY>) => setFields((prev) => ({ ...prev, ...patch }));
+
+  const handleUpload = async (file: File | undefined) => {
+    if (!file) return;
+    onFeedback(null);
+    // The previous file's text must never be saved under this one's name.
+    const nameOf = (filename: string) => filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    setFields((prev) => ({
+      ...prev,
+      body: '',
+      scanned: false,
+      filename: file.name,
+      title: prev.title && prev.title !== nameOf(prev.filename) ? prev.title : nameOf(file.name),
+    }));
+    try {
+      const res = await extractDocumentText(file);
+      setFields((prev) => ({
+        ...prev,
+        scanned: res.isLikelyScanned,
+        body: res.isLikelyScanned ? '' : res.text,
+      }));
+      onFeedback(
+        res.isLikelyScanned
+          ? { type: 'warn', msg: res.warning ?? 'PDF appears scanned. Please paste OCR text into the body field.' }
+          : { type: 'ok', msg: `Extracted text from ${file.name} (${res.pageCount} page(s)). Review details and save.` },
+      );
+    } catch (err) {
+      onFeedback({ type: 'err', msg: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!fields.reference.trim() || !fields.title.trim() || !fields.date || !fields.body.trim()) {
+      onFeedback({ type: 'err', msg: 'Reference, title, date of document and text are all required.' });
+      return;
+    }
+    if (desks.length === 0) {
+      onFeedback({ type: 'err', msg: 'Tick at least one desk.' });
+      return;
+    }
+    try {
+      await onSave({
+        circular_id: `om-${Date.now()}`,
+        om_reference: fields.reference.trim(),
+        title: fields.title.trim(),
+        issue_date: fields.date,
+        issuing_wing: fields.issuer.trim() || DEFAULT_ISSUER[kind],
+        applicable_desks: [...desks],
+        applicable_soes: company ? [company] : [],
+        sensitivity,
+        supersedes_ref: fields.supersedes.trim() || null,
+        body_text: fields.body.trim(),
+        source_filename: fields.filename,
+        ocr_used: fields.scanned,
+        created_at: new Date().toISOString(),
+        document_type: kind,
+      });
+      // Nothing carries to the next document: a general law must not inherit a company.
+      setFields(EMPTY);
+      setKind('om');
+      setCompany('');
+      setDesks(ALL_DESKS);
+      setSensitivity('Restricted');
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      onFeedback({ type: 'err', msg: `The document was not saved: ${detail}` });
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-2.5 border-b border-[#E2E8F0] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[12px] font-semibold text-[#0F172A]">Add a law, OM or case paper</h3>
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]">
+          <Upload className="h-3 w-3 text-[#065F46]" />
+          Extract from PDF / DOCX / TXT
+          <input
+            type="file"
+            accept=".pdf,.docx,.txt,.md"
+            onChange={(e) => void handleUpload(e.target.files?.[0])}
+            className="hidden"
+          />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label className={LABEL}>
+          Kind of document
+          <select value={kind} onChange={(e) => setKind(e.target.value as DocumentType)} className={FIELD}>
+            {(Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[]).map((key) => (
+              <option key={key} value={key}>
+                {DOCUMENT_TYPE_LABELS[key]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={LABEL}>
+          Concerns company
+          <select value={company} onChange={(e) => setCompany(e.target.value)} className={FIELD}>
+            <option value="">No particular company</option>
+            {companies.map((s) => (
+              <option key={s.soe_id} value={s.soe_id}>
+                {s.short_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={LABEL}>
+          Reference
+          <input
+            type="text"
+            placeholder="OM number, Act and year, or case file number"
+            value={fields.reference}
+            onChange={(e) => set({ reference: e.target.value })}
+            className={`${FIELD} font-mono`}
+          />
+        </label>
+        <label className={LABEL}>
+          Title
+          <input type="text" value={fields.title} onChange={(e) => set({ title: e.target.value })} className={FIELD} />
+        </label>
+        <label className={LABEL}>
+          Date of document
+          <input
+            type="date"
+            value={fields.date}
+            onChange={(e) => set({ date: e.target.value })}
+            className={`${FIELD} font-mono`}
+          />
+        </label>
+        <label className={LABEL}>
+          Issued by
+          <input
+            type="text"
+            placeholder={DEFAULT_ISSUER[kind]}
+            value={fields.issuer}
+            onChange={(e) => set({ issuer: e.target.value })}
+            className={FIELD}
+          />
+        </label>
+        <label className={LABEL}>
+          Supersedes (optional)
+          <input
+            type="text"
+            value={fields.supersedes}
+            onChange={(e) => set({ supersedes: e.target.value })}
+            className={`${FIELD} font-mono`}
+          />
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 text-[11px]">
+        <span className="text-[#475569]">Desks:</span>
+        {ALL_DESKS.map((d) => (
+          <label key={d} className="inline-flex items-center gap-1 text-[#0F172A]">
+            <input
+              type="checkbox"
+              checked={desks.includes(d)}
+              onChange={() =>
+                setDesks((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
+              }
+              className="accent-[#065F46]"
+            />
+            {d}
+          </label>
+        ))}
+        <label className="ml-auto flex items-center gap-1.5 text-[#475569]">
+          Sensitivity
+          <select
+            value={sensitivity}
+            onChange={(e) => setSensitivity(e.target.value as SensitivityLevel)}
+            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] text-[#0F172A]"
+          >
+            <option value="Restricted">Restricted</option>
+            <option value="Internal">Internal</option>
+          </select>
+        </label>
+      </div>
+
+      <label className={LABEL}>
+        Text of the document
+        <textarea
+          rows={3}
+          placeholder="Paste the text, or extract it from a file above..."
+          value={fields.body}
+          onChange={(e) => set({ body: e.target.value })}
+          className="prose-editor w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 focus:border-[#065F46] focus:outline-none"
+        />
+      </label>
+
+      <button
+        type="submit"
+        className="rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
+      >
+        Add document
+      </button>
+    </form>
+  );
+}

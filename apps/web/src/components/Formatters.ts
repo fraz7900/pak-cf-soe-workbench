@@ -7,7 +7,7 @@ import type {
   IfrsRegime,
   RecordProvenance,
 } from '@cf-workbench/domain-rules';
-import { formatSourceRef, isReported, type MaybeNumber } from '@cf-workbench/domain-rules';
+import { DOCUMENT_TYPE_LABELS, formatSourceRef, isReported, type DocumentType, type MaybeNumber } from '@cf-workbench/domain-rules';
 
 export const NOT_REPORTED = 'Not reported';
 export { formatSourceRef };
@@ -113,14 +113,19 @@ export function getTriageBadgeClass(tier: CmuTriageTier | null): string {
 }
 
 export function getProvenanceBadge(
-  prov: RecordProvenance | DataStatus | 'public_statute' | 'internal_om',
+  prov: RecordProvenance | DataStatus | 'public_statute' | 'internal_om' | DocumentType,
 ): {
   readonly label: string;
   readonly className: string;
 } {
-  if (prov === 'internal_overlay' || prov === 'internal_om') {
+  if (prov === 'law' || prov === 'om' || prov === 'case_paper' || prov === 'internal_om' || prov === 'internal_overlay') {
     return {
-      label: prov === 'internal_om' ? 'Internal OM' : 'Internal Overlay',
+      label:
+        prov === 'internal_overlay'
+          ? 'Internal Overlay'
+          : prov === 'internal_om'
+            ? 'Your upload'
+            : DOCUMENT_TYPE_LABELS[prov],
       className: 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]',
     };
   }

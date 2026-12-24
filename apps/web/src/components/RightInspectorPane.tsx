@@ -8,6 +8,7 @@ import { AlertTriangle, FileText, Info, PlusCircle, ShieldCheck } from 'lucide-r
 import type { InspectionRecord, InspectorTab } from '../types/workbench';
 import { formatPct, getProvenanceBadge, NOT_REPORTED } from './Formatters';
 import { BriefingSheetPane } from '../modules/analyst/BriefingSheetPane';
+import type { CaseDraft } from '../modules/analyst/CaseForm';
 
 interface RightInspectorPaneProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -26,6 +27,8 @@ interface RightInspectorPaneProps {
   readonly insertedCitations: readonly string[];
   readonly onRemoveCitation: (index: number) => void;
   readonly onOpenClause: (clauseId: string) => void;
+  readonly caseDraft: CaseDraft;
+  readonly onCaseChange: (patch: Partial<CaseDraft>) => void;
 }
 
 const MIN_WIDTH = 420;
@@ -48,6 +51,8 @@ export function RightInspectorPane({
   insertedCitations,
   onRemoveCitation,
   onOpenClause,
+  caseDraft,
+  onCaseChange,
 }: RightInspectorPaneProps) {
   const draggingRef = useRef(false);
 
@@ -399,6 +404,8 @@ export function RightInspectorPane({
               insertedCitations={insertedCitations}
               onRemoveCitation={onRemoveCitation}
               onOpenClause={onOpenClause}
+              caseDraft={caseDraft}
+              onCaseChange={onCaseChange}
             />
           )}
         </div>

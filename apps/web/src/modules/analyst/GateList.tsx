@@ -19,7 +19,7 @@ export function GateList({ gates, onOpenClause }: GateListProps) {
             <div className="flex items-center gap-1">
               {g.sourceLayer === 'internal_om' && (
                 <span className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-1 py-0.2 font-mono text-[9px] text-[#B45309]">
-                  Internal OM
+                  Your upload
                 </span>
               )}
               <span className={`rounded-sm border px-1 py-0.2 font-mono text-[9px] font-semibold ${getGateStatusClass(g.status)}`}>

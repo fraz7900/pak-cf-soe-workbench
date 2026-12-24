@@ -15,6 +15,8 @@ import {
 } from './analystData.js';
 import {
   buildSections,
+  caseSection,
+  passagesSection,
   executiveSummary,
   fmtRatio,
   facilityTable,
@@ -22,7 +24,9 @@ import {
   ratioTable,
   renderMarkdown,
   sourceCitations,
+  type CaseDetails,
 } from './briefContent.js';
+import { concernsEntity, DOCUMENT_TYPE_LABELS } from './documents.js';
 import {
   evaluateComplianceGate,
   type BoardAgendaItem,
@@ -41,6 +45,8 @@ import {
 import type { CfDesk, FinancialAnnual, FiscalFlow, MacroFrdlaParams, SoeMaster } from './schema.js';
 import { buildLegalSearchIndex, searchLegalCorpus, type SearchHit } from './search.js';
 import { periodLabel } from './values.js';
+
+export { CASE_HEADING, PASSAGES_HEADING, parseAmountPkrB, type CaseDetails } from './briefContent.js';
 
 export type MissionType = 'ecc_summary' | 'board_brief' | 'statement_audit' | 'desk_brief';
 
@@ -99,6 +105,8 @@ export interface AnalystMissionRequest {
   readonly fundAssetUse?: FundAssetUse;
   readonly customFinancial?: FinancialAnnual;
   readonly queryKeywords?: readonly string[];
+  /** Used only for the company it was typed for. */
+  readonly caseDetails?: CaseDetails;
 }
 
 export interface AnalystResult {
@@ -204,6 +212,30 @@ function acceptEntityInputs(
       ...(custom && !customOk ? [`Uploaded statement for "${custom.soe_id}" not used: it does not belong to ${target}`] : []),
       ...(proposal && !proposalOk ? [`Proposed guarantee for "${proposal.soeId}" not used: it does not belong to ${target}`] : []),
     ],
+  };
+}
+
+/** An amount typed in the case form is the guarantee under consideration. */
+function proposalFrom(
+  request: AnalystMissionRequest,
+  actionType: ComplianceActionType,
+): ProposedGuaranteeInput | undefined {
+  const details = request.caseDetails;
+  if (actionType !== 'Sovereign_Guarantee' || !details || details.soeId !== request.soeId) {
+    return request.proposedGuarantee;
+  }
+  // Testing some other figure than the one on screen would mislead.
+  if (details.unreadAmount) return undefined;
+  const amount = details.amountPkrB;
+  if (!amount || amount <= 0) return request.proposedGuarantee;
+  // A relief weighting applied to another amount does not carry over to this one.
+  const carried =
+    request.proposedGuarantee?.amountPkrB === amount ? request.proposedGuarantee.riskWeightPct : undefined;
+  return {
+    ...request.proposedGuarantee,
+    soeId: details.soeId,
+    amountPkrB: amount,
+    riskWeightPct: details.riskWeightPct ?? carried,
   };
 }
 
@@ -358,9 +390,12 @@ export function runAnalystMission(
   request: AnalystMissionRequest,
   dataset: MergedWorkbenchDataset,
 ): AnalystResult {
-  const data = selectMissionData(request, dataset);
-  const { soe: targetSoe, financial, macro } = data;
   const actionType = defaultActionForMission(request.missionType, request.actionType);
+  const data = selectMissionData(
+    { ...request, proposedGuarantee: proposalFrom(request, actionType) },
+    dataset,
+  );
+  const { soe: targetSoe, financial, macro } = data;
   const base = data.isPortfolio
     ? deskDiagnostics(request, dataset, data.fiscalYear)
     : entityDiagnostics(dataset, data);
@@ -399,7 +434,22 @@ export function runAnalystMission(
     customRules: dataset.custom_rules,
     keywords: searchTerms,
   });
-  const search = runSearch(dataset, searchTerms);
+  // Documents tied to another company play no part in this one's brief.
+  const documents = dataset.internal_circulars.filter((d) => concernsEntity(d, targetSoe?.soe_id));
+  const search = runSearch({ ...dataset, internal_circulars: documents }, searchTerms);
+  const matchedDocuments = compliance.matchedCirculars.flatMap((m) =>
+    documents.filter((d) => d.circular_id === m.circular_id),
+  );
+  const caseInHand =
+    targetSoe && request.caseDetails?.soeId === targetSoe.soe_id ? caseSection(request.caseDetails) : null;
+  const passages = passagesSection(
+    {
+      matched: matchedDocuments,
+      unmatched: documents.filter((d) => !matchedDocuments.includes(d)),
+      leftOut: data.isPortfolio ? dataset.internal_circulars.filter((d) => d.applicable_soes.length > 0).length : 0,
+    },
+    searchTerms,
+  );
 
   const complianceAudit: Omit<AuditStep, 'step'> = {
     tool: 'compliance.evaluateComplianceGate',
@@ -430,11 +480,15 @@ export function runAnalystMission(
     desk,
     subject: `${missionDisplayTitle(request.missionType)} — ${subjectTarget} (${yearLabel})`,
     executiveSummary: executiveSummary({ verdict, subjectTarget, actionType, compliance, diagnostics, financial, isPortfolio: data.isPortfolio }),
-    sections: buildSections(verdict, compliance, diagnostics, diagnostics.scopeNotes),
+    sections: [
+      ...(caseInHand ? [caseInHand] : []),
+      ...buildSections(verdict, compliance, diagnostics, diagnostics.scopeNotes),
+      ...(passages ? [passages] : []),
+    ],
     tables,
     citations: [
       ...compliance.gates.map((g) => `[${g.sourceLayer}] ${g.statute} — ${g.sectionRef}${g.clauseIds.length > 0 ? ` (clauses: ${g.clauseIds.join(', ')})` : ''}`),
-      ...search.hits.map((h) => `[${h.sourceLayer}] ${h.citationRef}: ${h.title}`),
+      ...search.hits.map((h) => `[${h.documentType ? DOCUMENT_TYPE_LABELS[h.documentType] : h.sourceLayer}] ${h.citationRef}: ${h.title}`),
       ...sourceCitations(financial, data.flow, compliance.frdlaEvaluation ? macro : null),
     ],
   };

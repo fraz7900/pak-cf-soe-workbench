@@ -1,6 +1,7 @@
 /** Text and table composition for analyst briefs. Missing data is always stated, never filled. */
 import { MIN_PAYROLL_PEERS } from './anomalies.js';
-import type { DebtGuaranteeRecord } from './schema.js';
+import { DOCUMENT_TYPE_LABELS, documentTypeOf, findPassages, supersededBy } from './documents.js';
+import type { DebtGuaranteeRecord, DocumentType, InternalCircular } from './schema.js';
 import { frdlaReading } from './fiscalGates.js';
 import type { ComplianceActionType, ComplianceGateResult } from './compliance.js';
 import type { FrdlaHeadroomResult, FrdlaMetricCheck } from './frdla.js';
@@ -11,6 +12,120 @@ import { formatSourceRef, isReported, periodLabel, type MaybeNumber } from './va
 import type { AnalystVerdict, BriefSection, BriefTable, ComposedBrief } from './analyst.js';
 
 const NOT_REPORTED = 'Not reported';
+
+export const CASE_HEADING = 'Case as Entered by the Officer';
+export const PASSAGES_HEADING = 'Passages from Uploaded Documents';
+
+/** What the officer typed about the case in hand. Kept with the brief for one company. */
+export interface CaseDetails {
+  readonly soeId: string;
+  readonly reference?: string;
+  readonly facts?: string;
+  readonly question?: string;
+  readonly amountPkrB?: number;
+  readonly riskWeightPct?: number;
+  /** What was typed as the amount when it could not be read as a figure. */
+  readonly unreadAmount?: string;
+}
+
+/** A positive figure such as 12.5 or 1,250; anything else is not guessed at. */
+export function parseAmountPkrB(text: string): number | undefined {
+  const typed = text.trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(typed)) return undefined;
+  const value = Number(typed.replace(/,/g, ''));
+  return value > 0 ? value : undefined;
+}
+
+function amountLine(details: CaseDetails): string {
+  if (details.unreadAmount) {
+    return `- **Amount:** “${details.unreadAmount}” was not understood, so no amount was tested.`;
+  }
+  const { amountPkrB: amount, riskWeightPct: weight } = details;
+  if (!isReported(amount) || amount <= 0) return '';
+  const weighted = isReported(weight) && weight !== 100 ? ` (risk weight ${weight}%)` : '';
+  return `- **Amount:** PKR ${amount.toLocaleString('en-US')} billion${weighted}`;
+}
+
+/** Null when the form is empty. */
+export function caseSection(details: CaseDetails): BriefSection | null {
+  const lines = [
+    details.reference?.trim() ? `- **Reference:** ${details.reference.trim()}` : '',
+    amountLine(details),
+    details.facts?.trim() ? `- **Facts:** ${details.facts.trim()}` : '',
+    details.question?.trim() ? `- **Question to decide:** ${details.question.trim()}` : '',
+  ].filter(Boolean);
+  if (lines.length === 0) return null;
+  return {
+    heading: CASE_HEADING,
+    body: [
+      ...lines,
+      '',
+      'As typed by the officer; not verified by this tool. The facts and question are not analysed: the determination does not take them into account.',
+    ].join('\n'),
+  };
+}
+
+function passageLines(
+  doc: InternalCircular,
+  terms: readonly string[],
+  newer: string | undefined,
+): readonly string[] {
+  const found = findPassages(doc.body_text, terms);
+  const restricted = doc.sensitivity === 'Restricted' ? ' RESTRICTED' : '';
+  const replaced = newer ? ` SUPERSEDED by ${newer}` : '';
+  const head = `**${DOCUMENT_TYPE_LABELS[documentTypeOf(doc)]}: ${doc.om_reference}, ${doc.title} (${doc.issue_date})${restricted}${replaced}**`;
+  if (found.passages.length === 0) {
+    return [head, '- No passage holds the words looked for. Read the whole document.'];
+  }
+  const notes = [
+    found.wordsOnly.length > 0 ? `Only separate words matched for: ${found.wordsOnly.join(', ')}.` : '',
+    found.missing.length > 0 ? `Not found in this document: ${found.missing.join(', ')}.` : '',
+    found.notShown.length > 0 ? `In the document but not quoted here: ${found.notShown.join(', ')}.` : '',
+    found.totalPlaces > found.passages.length
+      ? `Showing ${found.passages.length} of ${found.totalPlaces} places where these words appear. Read the whole document.`
+      : '',
+  ].filter(Boolean);
+  return [head, ...found.passages.map((p) => `- “${p}”`), ...notes];
+}
+
+export interface PassageSources {
+  readonly matched: readonly InternalCircular[];
+  /** Concern this brief, but none of the words looked for matched them. */
+  readonly unmatched: readonly InternalCircular[];
+  /** Tied to a company, so left out of a portfolio note. */
+  readonly leftOut: number;
+}
+
+/** Quotes each matched document and names the rest; null when nothing was uploaded. */
+export function passagesSection(sources: PassageSources, terms: readonly string[]): BriefSection | null {
+  const { matched, unmatched, leftOut } = sources;
+  if (matched.length + unmatched.length + leftOut === 0) return null;
+  const newer = supersededBy([...matched, ...unmatched]);
+  const unread = unmatched.map(
+    (d) => `- ${d.om_reference}, ${d.title}: the words looked for were not found. Read it if it may bear on this.`,
+  );
+  return {
+    heading: PASSAGES_HEADING,
+    body: [
+      `Words looked for: ${[...new Set(terms)].join(', ')}.`,
+      ...matched.flatMap((doc) => ['', ...passageLines(doc, terms, newer.get(doc.circular_id))]),
+      ...(unread.length > 0 ? ['', '**Not quoted:**', ...unread] : []),
+      ...(leftOut > 0
+        ? ['', `${leftOut} document(s) tied to one company are not included in a portfolio note.`]
+        : []),
+    ].join('\n'),
+  };
+}
+
+function uploadsSentence(compliance: ComplianceGateResult): string {
+  const matched = compliance.matchedCirculars;
+  if (matched.length === 0) return '';
+  const counts = (Object.keys(DOCUMENT_TYPE_LABELS) as DocumentType[])
+    .map((type) => [type, matched.filter((m) => m.documentType === type).length] as const)
+    .filter(([, count]) => count > 0)
+    .map(([type, count]) => `${count} ${DOCUMENT_TYPE_LABELS[type]}`);
+  return `${matched.length} uploaded document(s) matched (${counts.join(', ')}; restricted: ${compliance.hasRestrictedInternalCircular ? 'YES' : 'NO'}).`;
+}
 
 export function fmtRatio(val: MaybeNumber, suffix = '', decimals = 2): string {
   return isReported(val) ? `${val.toFixed(decimals)}${suffix}` : NOT_REPORTED;
@@ -209,9 +324,7 @@ export function executiveSummary(args: {
     flagSentence(diagnostics, args.isPortfolio),
     diagnostics.unchecked.length > 0 ? `${diagnostics.unchecked.length} diagnostic(s) not checked.` : '',
     reservedMatterNote(compliance),
-    compliance.matchedCirculars.length > 0
-      ? `${compliance.matchedCirculars.length} internal Finance Division OM(s) matched (restricted: ${compliance.hasRestrictedInternalCircular ? 'YES' : 'NO'}).`
-      : '',
+    uploadsSentence(compliance),
     financial ? `Revenue: ${fmtPkrM(financial.revenue_pkr_m)}; Net Profit: ${fmtPkrM(financial.net_profit_pkr_m)}.` : '',
   ]
     .filter(Boolean)

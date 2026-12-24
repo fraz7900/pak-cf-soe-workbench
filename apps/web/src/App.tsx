@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   latestFinancialYear,
   mergeWorkbenchData,
+  parseAmountPkrB,
   runAnalystMission,
   selectDefaultFrdlaMacro,
   type AnalystMissionRequest,
@@ -28,6 +29,7 @@ import {
   type InspectorTab,
   type NavRouteId,
 } from './types/workbench';
+import { EMPTY_CASE, type CaseDraft } from './modules/analyst/CaseForm';
 import { applyMissionPatch } from './modules/analyst/missionState';
 
 const DEFAULT_INSPECTOR_WIDTH = 460;
@@ -35,9 +37,10 @@ const DEFAULT_INSPECTOR_WIDTH = 460;
 interface Draft {
   readonly notes: string;
   readonly citations: readonly string[];
+  readonly caseDraft: CaseDraft;
 }
 
-const EMPTY_DRAFT: Draft = { notes: '', citations: [] };
+const EMPTY_DRAFT: Draft = { notes: '', citations: [], caseDraft: EMPTY_CASE };
 
 export function App() {
   const [baseline, setBaseline] = useState<WorkbenchDataset | null>(null);
@@ -70,7 +73,7 @@ export function App() {
   });
 
   const draftKey = mission.missionType === 'desk_brief' ? `portfolio:${mission.desk ?? 'all'}` : (mission.soeId ?? 'none');
-  const { notes: draftNotes, citations: insertedCitations } = drafts[draftKey] ?? EMPTY_DRAFT;
+  const { notes: draftNotes, citations: insertedCitations, caseDraft } = drafts[draftKey] ?? EMPTY_DRAFT;
   const updateDraft = useCallback(
     (change: (draft: Draft) => Draft) => {
       setDrafts((prev) => ({ ...prev, [draftKey]: change(prev[draftKey] ?? EMPTY_DRAFT) }));
@@ -79,6 +82,17 @@ export function App() {
   );
   const setDraftNotes = useCallback(
     (notes: string) => updateDraft((draft) => ({ ...draft, notes })),
+    [updateDraft],
+  );
+
+  const changeCase = useCallback(
+    (patch: Partial<CaseDraft>) => {
+      updateDraft((draft) => ({ ...draft, caseDraft: { ...draft.caseDraft, ...patch } }));
+      // A typed or cleared amount replaces whatever the guarantee ledger applied.
+      if (patch.amount !== undefined) {
+        setMission((prev) => ({ ...prev, proposedGuarantee: undefined }));
+      }
+    },
     [updateDraft],
   );
 
@@ -158,15 +172,30 @@ export function App() {
 
   const analystResult = useMemo(() => {
     if (!merged) return null;
+    const typed = caseDraft.amount.trim();
+    const amount = parseAmountPkrB(typed);
     return runAnalystMission(
       {
         ...mission,
+        caseDetails: mission.soeId
+          ? {
+              soeId: mission.soeId,
+              reference: caseDraft.reference,
+              facts: caseDraft.facts,
+              question: caseDraft.question,
+              ...(amount
+                ? { amountPkrB: amount, riskWeightPct: caseDraft.riskWeightPct }
+                : typed
+                  ? { unreadAmount: typed }
+                  : {}),
+            }
+          : undefined,
         fiscalYear: yearSelection ?? undefined,
         macroFiscalYear: yearSelection ?? undefined,
       },
       merged.dataset,
     );
-  }, [merged, mission, yearSelection]);
+  }, [merged, mission, yearSelection, caseDraft]);
 
   const handleInspect = useCallback((record: InspectionRecord) => {
     setInspectionRecord(record);
@@ -174,7 +203,8 @@ export function App() {
   }, []);
 
   const handleInsertCitation = useCallback((citation: string) => {
-    updateDraft(({ notes, citations }) => ({
+    updateDraft(({ notes, citations, ...draft }) => ({
+      ...draft,
       citations: citations.includes(citation) ? citations : [...citations, citation],
       notes: notes.includes(citation) ? notes : notes.trim() ? `${notes.trim()}\n${citation}` : citation,
     }));
@@ -182,7 +212,8 @@ export function App() {
   }, [updateDraft]);
 
   const handleRemoveCitation = useCallback((index: number) => {
-    updateDraft(({ notes, citations }) => ({
+    updateDraft(({ notes, citations, ...draft }) => ({
+      ...draft,
       citations: citations.filter((_, i) => i !== index),
       notes: notes
         .split('\n')
@@ -217,6 +248,19 @@ export function App() {
   }, []);
 
   const handleApplyProposalToBrief = useCallback((proposal: ProposedGuaranteeInput) => {
+    // Recorded with that company's case, so it survives a visit to another company.
+    const key = proposal.soeId ?? mission.soeId;
+    if (key) {
+      setDrafts((prev) => {
+        const draft = prev[key] ?? EMPTY_DRAFT;
+        const caseDraft = {
+          ...draft.caseDraft,
+          amount: String(proposal.amountPkrB),
+          riskWeightPct: proposal.riskWeightPct,
+        };
+        return { ...prev, [key]: { ...draft, caseDraft } };
+      });
+    }
     setMission((prev) =>
       applyMissionPatch(prev, {
         missionType: 'ecc_summary',
@@ -227,7 +271,7 @@ export function App() {
       }),
     );
     setInspectorTab('drafter');
-  }, []);
+  }, [mission.soeId]);
 
   const handleSendAuditToBrief = useCallback((financial: FinancialAnnual) => {
     setMission((prev) =>
@@ -399,6 +443,8 @@ export function App() {
         onDraftNotesChange={setDraftNotes}
         insertedCitations={insertedCitations}
         onRemoveCitation={handleRemoveCitation}
+        caseDraft={caseDraft}
+        onCaseChange={changeCase}
         onOpenClause={(clauseId) => {
           setRulebookRequest({ query: clauseId });
           setActiveRoute('rulebook');

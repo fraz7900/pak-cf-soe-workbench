@@ -442,7 +442,7 @@ export async function buildBriefDocxBlob(result: AnalystResult): Promise<Blob> {
   }
 
   if (brief.citations.length > 0) {
-    children.push(sectionHeading('Citations: Statute, Internal Circulars and Source Documents'));
+    children.push(sectionHeading('Citations: Statute, Uploaded Documents and Source Documents'));
     for (const cite of brief.citations) {
       children.push(
         new Paragraph({

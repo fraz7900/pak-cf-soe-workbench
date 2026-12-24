@@ -8,9 +8,10 @@ import type {
   MergedWorkbenchDataset,
   MissionType,
 } from '@cf-workbench/domain-rules';
-import { PSWF_SOE_ID, reservedAgendaItems } from '@cf-workbench/domain-rules';
+import { CASE_HEADING, PASSAGES_HEADING, PSWF_SOE_ID, reservedAgendaItems } from '@cf-workbench/domain-rules';
 import { Check, ChevronDown, ChevronRight, Copy, FileDown, Printer, X } from 'lucide-react';
 import { downloadBriefDocx } from '../../lib/docxExport';
+import { CaseForm, type CaseDraft } from './CaseForm';
 import { FundAssetControl } from './FundAssetControl';
 import { GateList } from './GateList';
 import {
@@ -28,6 +29,8 @@ interface BriefingSheetPaneProps {
   readonly insertedCitations: readonly string[];
   readonly onRemoveCitation: (index: number) => void;
   readonly onOpenClause: (clauseId: string) => void;
+  readonly caseDraft: CaseDraft;
+  readonly onCaseChange: (patch: Partial<CaseDraft>) => void;
 }
 
 const MISSION_OPTIONS: readonly { readonly value: MissionType; readonly label: string }[] = [
@@ -58,6 +61,18 @@ const BOARD_AGENDA_OPTIONS: readonly {
   { value: 'Routine_Operations', label: 'Routine Operations', reserved: false },
 ];
 
+/** A brief section shown as written, without the markdown emphasis marks. */
+function TextSection({ title, body }: { readonly title: string; readonly body: string }) {
+  return (
+    <div className="mt-3">
+      <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">{title}</h3>
+      <p className="mt-1.5 whitespace-pre-line break-words text-[11px] text-[#0F172A]">
+        {body.replace(/\*\*/g, '')}
+      </p>
+    </div>
+  );
+}
+
 export function BriefingSheetPane({
   dataset,
   mission,
@@ -68,6 +83,8 @@ export function BriefingSheetPane({
   insertedCitations,
   onRemoveCitation,
   onOpenClause,
+  caseDraft,
+  onCaseChange,
 }: BriefingSheetPaneProps) {
   const [auditOpen, setAuditOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -79,6 +96,8 @@ export function BriefingSheetPane({
   const scopeSection = result.brief.sections.find((sec) => sec.heading.startsWith('0.'));
   const recommendationSection = result.brief.sections.find((sec) => sec.heading.startsWith('3.'));
   const sourceCitations = result.brief.citations.filter((c) => c.startsWith('[source document]'));
+  const caseSection = result.brief.sections.find((sec) => sec.heading === CASE_HEADING);
+  const passagesSection = result.brief.sections.find((sec) => sec.heading === PASSAGES_HEADING);
   const selectedAgenda = mission.boardAgendaItems ?? [];
   const hasReservedChecked = reservedAgendaItems(selectedAgenda).length > 0;
   const targetSoe = dataset.soes_master.find((s) => s.soe_id === mission.soeId);
@@ -281,8 +300,16 @@ export function BriefingSheetPane({
             </div>
           )}
 
+          {mission.missionType !== 'desk_brief' && (
+            <CaseForm
+              company={targetSoe?.short_name ?? 'no company'}
+              value={caseDraft}
+              onChange={onCaseChange}
+            />
+          )}
+
           <label className="block text-[10.5px] font-medium text-[#475569] sm:col-span-2">
-            Citation filter keywords
+            Words to look for in the law and your documents
             <input
               type="text"
               value={keywordInput}
@@ -431,6 +458,8 @@ export function BriefingSheetPane({
           <span className="font-semibold">{verdictStyle.label}</span>
         </div>
 
+        {caseSection && <TextSection title={caseSection.heading} body={caseSection.body} />}
+
         {/* Executive Summary */}
         <div className="mt-3">
           <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
@@ -480,6 +509,8 @@ export function BriefingSheetPane({
           </h3>
           <GateList gates={result.compliance.gates} onOpenClause={onOpenClause} />
         </div>
+
+        {passagesSection && <TextSection title={passagesSection.heading} body={passagesSection.body} />}
 
         {/* Flags and required actions: printed, so they must be on the page */}
         {result.anomalies.length > 0 && (
@@ -566,11 +597,11 @@ export function BriefingSheetPane({
         {result.legalHits.length > 0 && (
           <div className="mt-3">
             <h3 className="border-b border-[#E2E8F0] pb-1 text-[12px] font-semibold text-[#0F294A]">
-              Ranked statutory and OM citations
+              Ranked statute and document citations
             </h3>
             <ul className="mt-1.5 space-y-1 text-[11px]">
               {result.legalHits.map((hit) => {
-                const badge = getProvenanceBadge(hit.sourceLayer);
+                const badge = getProvenanceBadge(hit.documentType ?? hit.sourceLayer);
                 return (
                   <li
                     key={hit.id}

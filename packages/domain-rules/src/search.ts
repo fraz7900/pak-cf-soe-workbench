@@ -1,5 +1,6 @@
 import { create, insertMultiple, search, type AnyOrama } from '@orama/orama';
-import type { InternalCircular, SensitivityLevel, StatutoryClause } from './schema.js';
+import { DOCUMENT_TYPE_LABELS, documentTypeOf, findPassages } from './documents.js';
+import type { DocumentType, InternalCircular, SensitivityLevel, StatutoryClause } from './schema.js';
 
 export type SearchSourceLayer = 'public_statute' | 'internal_om';
 
@@ -14,6 +15,8 @@ export interface SearchHit {
   /** Null when the source does not establish a date. */
   readonly effectiveDate: string | null;
   readonly precedenceRank: number;
+  /** Set for uploaded documents only. */
+  readonly documentType?: DocumentType;
 }
 
 export interface SearchOptions {
@@ -27,10 +30,14 @@ interface IndexedDoc {
   citationRef: string;
   title: string;
   body: string;
+  /** The source's own words, without notes added for searching. */
+  text: string;
   tags: string;
   sensitivity: string;
   effectiveDate: string;
   precedenceRank: number;
+  /** Empty for statute clauses: the index field is a string. */
+  documentType: string;
 }
 
 const DOMAIN_SYNONYMS: ReadonlyArray<readonly [RegExp, string]> = [
@@ -94,6 +101,7 @@ export function buildLegalSearchIndex(
       sensitivity: 'string',
       effectiveDate: 'string',
       precedenceRank: 'number',
+      documentType: 'string',
     } as const,
   });
 
@@ -106,11 +114,13 @@ export function buildLegalSearchIndex(
       citationRef: `${clause.instrument} — ${clause.section_ref}`,
       title: clause.title,
       body: `${clause.text} ${clause.amendment_note ?? ''}`.trim(),
+      text: clause.text,
       tags: clause.trigger_tags.join(' '),
       sensitivity: 'Public',
       // The index field is a string; an empty value stands for an unestablished date.
       effectiveDate: clause.effective_date ?? '',
       precedenceRank: clause.precedence_rank,
+      documentType: '',
     });
   }
 
@@ -121,10 +131,12 @@ export function buildLegalSearchIndex(
       citationRef: `${circ.om_reference} (${circ.issuing_wing})`,
       title: circ.title,
       body: `${circ.body_text} ${circ.supersedes_ref ? `Supersedes ${circ.supersedes_ref}` : ''}`.trim(),
-      tags: `${circ.applicable_desks.join(' ')} ${circ.applicable_soes.join(' ')} internal om circular`,
+      text: circ.body_text,
+      tags: `${circ.applicable_desks.join(' ')} ${circ.applicable_soes.join(' ')} ${DOCUMENT_TYPE_LABELS[documentTypeOf(circ)]}`,
       sensitivity: circ.sensitivity,
       effectiveDate: circ.issue_date,
       precedenceRank: 0,
+      documentType: documentTypeOf(circ),
     });
   }
 
@@ -138,6 +150,15 @@ export function buildLegalSearchIndex(
     publicCount: statutoryClauses.length,
     internalCount: internalCirculars.length,
   };
+}
+
+/** Only the source's own words; an upload says how closely they match. */
+function snippetOf(doc: IndexedDoc, query: string): string {
+  const found = findPassages(doc.text, [query]);
+  const quote = found.passages[0];
+  if (doc.sourceLayer !== 'internal_om') return quote ?? buildSnippet(doc.text);
+  if (!quote) return `Opening text: ${buildSnippet(doc.text)}`;
+  return found.wordsOnly.length > 0 ? `Some of the words: ${quote}` : quote;
 }
 
 /**
@@ -193,8 +214,10 @@ export function searchLegalCorpus(
           ? 'Internal'
           : 'Public';
 
+    const documentType = (doc.documentType || undefined) as DocumentType | undefined;
+
     // Boost internal OMs and newer/higher-precedence clauses (lower precedenceRank = higher priority)
-    const layerMultiplier = layer === 'internal_om' ? INTERNAL_OM_SCORE_BOOST : 1.0;
+    const layerMultiplier = documentType === 'om' ? INTERNAL_OM_SCORE_BOOST : 1.0;
     const rankBonus = Math.max(0, (12 - doc.precedenceRank) * 0.03);
     const adjustedScore = Number.isFinite(hit.score) ? (hit.score + rankBonus) * layerMultiplier : 0;
 
@@ -203,11 +226,12 @@ export function searchLegalCorpus(
       sourceLayer: layer,
       citationRef: doc.citationRef,
       title: doc.title,
-      snippet: buildSnippet(doc.body),
+      snippet: snippetOf(doc, trimmed),
       sensitivity,
       score: Math.round(adjustedScore * 1000) / 1000,
       effectiveDate: doc.effectiveDate || null,
       precedenceRank: doc.precedenceRank,
+      ...(documentType ? { documentType } : {}),
     };
   });
 

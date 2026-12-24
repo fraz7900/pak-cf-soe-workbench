@@ -152,10 +152,10 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
       ).toBeInTheDocument();
     });
 
-    // 6. Private Local Vault renders internal circulars
+    // 6. Private Local Vault renders the uploaded documents
     fireEvent.click(screen.getByRole('button', { name: /Private Local Vault/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Internal circulars/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Documents \(0\)/ })).toBeInTheDocument();
     });
   });
 

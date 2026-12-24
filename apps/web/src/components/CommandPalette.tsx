@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
+import { DOCUMENT_TYPE_LABELS, documentTypeOf, type MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
 import { formatEffectiveDate } from './Formatters';
 import { BookOpen, Building2, CornerDownLeft, Layers, Lock, Search, X } from 'lucide-react';
 import type { NavRouteId } from '../types/workbench';
@@ -15,7 +15,7 @@ interface CommandPaletteProps {
 
 interface PaletteItem {
   readonly id: string;
-  readonly group: 'Navigation' | 'SOEs' | 'Statutes & Internal OMs';
+  readonly group: 'Navigation' | 'SOEs' | 'Statutes & Your Documents';
   readonly title: string;
   readonly subtitle: string;
   readonly badge: string;
@@ -35,9 +35,9 @@ const NAV_COMMANDS: readonly {
   { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-III' },
   { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-IV' },
   { id: 'frdla_ledger', title: 'FRDLA Guarantee Ledger', subtitle: '2% flow / 10% stock caps, stress simulator & facility ledger', badge: 'RISK' },
-  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Page-cited statute & policy clauses and Internal OMs', badge: 'LAW' },
+  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Page-cited statute & policy clauses and your documents', badge: 'LAW' },
   { id: 'statement_audit', title: 'Statement Audit', subtitle: 'Local CSV/XLSX/PDF financial statement ratio evaluator', badge: 'AUDIT' },
-  { id: 'private_vault', title: 'Private Local Vault', subtitle: 'Internal OMs, Excel overlays, custom rules & AES-GCM backup', badge: 'VAULT' },
+  { id: 'private_vault', title: 'Private Local Vault', subtitle: 'Your documents, Excel overlays, custom rules & AES-GCM backup', badge: 'VAULT' },
 ];
 
 function deskToRoute(desk: string | null): NavRouteId {
@@ -136,7 +136,7 @@ export function CommandPalette({
 
     const clauseItems: PaletteItem[] = dataset.statutory_corpus.map((c) => ({
       id: `clause-${c.clause_id}`,
-      group: 'Statutes & Internal OMs',
+      group: 'Statutes & Your Documents',
       title: `${c.section_ref} — ${c.title}`,
       subtitle: `${c.instrument.replace(/_/g, ' ')} · Effective ${formatEffectiveDate(c.effective_date)}${c.amendment_note ? ` · ${c.amendment_note}` : ''}`,
       badge: c.instrument.replace(/_/g, ' ').slice(0, 12),
@@ -149,10 +149,10 @@ export function CommandPalette({
 
     const omItems: PaletteItem[] = dataset.internal_circulars.map((om) => ({
       id: `om-${om.circular_id}`,
-      group: 'Statutes & Internal OMs',
+      group: 'Statutes & Your Documents',
       title: `${om.om_reference} — ${om.title}`,
-      subtitle: `Internal OM · ${om.issuing_wing} · ${om.issue_date}`,
-      badge: 'INTERNAL OM',
+      subtitle: `${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} · ${om.issuing_wing} · ${om.issue_date}`,
+      badge: DOCUMENT_TYPE_LABELS[documentTypeOf(om)].toUpperCase(),
       searchText: `${om.om_reference} ${om.title} ${om.body_text} ${om.issuing_wing}`.toLowerCase(),
       action: () => {
         onSelectClause(om.circular_id, om.om_reference);
@@ -333,7 +333,7 @@ export function CommandPalette({
         <span>↑↓ Navigate · Enter Open · Esc Close · {shortcutLabel} Toggle</span>
         <span>
           {dataset.soes_master.length} SOEs · {dataset.statutory_corpus.length} clauses ·{' '}
-          {dataset.internal_circulars.length} internal OMs
+          {dataset.internal_circulars.length} of your documents
         </span>
       </div>
         </>

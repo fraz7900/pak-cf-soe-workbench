@@ -3,6 +3,10 @@ import {
   buildLegalSearchIndex,
   searchLegalCorpus,
   type MergedWorkbenchDataset,
+  DOCUMENT_TYPE_LABELS,
+  documentTypeOf,
+  findPassages,
+  type DocumentType,
 } from '@cf-workbench/domain-rules';
 import { BookOpen, PlusCircle, Search } from 'lucide-react';
 import { formatEffectiveDate, formatSourceRef } from '../../components/Formatters';
@@ -30,7 +34,7 @@ interface RulebookModuleProps {
 
 const INSTRUMENT_TABS: readonly { readonly id: InstrumentFilter; readonly label: string }[] = [
   { id: 'ALL', label: 'All' },
-  { id: 'INTERNAL_OM', label: 'Internal OMs' },
+  { id: 'INTERNAL_OM', label: 'Your documents' },
   { id: 'SOE_Act_2023', label: 'SOE Act 2023' },
   { id: 'SOE_Policy_2023', label: 'SOE Policy 2023' },
   { id: 'SOE_Regulations_2024', label: 'CMU Regulations 2024' },
@@ -64,6 +68,7 @@ function formatInstrumentLabel(inst: string): string {
 interface UnifiedClauseCard {
   readonly id: string;
   readonly sourceLayer: 'public_statute' | 'internal_om';
+  readonly documentType?: DocumentType;
   readonly instrumentKey: InstrumentFilter;
   readonly instrumentLabel: string;
   readonly sectionCode: string;
@@ -75,6 +80,17 @@ interface UnifiedClauseCard {
   readonly formattedCitation: string;
   readonly sourceRef: string;
   readonly score?: number;
+  /** Where an uploaded document holds the words searched for. */
+  readonly passage?: string;
+  readonly passageLabel?: string;
+}
+
+function passageFor(text: string, query: string) {
+  const found = findPassages(text, [query]);
+  return {
+    passage: found.passages[0],
+    passageLabel: found.wordsOnly.length > 0 ? 'Passage with some of the words' : 'Matching passage',
+  };
 }
 
 export function RulebookModule({
@@ -105,7 +121,8 @@ export function RulebookModule({
       id: om.circular_id,
       sourceLayer: 'internal_om',
       instrumentKey: 'INTERNAL_OM',
-      instrumentLabel: 'Internal OM',
+      instrumentLabel: DOCUMENT_TYPE_LABELS[documentTypeOf(om)],
+      documentType: documentTypeOf(om),
       sectionCode: om.om_reference,
       title: om.title,
       effectiveDate: om.issue_date,
@@ -113,7 +130,7 @@ export function RulebookModule({
       fullText: om.body_text,
       triggerTags: om.applicable_desks,
       sourceRef: om.source_filename,
-      formattedCitation: `[Internal OM ${om.om_reference} (${om.issuing_wing}, ${om.issue_date}) — ${om.title}]`,
+      formattedCitation: `[${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} ${om.om_reference} (${om.issuing_wing}, ${om.issue_date}) — ${om.title}]`,
     }));
 
     const statuteCards: UnifiedClauseCard[] = dataset.statutory_corpus.map((c) => ({
@@ -149,7 +166,11 @@ export function RulebookModule({
       for (const h of hits) {
         const card = cardMap.get(h.id);
         if (card) {
-          matched.push({ ...card, score: h.score });
+          matched.push({
+            ...card,
+            score: h.score,
+            ...(card.documentType ? passageFor(card.fullText, trimmed) : {}),
+          });
         }
       }
       ordered = matched;
@@ -164,12 +185,12 @@ export function RulebookModule({
   const handleInspectClause = (card: UnifiedClauseCard) => {
     onInspect({
       id: card.id,
-      category: card.sourceLayer === 'internal_om' ? 'Internal OM' : 'Statutory Clause',
+      category: card.sourceLayer === 'internal_om' ? 'Uploaded Document' : 'Statutory Clause',
       title: `${card.sectionCode} — ${card.title}`,
       subtitle: `${card.instrumentLabel} · Effective ${formatEffectiveDate(card.effectiveDate)}`,
       valueFormatted: card.sectionCode,
       sourceDocId: card.sourceRef,
-      dataStatus: card.sourceLayer,
+      dataStatus: card.documentType ?? card.sourceLayer,
       formulaOrNote: card.amendmentNote
         ? `${card.fullText}\n\nAmendment Note: ${card.amendmentNote}`
         : card.fullText,
@@ -187,7 +208,7 @@ export function RulebookModule({
           SOE Act &amp; Statutory Rulebook
         </h1>
         <span className="font-mono text-[11px] text-[#475569]">
-          {dataset.statutory_corpus.length} public clauses · {dataset.internal_circulars.length} internal OMs
+          {dataset.statutory_corpus.length} public clauses · {dataset.internal_circulars.length} of your documents
         </span>
       </div>
 
@@ -221,7 +242,7 @@ export function RulebookModule({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search statutes & internal OMs (e.g. guarantee stock, FRDLA 2%, Section 3)..."
+                placeholder="Search law and your documents (e.g. guarantee stock, FRDLA 2%, Section 3)..."
                 className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
               />
             </div>
@@ -260,7 +281,7 @@ export function RulebookModule({
               <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[13px] text-[#475569]">
                 {filter !== 'ALL' && !allCards.some((c) => c.instrumentKey === filter)
                   ? 'No verified text is on file for this instrument. Checks that depend on it are reported as not checked.'
-                  : 'No statutory clauses or internal OMs match your current search and filter.'}
+                  : 'No statutory clauses or documents match your current search and filter.'}
               </div>
             ) : (
               displayedCards.map((card) => {
@@ -320,6 +341,12 @@ export function RulebookModule({
                         Insert citation into draft
                       </button>
                     </div>
+
+                    {card.passage && (
+                      <p className="mt-1.5 rounded-sm border-l-2 border-[#B45309] bg-[#FFFFFF] px-2 py-1 text-[12px] leading-relaxed text-[#0F172A]">
+                        <span className="font-semibold">{card.passageLabel}:</span> “{card.passage}”
+                      </p>
+                    )}
 
                     <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-[#0F172A]">
                       {card.fullText}
