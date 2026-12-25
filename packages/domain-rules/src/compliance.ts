@@ -7,6 +7,7 @@ import {
   type FundAssetUse,
 } from './fiscalGates.js';
 import {
+  soeActDoubt,
   soeActExempt,
   withinSoeActScope,
   type ComplianceActionType,
@@ -21,8 +22,9 @@ import {
   evaluateReservedMattersGate,
   type BoardAgendaItem,
 } from './soeActGates.js';
-import { concernsEntity, DOCUMENT_TYPE_LABELS, documentTypeOf, mentions, supersededBy } from './documents.js';
+import { concernsEntity, DOCUMENT_TYPE_LABELS, documentTypeOf, mentions } from './documents.js';
 import type { CustomComplianceRule } from './merge.js';
+import { changeLabel, changesTo, type Change } from './revisions.js';
 import type {
   CfDesk,
   DocumentType,
@@ -46,8 +48,8 @@ export interface MatchedInternalCircular {
   readonly matchReason: string;
   readonly precedenceBoost: number;
   readonly documentType: DocumentType;
-  /** Reference of an upload that says it supersedes this one. */
-  readonly supersededBy?: string;
+  /** Other uploads that change this one, or use words that may. */
+  readonly changes?: readonly Change[];
 }
 
 /** A portfolio brief covers every entity; `desk` is the desk it was requested for, if any. */
@@ -149,15 +151,13 @@ function circularMatch(
 }
 
 function matchInternalCirculars(input: ComplianceGateInput): readonly MatchedInternalCircular[] {
-  const newer = supersededBy(
-    (input.internalCirculars ?? []).filter((c) => concernsEntity(c, input.soe?.soe_id)),
-  );
+  const changed = changesTo(input.internalCirculars ?? [], { soeId: input.soe?.soe_id });
   return (input.internalCirculars ?? [])
     .map((circ) => circularMatch(circ, input))
     .filter((m): m is MatchedInternalCircular => m !== null)
     .map((m) => {
-      const by = newer.get(m.circular_id);
-      return by ? { ...m, supersededBy: by } : m;
+      const changes = changed.get(m.circular_id);
+      return changes ? { ...m, changes } : m;
     })
     .sort((a, b) => b.precedenceBoost - a.precedenceBoost || b.issue_date.localeCompare(a.issue_date));
 }
@@ -174,6 +174,9 @@ const DOCUMENT_STATUTE: Readonly<Record<DocumentType, string>> = {
   om: 'Internal Finance Division OM / Circular',
   case_paper: `${DOCUMENT_TYPE_LABELS.case_paper} (facts, not authority)`,
 };
+
+const APPLICABILITY_REFERRAL =
+  'If it is unclear whether the SOEs Act 2023 applies, the question may be referred to the Finance Division committee set up by Notification F. No. 2(16)CF-IV/2024/56 of 12 February 2024; whether that committee still sits has not been checked.';
 
 /** A portfolio note leaves out documents tied to a company, and must say so. */
 function companyDocumentsGate(input: ComplianceGateInput): ComplianceGateCheck | null {
@@ -193,13 +196,22 @@ function companyDocumentsGate(input: ComplianceGateInput): ComplianceGateCheck |
   });
 }
 
+function changeWarnings(changes: readonly Change[] = []): string {
+  return changes
+    .map((c) => (c.stated ? ` It was entered as superseded by ${c.by}.` : ` ${changeLabel(c)}.`))
+    .join('');
+}
+
 /** A matched document is a reference to read; the tool does not evaluate its content. */
 function circularGate(circ: MatchedInternalCircular): ComplianceGateCheck {
   const restricted = circ.sensitivity === 'Restricted';
-  const next =
+  const read =
     circ.documentType === 'case_paper'
       ? `Read ${circ.om_reference} and confirm the facts it states.`
       : `Read ${circ.om_reference} and confirm alignment.`;
+  const next = circ.changes
+    ? `First check whether ${circ.om_reference} is still in force: an upload raises a warning about it. ${read}`
+    : read;
   return internalGate({
     gateId: `INTERNAL-OM-${circ.circular_id}`,
     statute: DOCUMENT_STATUTE[circ.documentType],
@@ -207,7 +219,7 @@ function circularGate(circ: MatchedInternalCircular): ComplianceGateCheck {
     // Nothing has read it, whatever its sensitivity, so it can never count as cleared.
     status: 'NOT_CHECKED',
     title: circ.title,
-    finding: `Matched uploaded document (${circ.sensitivity}, dated ${circ.issue_date}): ${circ.matchReason}. Its requirements are not evaluated automatically.${circ.supersededBy ? ` Another upload says it is superseded by ${circ.supersededBy}.` : ''}`,
+    finding: `Matched uploaded document (${circ.sensitivity}, dated ${circ.issue_date}): ${circ.matchReason}. Its requirements are not evaluated automatically.${changeWarnings(circ.changes)}`,
     requiredAction: restricted ? `Apply Restricted handling controls. ${next}` : next,
     sensitivity: circ.sensitivity,
   });
@@ -339,6 +351,10 @@ export function evaluateComplianceGate(input: ComplianceGateInput): ComplianceGa
     isComplete: uncheckedGateIds.length === 0,
     matchedCirculars,
     frdlaEvaluation,
-    requiredActions: [...new Set(gates.map((g) => g.requiredAction).filter((a): a is string => a !== null))],
+    requiredActions: [
+      ...new Set(gates.map((g) => g.requiredAction).filter((a): a is string => a !== null)),
+      // Only where the record leaves it open; an exemption already established is not reopened.
+      ...(input.soe && !soeActExempt(input.soe) && soeActDoubt(input.soe) ? [APPLICABILITY_REFERRAL] : []),
+    ],
   };
 }

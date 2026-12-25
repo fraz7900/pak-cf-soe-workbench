@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DOCUMENT_TYPE_LABELS, documentTypeOf, type MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
+import { DOCUMENT_TYPE_LABELS, changeLabel, changesTo, documentTypeOf, type MergedWorkbenchDataset } from '@cf-workbench/domain-rules';
 import { formatEffectiveDate } from './Formatters';
 import { BookOpen, Building2, CornerDownLeft, Layers, Lock, Search, X } from 'lucide-react';
 import type { NavRouteId } from '../types/workbench';
@@ -147,11 +147,16 @@ export function CommandPalette({
       },
     }));
 
+    const changes = changesTo(dataset.internal_circulars);
     const omItems: PaletteItem[] = dataset.internal_circulars.map((om) => ({
       id: `om-${om.circular_id}`,
       group: 'Statutes & Your Documents',
       title: `${om.om_reference} — ${om.title}`,
-      subtitle: `${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} · ${om.issuing_wing} · ${om.issue_date}`,
+      // The warning comes first: the line is cut off when it is long.
+      subtitle: [
+        ...(changes.get(om.circular_id) ?? []).map(changeLabel),
+        `${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} · ${om.issuing_wing} · ${om.issue_date}`,
+      ].join(' · '),
       badge: DOCUMENT_TYPE_LABELS[documentTypeOf(om)].toUpperCase(),
       searchText: `${om.om_reference} ${om.title} ${om.body_text} ${om.issuing_wing}`.toLowerCase(),
       action: () => {

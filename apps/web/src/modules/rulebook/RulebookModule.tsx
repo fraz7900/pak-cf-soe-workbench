@@ -3,7 +3,11 @@ import {
   buildLegalSearchIndex,
   searchLegalCorpus,
   type MergedWorkbenchDataset,
+  CHANGE_CHECK_LIMIT,
   DOCUMENT_TYPE_LABELS,
+  findRevisions,
+  changeLabel,
+  changesTo,
   documentTypeOf,
   findPassages,
   type DocumentType,
@@ -22,7 +26,8 @@ type InstrumentFilter =
   | 'FRDLA_2005'
   | 'PFM_Act_2019'
   | 'PSWF_Act_2023'
-  | 'P3A_FCCL';
+  | 'P3A_FCCL'
+  | 'FD_Notification';
 
 interface RulebookModuleProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -42,6 +47,7 @@ const INSTRUMENT_TABS: readonly { readonly id: InstrumentFilter; readonly label:
   { id: 'PFM_Act_2019', label: 'PFM Act 2019' },
   { id: 'PSWF_Act_2023', label: 'PSWF Act' },
   { id: 'P3A_FCCL', label: 'P3A FCCL' },
+  { id: 'FD_Notification', label: 'Notifications' },
 ];
 
 function formatInstrumentLabel(inst: string): string {
@@ -60,6 +66,8 @@ function formatInstrumentLabel(inst: string): string {
       return 'PSWF Act';
     case 'P3A_FCCL':
       return 'P3A FCCL';
+    case 'FD_Notification':
+      return 'Finance Division Notification';
     default:
       return inst;
   }
@@ -85,11 +93,13 @@ interface UnifiedClauseCard {
   readonly passageLabel?: string;
 }
 
-function passageFor(text: string, query: string) {
+function passageFor(text: string, query: string, unit: string) {
   const found = findPassages(text, [query]);
+  const match = found.wordsOnly.length > 0 ? 'Passage with some of the words' : 'Matching passage';
+  const paragraph = found.paragraphs[0];
   return {
     passage: found.passages[0],
-    passageLabel: found.wordsOnly.length > 0 ? 'Passage with some of the words' : 'Matching passage',
+    passageLabel: paragraph ? `${match}, words in ${unit} ${paragraph}` : match,
   };
 }
 
@@ -117,6 +127,10 @@ export function RulebookModule({
   );
 
   const allCards = useMemo<readonly UnifiedClauseCard[]>(() => {
+    const changes = changesTo(dataset.internal_circulars);
+    // A citation goes into a company's draft, so it never names another company's document.
+    const forDraft = changesTo(dataset.internal_circulars, { soeId: undefined });
+    const warnings = (id: string) => (forDraft.get(id) ?? []).map((c) => `; ${changeLabel(c)}`).join('');
     const omCards: UnifiedClauseCard[] = dataset.internal_circulars.map((om) => ({
       id: om.circular_id,
       sourceLayer: 'internal_om',
@@ -126,11 +140,15 @@ export function RulebookModule({
       sectionCode: om.om_reference,
       title: om.title,
       effectiveDate: om.issue_date,
-      amendmentNote: om.supersedes_ref ? `Supersedes ${om.supersedes_ref}` : null,
+      amendmentNote:
+        [om.supersedes_ref ? `Supersedes ${om.supersedes_ref}` : '', ...(changes.get(om.circular_id) ?? []).map(changeLabel)]
+          .concat(findRevisions(om.body_text, om.om_reference).length > 0 ? ['Has words such as amended or cancelled: check what they refer to'] : [])
+          .filter(Boolean)
+          .join('; ') || null,
       fullText: om.body_text,
       triggerTags: om.applicable_desks,
       sourceRef: om.source_filename,
-      formattedCitation: `[${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} ${om.om_reference} (${om.issuing_wing}, ${om.issue_date}) — ${om.title}]`,
+      formattedCitation: `[${DOCUMENT_TYPE_LABELS[documentTypeOf(om)]} ${om.om_reference} (${om.issuing_wing}, ${om.issue_date}) — ${om.title}${warnings(om.circular_id)}]`,
     }));
 
     const statuteCards: UnifiedClauseCard[] = dataset.statutory_corpus.map((c) => ({
@@ -169,7 +187,7 @@ export function RulebookModule({
           matched.push({
             ...card,
             score: h.score,
-            ...(card.documentType ? passageFor(card.fullText, trimmed) : {}),
+            ...(card.documentType ? passageFor(card.fullText, trimmed, card.documentType === 'law' ? 'section' : 'para') : {}),
           });
         }
       }
@@ -277,6 +295,9 @@ export function RulebookModule({
 
           {/* Clause Cards */}
           <div className="space-y-2">
+            {dataset.internal_circulars.length > 0 && (
+              <p className="text-[10.5px] text-[#475569]">{CHANGE_CHECK_LIMIT}</p>
+            )}
             {displayedCards.length === 0 ? (
               <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[13px] text-[#475569]">
                 {filter !== 'ALL' && !allCards.some((c) => c.instrumentKey === filter)

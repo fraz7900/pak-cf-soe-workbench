@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 import {
   buildLegalSearchIndex,
+  CHANGE_CHECK_LIMIT,
   DOCUMENT_TYPE_LABELS,
+  changeLabel,
+  changesTo,
+  findRevisions,
+  supersedesNothing,
   documentTypeOf,
   searchLegalCorpus,
   type CfDesk,
@@ -58,6 +63,7 @@ export function PrivateVaultModule({
   const [subtab, setSubtab] = useState<VaultSubtab>('circulars');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
+  const changes = useMemo(() => changesTo(dataset.internal_circulars), [dataset.internal_circulars]);
   const [searchQuery, setSearchQuery] = useState('guarantee frdla');
   const [overlayTarget, setOverlayTarget] = useState<OverlaySpreadsheetTable>('financials_annual');
 
@@ -285,6 +291,7 @@ export function PrivateVaultModule({
                   <h4 className="text-[11px] font-semibold uppercase text-[#475569]">
                     Saved documents
                   </h4>
+                  <p className="text-[10.5px] text-[#475569]">{CHANGE_CHECK_LIMIT}</p>
                   {dataset.internal_circulars.map((c) => (
                     <div
                       key={c.circular_id}
@@ -308,6 +315,21 @@ export function PrivateVaultModule({
                             {c.sensitivity}
                           </span>
                         </div>
+                        {(changes.get(c.circular_id) ?? []).map((change) => (
+                          <p key={`${change.byId}-${change.kind}`} className="mt-0.5 text-[11px] font-semibold text-[#B91C1C]">
+                            {changeLabel(change)}
+                          </p>
+                        ))}
+                        {supersedesNothing(c, dataset.internal_circulars) && (
+                          <p className="mt-0.5 text-[11px] text-[#B45309]">
+                            “Supersedes {c.supersedes_ref}” matches no saved upload exactly: check the number and date.
+                          </p>
+                        )}
+                        {findRevisions(c.body_text, c.om_reference).length > 0 && (
+                          <p className="mt-0.5 text-[11px] text-[#B45309]">
+                            Has words such as amended or cancelled: check what they refer to.
+                          </p>
+                        )}
                         <p className="mt-0.5 line-clamp-2 text-[11px] text-[#475569]">
                           {c.body_text}
                         </p>

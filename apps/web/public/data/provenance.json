@@ -79,9 +79,10 @@
     },
     "statutory_corpus": {
       "filename": "statutory_corpus.json",
-      "record_count": 68,
+      "record_count": 69,
       "cutoff_date": "2026-10-02",
       "sources": [
+        "Finance Division, Corporate Finance Wing, Notification F. No. 2(16)CF-IV/2024/56 of 12 February 2024 (circular_12022024.pdf on finance.gov.pk/circulars.html)",
         "Gazette of Pakistan, FRDL Act 2005 (FRDL_Act_2005_gazette.pdf)",
         "Gazette of Pakistan, FRDLA (Amendment) Act 2022 (frdla2005_amended_2022.pdf)",
         "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2021 (P3A_Amendment_Act_2021.pdf)",

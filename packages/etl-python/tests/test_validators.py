@@ -181,4 +181,4 @@ def test_public_dataset_is_valid() -> None:
     assert counts["debt_and_guarantees"] == 36
     assert counts["governance_compliance"] == 0
     assert counts["macro_frdla_params"] == 4
-    assert counts["statutory_corpus"] == 68
+    assert counts["statutory_corpus"] == 69

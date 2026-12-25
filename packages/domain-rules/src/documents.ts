@@ -1,5 +1,7 @@
 /** Documents an officer uploads: what kind each is, whom it concerns, and where it says what. */
 import type { DocumentType, InternalCircular } from './schema.js';
+import { paragraphFinder } from './paragraphs.js';
+import { sentencesOf, type Span } from './sentences.js';
 
 export const DOCUMENT_TYPE_LABELS: Readonly<Record<DocumentType, string>> = {
   law: 'Uploaded law',
@@ -18,20 +20,6 @@ export function concernsEntity(
   soeId: string | null | undefined,
 ): boolean {
   return doc.applicable_soes.length === 0 || (!!soeId && doc.applicable_soes.includes(soeId));
-}
-
-/** For each document another upload says it supersedes: the reference of the newer one. */
-export function supersededBy(docs: readonly InternalCircular[]): ReadonlyMap<string, string> {
-  const key = (reference: string) => reference.replace(/\s+/g, '').toLowerCase();
-  const newer = new Map(
-    docs.flatMap((d) => (d.supersedes_ref ? [[key(d.supersedes_ref), d.om_reference] as const] : [])),
-  );
-  return new Map(
-    docs.flatMap((d) => {
-      const by = newer.get(key(d.om_reference));
-      return by && by !== d.om_reference ? [[d.circular_id, by] as const] : [];
-    }),
-  );
 }
 
 // --- finding words ---------------------------------------------------------------------------
@@ -99,18 +87,6 @@ function lookFor(text: string, term: string): TermPlaces {
 
 // --- quoting whole sentences -----------------------------------------------------------------
 
-interface Span {
-  readonly start: number;
-  readonly end: number;
-}
-
-/** A full stop after one of these, or after a single capital, does not end a sentence. */
-const ABBREVIATION =
-  /(?:^|[\s(])(?:rs|no|nos|f\.\s?no|s|ss|sec|secs|art|cl|para|paras|m\/s|i\.e|e\.g|viz|vs|mr|mrs|ms|dr|govt|div|ltd|pvt|co|st|reg|sch|ch|pt|vol|p|pp|u\/s|w\.e\.f|w\.r\.t|approx|[a-z])\.$/i;
-/** "O.M.", "D.O.", "S.R.O.": nor does a run of dotted letters. */
-const DOTTED = /(?:^|[\s(])(?:[a-z]\.){2,}$/i;
-/** "2.", "4.3." or "ii." numbers a paragraph; it is not a sentence of its own. */
-const NUMBERING = /(?:^|[\s(])(?:\d{1,3}(?:\.\d{1,3})*|[ivxl]{1,5})\.$/i;
 /** A sentence that opens a numbered, lettered or bulleted item. */
 const LIST_ITEM = /^(?:[•▪‣–-]|\(?(?:\d{1,3}|[ivxl]{1,5}|[a-z])[.)]|\d{1,3}(?:\.\d{1,3})+\.?)\s/i;
 /** Sentences that limit the one before them, however far they run. */
@@ -121,18 +97,6 @@ const CUT_BEFORE = 500;
 const CUT_AFTER = 700;
 const MAX_PASSAGES = 3;
 const CUT = '[cut mid-sentence]';
-
-/** Breaks only at . ! ?, never at ; or :, and merges when in doubt. */
-function sentencesOf(text: string): readonly Span[] {
-  const ends = [...text.matchAll(/[.!?]["'”’)\]]*(?=\s+(?!\p{Ll}))/gu)]
-    .filter((m) => {
-      const before = text.slice(Math.max(0, m.index - 12), m.index + 1);
-      return m[0][0] !== '.' || ![ABBREVIATION, DOTTED, NUMBERING].some((p) => p.test(before));
-    })
-    .map((m) => m.index + m[0].length);
-  const bounds = [0, ...ends, text.length];
-  return bounds.slice(1).map((end, i) => ({ start: i === 0 ? 0 : bounds[i]! + 1, end }));
-}
 
 interface Window extends Span {
   readonly cutStart: boolean;
@@ -220,6 +184,8 @@ function quoteOf(text: string, w: Window): string {
 export interface PassageResult {
   /** Verbatim extracts, with white space collapsed and "…" where text is left out. */
   readonly passages: readonly string[];
+  /** Beside each extract, the paragraph holding the words, where the numbering is unmistakable. */
+  readonly paragraphs: readonly (string | undefined)[];
   /** Separate places in the document where the words appear, shown or not. */
   readonly totalPlaces: number;
   /** Phrases found only as separate words. */
@@ -243,8 +209,18 @@ export function findPassages(body: string, terms: readonly string[]): PassageRes
   const found = looked.filter((l) => l.places.length > 0);
   const windows = windowsOver(text, found.flatMap((l) => l.places));
   const chosen = choose(windows, found);
+  const numberAt = paragraphFinder(text);
+  const paragraphsOf = (w: Window) => {
+    const numbers = found
+      .flatMap((l) => l.places)
+      .filter((p) => holds(w, p))
+      .sort((a, b) => a.start - b.start)
+      .map((p) => numberAt(p.start));
+    return numbers.every((n) => n !== undefined) ? [...new Set(numbers)].join(' and ') : undefined;
+  };
   return {
     passages: chosen.map((w) => quoteOf(text, w)),
+    paragraphs: chosen.map(paragraphsOf),
     totalPlaces: windows.length,
     wordsOnly: found.filter((l) => l.wordsOnly).map((l) => l.term),
     missing: looked.filter((l) => l.places.length === 0).map((l) => l.term),

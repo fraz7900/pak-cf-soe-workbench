@@ -1,6 +1,7 @@
 import { create, insertMultiple, search, type AnyOrama } from '@orama/orama';
 import { DOCUMENT_TYPE_LABELS, documentTypeOf, findPassages } from './documents.js';
 import type { DocumentType, InternalCircular, SensitivityLevel, StatutoryClause } from './schema.js';
+import { changeLabel, changesTo, type Change } from './revisions.js';
 
 export type SearchSourceLayer = 'public_statute' | 'internal_om';
 
@@ -89,6 +90,7 @@ export interface LegalSearchIndex {
 export function buildLegalSearchIndex(
   statutoryClauses: readonly StatutoryClause[],
   internalCirculars: readonly InternalCircular[] = [],
+  changes: ReadonlyMap<string, readonly Change[]> = changesTo(internalCirculars),
 ): LegalSearchIndex {
   const db = create({
     schema: {
@@ -128,7 +130,11 @@ export function buildLegalSearchIndex(
     docs.push({
       id: circ.circular_id,
       sourceLayer: 'internal_om',
-      citationRef: `${circ.om_reference} (${circ.issuing_wing})`,
+      // The warning travels with the citation wherever it is listed.
+      citationRef: [
+        `${circ.om_reference} (${circ.issuing_wing})`,
+        ...(changes.get(circ.circular_id) ?? []).map(changeLabel),
+      ].join(' — '),
       title: circ.title,
       body: `${circ.body_text} ${circ.supersedes_ref ? `Supersedes ${circ.supersedes_ref}` : ''}`.trim(),
       text: circ.body_text,
@@ -158,7 +164,9 @@ function snippetOf(doc: IndexedDoc, query: string): string {
   const quote = found.passages[0];
   if (doc.sourceLayer !== 'internal_om') return quote ?? buildSnippet(doc.text);
   if (!quote) return `Opening text: ${buildSnippet(doc.text)}`;
-  return found.wordsOnly.length > 0 ? `Some of the words: ${quote}` : quote;
+  const paragraph = found.paragraphs[0];
+  const at = paragraph ? `Words in para ${paragraph}: ` : '';
+  return found.wordsOnly.length > 0 ? `${at}Some of the words: ${quote}` : `${at}${quote}`;
 }
 
 /**

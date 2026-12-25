@@ -1686,7 +1686,8 @@
         "PFM_Act_2019",
         "FRDLA_2005",
         "PSWF_Act_2023",
-        "P3A_FCCL"
+        "P3A_FCCL",
+        "FD_Notification"
       ],
       "title": "StatutoryInstrument",
       "type": "string"

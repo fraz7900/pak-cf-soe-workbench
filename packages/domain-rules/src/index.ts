@@ -2,6 +2,8 @@ export * from './schema.js';
 export * from './values.js';
 export * from './merge.js';
 export * from './documents.js';
+export * from './omHeader.js';
+export * from './revisions.js';
 export * from './ratios.js';
 export * from './anomalies.js';
 export * from './frdla.js';

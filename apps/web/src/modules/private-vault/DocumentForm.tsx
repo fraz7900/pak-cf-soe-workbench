@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import {
   DOCUMENT_TYPE_LABELS,
+  parseOmHeader,
   type CfDesk,
   type DocumentType,
   type InternalCircular,
@@ -27,6 +28,10 @@ const DEFAULT_ISSUER: Readonly<Record<DocumentType, string>> = {
   law: 'Issuer not stated',
   case_paper: 'Issuer not stated',
 };
+/** Fields the head of a memorandum can fill. */
+const HEADER_FIELDS = ['reference', 'title', 'date', 'issuer'] as const;
+type HeaderField = (typeof HEADER_FIELDS)[number];
+
 const EMPTY = {
   reference: '',
   title: '',
@@ -36,7 +41,47 @@ const EMPTY = {
   body: '',
   filename: 'manual-entry',
   scanned: false,
+  /** What was filled in by the tool, so it can be told apart from what the officer typed. */
+  auto: {} as Readonly<Partial<Record<HeaderField, string>>>,
 };
+type Fields = typeof EMPTY;
+
+const nameOf = (filename: string) => filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+
+/** Fills what the officer has not typed from the head of the text. */
+function withHeader(fields: Fields, body: string): Fields {
+  const header = parseOmHeader(body);
+  const found = { reference: header.reference, title: header.subject, date: header.date, issuer: header.issuer };
+  const fillable = HEADER_FIELDS.filter((key) => {
+    const current = fields[key];
+    const fromTool = current === fields.auto[key] || (key === 'title' && current === nameOf(fields.filename));
+    return found[key] !== undefined && (!current || fromTool);
+  });
+  const filled = Object.fromEntries(fillable.map((key) => [key, found[key]!]));
+  return { ...fields, ...filled, auto: { ...fields.auto, ...filled } };
+}
+
+/** Drops what was filled from an earlier text, keeping what the officer typed. */
+function withoutFilled(fields: Fields): Fields {
+  const stale = HEADER_FIELDS.filter((key) => fields.auto[key] !== undefined && fields[key] === fields.auto[key]);
+  return { ...fields, ...Object.fromEntries(stale.map((key) => [key, ''])), auto: {} };
+}
+
+/** A new text must not keep details read from the old one; a corrected typo leaves them. */
+function withBody(fields: Fields, body: string): Fields {
+  const header = parseOmHeader(body);
+  const read = { reference: header.reference, title: header.subject, date: header.date, issuer: header.issuer };
+  const stale = HEADER_FIELDS.some((key) => fields.auto[key] !== undefined && fields.auto[key] !== read[key]);
+  return { ...(stale ? withoutFilled(fields) : fields), body };
+}
+
+const FIELD_NAMES: Readonly<Record<HeaderField, string>> = {
+  reference: 'reference',
+  title: 'title',
+  date: 'date',
+  issuer: 'issued by',
+};
+
 const FIELD =
   'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] focus:border-[#065F46] focus:outline-none';
 const LABEL = 'flex flex-col gap-0.5 text-[10.5px] font-medium text-[#475569]';
@@ -48,33 +93,42 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
   const [desks, setDesks] = useState<readonly CfDesk[]>(ALL_DESKS);
   const [sensitivity, setSensitivity] = useState<SensitivityLevel>('Restricted');
   const [fields, setFields] = useState(EMPTY);
-  const set = (patch: Partial<typeof EMPTY>) => setFields((prev) => ({ ...prev, ...patch }));
+  /** Only the last file chosen may fill the form, however long an earlier one takes. */
+  const latest = useRef(0);
+  const set = (patch: Partial<Fields>) => setFields((prev) => ({ ...prev, ...patch }));
+  const filled = HEADER_FIELDS.filter((key) => fields.auto[key] !== undefined && fields[key] === fields.auto[key]);
 
   const handleUpload = async (file: File | undefined) => {
     if (!file) return;
+    const turn = ++latest.current;
     onFeedback(null);
-    // The previous file's text must never be saved under this one's name.
-    const nameOf = (filename: string) => filename.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
-    setFields((prev) => ({
-      ...prev,
-      body: '',
-      scanned: false,
-      filename: file.name,
-      title: prev.title && prev.title !== nameOf(prev.filename) ? prev.title : nameOf(file.name),
-    }));
+    // Nothing from the previous file may be saved under this one's name.
+    setFields((prev) => {
+      const cleared = withoutFilled(prev);
+      const typedTitle = cleared.title && cleared.title !== nameOf(prev.filename);
+      return {
+        ...cleared,
+        body: '',
+        scanned: false,
+        filename: file.name,
+        title: typedTitle ? cleared.title : nameOf(file.name),
+      };
+    });
     try {
       const res = await extractDocumentText(file);
-      setFields((prev) => ({
-        ...prev,
-        scanned: res.isLikelyScanned,
-        body: res.isLikelyScanned ? '' : res.text,
-      }));
+      if (turn !== latest.current) return;
+      setFields((prev) =>
+        res.isLikelyScanned
+          ? { ...prev, scanned: true, body: '' }
+          : withHeader({ ...prev, scanned: false, body: res.text }, res.text),
+      );
       onFeedback(
         res.isLikelyScanned
           ? { type: 'warn', msg: res.warning ?? 'PDF appears scanned. Please paste OCR text into the body field.' }
           : { type: 'ok', msg: `Extracted text from ${file.name} (${res.pageCount} page(s)). Review details and save.` },
       );
     } catch (err) {
+      if (turn !== latest.current) return;
       onFeedback({ type: 'err', msg: err instanceof Error ? err.message : String(err) });
     }
   };
@@ -234,10 +288,26 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
           rows={3}
           placeholder="Paste the text, or extract it from a file above..."
           value={fields.body}
-          onChange={(e) => set({ body: e.target.value })}
+          onChange={(e) => setFields((prev) => withBody(prev, e.target.value))}
           className="prose-editor w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 focus:border-[#065F46] focus:outline-none"
         />
       </label>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFields((prev) => withHeader(withoutFilled(prev), prev.body))}
+          disabled={!fields.body.trim()}
+          className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] disabled:opacity-50"
+        >
+          Read details from the text
+        </button>
+        {filled.length > 0 && (
+          <p role="status" className="text-[10.5px] font-medium text-[#B45309]">
+            Filled from the document: {filled.map((key) => FIELD_NAMES[key]).join(', ')}. Check each before saving.
+          </p>
+        )}
+      </div>
 
       <button
         type="submit"

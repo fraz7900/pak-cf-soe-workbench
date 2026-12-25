@@ -124,6 +124,7 @@ class StatutoryInstrument(StrEnum):
     FRDLA_2005 = "FRDLA_2005"
     PSWF_ACT_2023 = "PSWF_Act_2023"
     P3A_FCCL = "P3A_FCCL"
+    FD_NOTIFICATION = "FD_Notification"
 
 
 class SensitivityLevel(StrEnum):

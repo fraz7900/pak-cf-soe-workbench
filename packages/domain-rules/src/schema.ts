@@ -55,6 +55,7 @@ export const StatutoryInstrumentSchema = z.enum([
   'FRDLA_2005',
   'PSWF_Act_2023',
   'P3A_FCCL',
+  'FD_Notification',
 ]);
 export const SensitivityLevelSchema = z.enum(['Internal', 'Restricted']);
 

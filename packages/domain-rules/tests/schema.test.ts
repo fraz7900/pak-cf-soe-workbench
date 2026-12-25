@@ -113,7 +113,7 @@ describe('Public baseline datasets validate against Zod schemas', () => {
 
   it('validates statutory_corpus.json (every clause page-cited)', () => {
     const parsed = z.array(StatutoryClauseSchema).parse(loadJson('statutory_corpus.json'));
-    expect(parsed.length).toBe(68);
+    expect(parsed.length).toBe(69);
     expect(parsed.every((c) => c.source_doc_id && c.source_page !== null)).toBe(true);
   });
 

@@ -174,3 +174,62 @@ describe('faults found in review', () => {
     expect(screen.getByLabelText(/Amount involved/)).toHaveValue(applied);
   });
 });
+
+describe('reading a memorandum', () => {
+  const head =
+    'Government of Pakistan Finance Division (Budget Wing) No. F. 3(1) ZZ/2026-27 Islamabad, the 1 st July, 2026 OFFICE MEMORANDUM Subject: STRATEGY FOR ZEBRA FUNDS The undersigned is directed to state.';
+  const read = () => fireEvent.click(screen.getByRole('button', { name: 'Read details from the text' }));
+
+  it('fills the form from the head and asks for a check', async () => {
+    await openVault();
+    type(/Text of the document/, head);
+    read();
+
+    expect(screen.getByLabelText(/Reference/)).toHaveValue('No. F. 3(1) ZZ/2026-27');
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('STRATEGY FOR ZEBRA FUNDS');
+    expect(screen.getByLabelText(/Date of document/)).toHaveValue('2026-07-01');
+    expect(screen.getByLabelText(/Issued by/)).toHaveValue('Finance Division (Budget Wing)');
+    expect(screen.getByRole('status')).toHaveTextContent(/Check each before saving/);
+  });
+
+  it('does not overwrite what the officer typed', async () => {
+    await openVault();
+    type(/Reference/, 'MY-REF');
+    type(/Text of the document/, head);
+    read();
+
+    expect(screen.getByLabelText(/Reference/)).toHaveValue('MY-REF');
+    expect(screen.getByRole('status')).not.toHaveTextContent(/reference/);
+  });
+
+  it('drops what it filled from one file when another is chosen', async () => {
+    await openVault();
+    const pick = (name: string, text: string) =>
+      fireEvent.change(document.querySelector('input[type=file]')!, {
+        target: { files: [Object.assign(new File([text], name), { text: async () => text })] },
+      });
+    pick('first.txt', head);
+    await waitFor(() => expect(screen.getByLabelText(/Date of document/)).toHaveValue('2026-07-01'));
+    pick('second.txt', 'A note with no head at all.');
+
+    await waitFor(() => expect(screen.getByLabelText(/Text of the document/)).toHaveValue('A note with no head at all.'));
+    expect(screen.getByLabelText(/Reference/)).toHaveValue('');
+    expect(screen.getByLabelText(/Date of document/)).toHaveValue('');
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('second');
+  });
+});
+
+describe('details read from an earlier text', () => {
+  const head = (date: string) =>
+    `Finance Division No. F. 3(1) ZZ/2026-27 Islamabad, the ${date} OFFICE MEMORANDUM Subject: ZEBRA FUNDS The undersigned is directed.`;
+
+  it('do not stay when the text is replaced', async () => {
+    await openVault();
+    type(/Text of the document/, head('1st July, 2026'));
+    fireEvent.click(screen.getByRole('button', { name: 'Read details from the text' }));
+    type(/Text of the document/, 'A different note with no head.');
+
+    expect(screen.getByLabelText(/Reference/)).toHaveValue('');
+    expect(screen.getByLabelText(/Date of document/)).toHaveValue('');
+  });
+});

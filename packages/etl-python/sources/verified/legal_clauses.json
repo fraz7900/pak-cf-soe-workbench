@@ -11,7 +11,8 @@
     "SWF-ACT-2023": "Gazette of Pakistan, Sovereign Wealth Fund Act 2023 (SWF_Act_2023_gazette.pdf)",
     "P3A-AMEND-2021": "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2021 (P3A_Amendment_Act_2021.pdf)",
     "P3A-AMEND-2022": "Gazette of Pakistan, Public Private Partnership Authority (Amendment) Act 2022 (P3A_Amendment_Act_2022.pdf)",
-    "P3A-FRF-2025": "DMO, Ministry of Finance, Fiscal Risk Monitoring Framework for Contingent Liabilities of PPP Projects (fiscal_risk_framework_ppp_31122025.pdf)"
+    "P3A-FRF-2025": "DMO, Ministry of Finance, Fiscal Risk Monitoring Framework for Contingent Liabilities of PPP Projects (fiscal_risk_framework_ppp_31122025.pdf)",
+    "FD-SOE-COMMITTEE-2024": "Finance Division, Corporate Finance Wing, Notification F. No. 2(16)CF-IV/2024/56 of 12 February 2024 (circular_12022024.pdf on finance.gov.pk/circulars.html)"
   },
   "clauses": [
     {
@@ -1208,6 +1209,24 @@
       "precedence_rank": 7,
       "source_doc_id": "P3A-FRF-2025",
       "source_page": 10
+    },
+    {
+      "instrument": "FD_Notification",
+      "effective_date": "2024-02-12",
+      "precedence_rank": 40,
+      "source_doc_id": "FD-SOE-COMMITTEE-2024",
+      "trigger_tags": [
+        "scope",
+        "soe_act",
+        "applicability",
+        "committee"
+      ],
+      "clause_id": "FD-SOE-COMMITTEE-2024",
+      "section_ref": "F. No. 2(16)CF-IV/2024/56",
+      "title": "Committee on whether the SOEs Act 2023 applies to an entity",
+      "text": "The Finance Secretary has been pleased to constitute a Committee on State-Owned Enterprises (SOEs) to look into matters relating to determination of legal status of Federal Government entities in terms of applicability of SOEs Act, 2023. 2. The composition of the Committee will be as under: i. AFS (CF) / JS (CF-I), Finance Division (Chairman); ii. Director General (CMU), Finance Division (Member); iii. Legislative Advisor (MP-II), Law and Justice Division (Member); iv. Executive Director, Securities and Exchange Commission of Pakistan (Member). 3. Ministries/Division may refer questions/queries relating to applicability of SOEs Act, 2023 on any entity, to the aforesaid Committee.",
+      "amendment_note": "Transcribed from the scanned copy published by the Finance Division; the members' names are left out. Whether the committee still sits or has been reconstituted has not been checked.",
+      "source_page": 1
     }
   ]
 }

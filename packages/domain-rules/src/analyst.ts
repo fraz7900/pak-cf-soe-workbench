@@ -44,6 +44,7 @@ import {
 } from './ratios.js';
 import type { CfDesk, FinancialAnnual, FiscalFlow, MacroFrdlaParams, SoeMaster } from './schema.js';
 import { buildLegalSearchIndex, searchLegalCorpus, type SearchHit } from './search.js';
+import { changesTo, type Change } from './revisions.js';
 import { periodLabel } from './values.js';
 
 export { CASE_HEADING, PASSAGES_HEADING, parseAmountPkrB, type CaseDetails } from './briefContent.js';
@@ -368,8 +369,12 @@ function searchTermsFor(
   ];
 }
 
-function runSearch(dataset: MergedWorkbenchDataset, searchTerms: readonly string[]) {
-  const searchIndex = buildLegalSearchIndex(dataset.statutory_corpus, dataset.internal_circulars);
+function runSearch(
+  dataset: MergedWorkbenchDataset,
+  searchTerms: readonly string[],
+  changes: ReadonlyMap<string, readonly Change[]>,
+) {
+  const searchIndex = buildLegalSearchIndex(dataset.statutory_corpus, dataset.internal_circulars, changes);
   const query = searchTerms.join(' ').trim() || 'SOE Act FRDLA PFM compliance';
   const hits = searchLegalCorpus(searchIndex, query, { limit: 6 });
   const internal = hits.filter((h) => h.sourceLayer === 'internal_om').length;
@@ -436,7 +441,11 @@ export function runAnalystMission(
   });
   // Documents tied to another company play no part in this one's brief.
   const documents = dataset.internal_circulars.filter((d) => concernsEntity(d, targetSoe?.soe_id));
-  const search = runSearch({ ...dataset, internal_circulars: documents }, searchTerms);
+  const search = runSearch(
+    { ...dataset, internal_circulars: documents },
+    searchTerms,
+    changesTo(dataset.internal_circulars, { soeId: targetSoe?.soe_id }),
+  );
   const matchedDocuments = compliance.matchedCirculars.flatMap((m) =>
     documents.filter((d) => d.circular_id === m.circular_id),
   );
@@ -447,6 +456,8 @@ export function runAnalystMission(
       matched: matchedDocuments,
       unmatched: documents.filter((d) => !matchedDocuments.includes(d)),
       leftOut: data.isPortfolio ? dataset.internal_circulars.filter((d) => d.applicable_soes.length > 0).length : 0,
+      all: dataset.internal_circulars,
+      soeId: targetSoe?.soe_id,
     },
     searchTerms,
   );

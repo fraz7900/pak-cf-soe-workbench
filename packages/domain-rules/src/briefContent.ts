@@ -1,6 +1,7 @@
 /** Text and table composition for analyst briefs. Missing data is always stated, never filled. */
 import { MIN_PAYROLL_PEERS } from './anomalies.js';
-import { DOCUMENT_TYPE_LABELS, documentTypeOf, findPassages, supersededBy } from './documents.js';
+import { DOCUMENT_TYPE_LABELS, documentTypeOf, findPassages, } from './documents.js';
+import { CHANGE_CHECK_LIMIT, changeLabel, changesTo, findRevisions, type Change } from './revisions.js';
 import type { DebtGuaranteeRecord, DocumentType, InternalCircular } from './schema.js';
 import { frdlaReading } from './fiscalGates.js';
 import type { ComplianceActionType, ComplianceGateResult } from './compliance.js';
@@ -65,17 +66,49 @@ export function caseSection(details: CaseDetails): BriefSection | null {
   };
 }
 
+const MAX_OWN_STATEMENTS = 4;
+
+/** Sentences of the document with words of change, those citing a number first. */
+function ownStatements(doc: InternalCircular): readonly string[] {
+  const found = findRevisions(doc.body_text, doc.om_reference);
+  const ordered = [...found].sort((a, b) => Math.sign(b.cited.length) - Math.sign(a.cited.length));
+  const more = found.length - MAX_OWN_STATEMENTS;
+  return [
+    ...ordered
+      .slice(0, MAX_OWN_STATEMENTS)
+      .map((r) => `This document has words such as amended, withdrawn or cancelled; check what they refer to: “${r.sentence}”`),
+    ...(more > 0 ? [`${more} more such statement(s) not shown.`] : []),
+  ];
+}
+
+/** The words behind each warning, so the officer can judge them. */
+function changeLines(doc: InternalCircular, changes: readonly Change[]): readonly string[] {
+  return [
+    ...changes.flatMap((c) => [...(c.sentence ? [`${c.by} says: “${c.sentence}”`] : []), ...(c.note ? [c.note] : [])]),
+    ...ownStatements(doc),
+  ];
+}
+
+/** The number is where the matched words are; the extract may run into the paragraphs beside it. */
+function cited(passage: string, paragraph: string | undefined, unit: string): string {
+  if (!paragraph) return `- “${passage}”`;
+  const plural = paragraph.includes(' and ') ? 's' : '';
+  return `- Words in ${unit}${plural} ${paragraph}: “${passage}”`;
+}
+
 function passageLines(
   doc: InternalCircular,
   terms: readonly string[],
-  newer: string | undefined,
+  changes: readonly Change[],
 ): readonly string[] {
   const found = findPassages(doc.body_text, terms);
+  const kind = documentTypeOf(doc);
   const restricted = doc.sensitivity === 'Restricted' ? ' RESTRICTED' : '';
-  const replaced = newer ? ` SUPERSEDED by ${newer}` : '';
-  const head = `**${DOCUMENT_TYPE_LABELS[documentTypeOf(doc)]}: ${doc.om_reference}, ${doc.title} (${doc.issue_date})${restricted}${replaced}**`;
+  const warnings = changes.map((c) => ` ${changeLabel(c)}`).join(';');
+  const head = `**${DOCUMENT_TYPE_LABELS[kind]}: ${doc.om_reference}, ${doc.title} (${doc.issue_date})${restricted}${warnings}**`;
+  const about = changeLines(doc, changes);
   if (found.passages.length === 0) {
-    return [head, '- No passage holds the words looked for. Read the whole document.'];
+    return [head, ...about, '- No passage holds the words looked for. Read the whole document.'];
   }
   const notes = [
     found.wordsOnly.length > 0 ? `Only separate words matched for: ${found.wordsOnly.join(', ')}.` : '',
@@ -84,8 +117,12 @@ function passageLines(
     found.totalPlaces > found.passages.length
       ? `Showing ${found.passages.length} of ${found.totalPlaces} places where these words appear. Read the whole document.`
       : '',
+    found.paragraphs.some(Boolean)
+      ? 'Paragraph numbers are read from the text; check them against the original.'
+      : '',
   ].filter(Boolean);
-  return [head, ...found.passages.map((p) => `- “${p}”`), ...notes];
+  const unit = kind === 'law' ? 'section' : 'para';
+  return [head, ...about, ...found.passages.map((p, i) => cited(p, found.paragraphs[i], unit)), ...notes];
 }
 
 export interface PassageSources {
@@ -94,21 +131,30 @@ export interface PassageSources {
   readonly unmatched: readonly InternalCircular[];
   /** Tied to a company, so left out of a portfolio note. */
   readonly leftOut: number;
+  /** Every upload, so that a change made by one not in this brief is still warned of. */
+  readonly all: readonly InternalCircular[];
+  readonly soeId: string | undefined;
 }
 
 /** Quotes each matched document and names the rest; null when nothing was uploaded. */
 export function passagesSection(sources: PassageSources, terms: readonly string[]): BriefSection | null {
   const { matched, unmatched, leftOut } = sources;
   if (matched.length + unmatched.length + leftOut === 0) return null;
-  const newer = supersededBy([...matched, ...unmatched]);
-  const unread = unmatched.map(
-    (d) => `- ${d.om_reference}, ${d.title}: the words looked for were not found. Read it if it may bear on this.`,
-  );
+  const changed = changesTo(sources.all, { soeId: sources.soeId });
+  const unread = unmatched.flatMap((d) => {
+    const changes = changed.get(d.circular_id) ?? [];
+    const warnings = changes.map((c) => ` ${changeLabel(c)}.`).join('');
+    return [
+      `- ${d.om_reference}, ${d.title}: the words looked for were not found. Read it if it may bear on this.${warnings}`,
+      ...changeLines(d, changes).map((line) => `  ${line}`),
+    ];
+  });
   return {
     heading: PASSAGES_HEADING,
     body: [
       `Words looked for: ${[...new Set(terms)].join(', ')}.`,
-      ...matched.flatMap((doc) => ['', ...passageLines(doc, terms, newer.get(doc.circular_id))]),
+      CHANGE_CHECK_LIMIT,
+      ...matched.flatMap((doc) => ['', ...passageLines(doc, terms, changed.get(doc.circular_id) ?? [])]),
       ...(unread.length > 0 ? ['', '**Not quoted:**', ...unread] : []),
       ...(leftOut > 0
         ? ['', `${leftOut} document(s) tied to one company are not included in a portfolio note.`]
