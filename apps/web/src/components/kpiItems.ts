@@ -75,10 +75,11 @@ function priorText({ change }: SumItemSpec): string | null {
 
 function sumItem(scope: KpiScope, spec: SumItemSpec): KpiItem {
   const value = formatPkrBLabeled(spec.curr.total, { accounting: true });
-  const { partYear, withheld } = spec.gaps;
+  const { partYear, withheld, other } = spec.gaps;
   const left = [
     partYear.length ? `${partYear.length} part-year left out` : null,
     withheld.length ? `${withheld.length} withheld` : null,
+    other.length ? `${other.length} with no figure` : null,
   ].filter(Boolean);
   const leftNote = left.length ? ` · ${left.join(' · ')}` : '';
   const basis = `Year-on-year covers only the ${spec.change.entities} entities with full-year figures in both years.`;
@@ -105,6 +106,11 @@ function sumItem(scope: KpiScope, spec: SumItemSpec): KpiItem {
   };
 }
 
+/** The Sovereign Wealth Fund is listed with the companies but is not one, so totals do not count it. */
+function companiesOf<T extends { readonly soe_id: string }>(soes: readonly T[]): readonly T[] {
+  return soes.filter((s) => s.soe_id !== 'pswf');
+}
+
 /** Companies with a reported value in `rows`, and why the others have none. */
 function gapsFor<T extends { readonly soe_id: string }>(
   scope: KpiScope,
@@ -112,7 +118,7 @@ function gapsFor<T extends { readonly soe_id: string }>(
   value: (row: T) => number | null | undefined,
 ): CoverageGaps {
   const included = new Set(rows.filter((r) => isReported(value(r))).map((r) => r.soe_id));
-  return describeGaps(scope.dataset, scope.soes, scope.year, included);
+  return describeGaps(scope.dataset, companiesOf(scope.soes), scope.year, included);
 }
 
 function lossItem(scope: KpiScope): KpiItem {
@@ -123,7 +129,7 @@ function lossItem(scope: KpiScope): KpiItem {
     const profits = statements(fy).map((f) => f.net_profit_pkr_m);
     const reported = profits.filter(isReported);
     const total = reported.length > 0 ? reported.filter((v) => v < 0).reduce((a, v) => a + v, 0) : null;
-    return { total, reported: reported.length, of: soes.length };
+    return { total, reported: reported.length, of: companiesOf(soes).length };
   };
   const lossCount = statements(year).filter((f) => (f.net_profit_pkr_m ?? 0) < 0).length;
   const curr = lossSum(year);
@@ -153,7 +159,7 @@ function supportItem(scope: KpiScope): KpiItem {
     key: 'support',
     label: 'Net Fiscal Support',
     title: 'Net Fiscal Support',
-    curr: { ...sumReported(current.map((f) => f.net_fiscal_support_pkr_m)), of: scope.soes.length },
+    curr: { ...sumReported(current.map((f) => f.net_fiscal_support_pkr_m)), of: companiesOf(scope.soes).length },
     gaps: gapsFor(scope, current, (f) => f.net_fiscal_support_pkr_m),
     change: likeForLike(current, flows(scope.year - 1), (f) => [f.net_fiscal_support_pkr_m]),
     source: documentList(current),
@@ -169,7 +175,7 @@ function debtItem(scope: KpiScope): KpiItem {
     scoped(scope.dataset.financials_annual, scope.soes, fy).filter((f) => f.period_type === 'FY');
   const sum = (fy: number): ReportedSum => ({
     ...sumReported(statements(fy).map((f) => f.total_debt_pkr_m)),
-    of: scope.soes.length,
+    of: companiesOf(scope.soes).length,
   });
   return sumItem(scope, {
     key: 'debt',

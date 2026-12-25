@@ -6,7 +6,7 @@
   "datasets": {
     "soes_master": {
       "filename": "soes_master.json",
-      "record_count": 25,
+      "record_count": 78,
       "cutoff_date": "2025-10-31",
       "sources": [
         "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)",
@@ -16,7 +16,7 @@
     },
     "financials_annual": {
       "filename": "financials_annual.json",
-      "record_count": 75,
+      "record_count": 232,
       "cutoff_date": "2026-06-30",
       "sources": [
         "2_Government_Reports/SOEs_Annual_Report_FY2024.pdf",
@@ -34,7 +34,7 @@
     },
     "fiscal_flows": {
       "filename": "fiscal_flows.json",
-      "record_count": 61,
+      "record_count": 154,
       "cutoff_date": "2025-06-30",
       "sources": [
         "2_Government_Reports/SOEs_Annual_Report_FY2024.pdf",
@@ -44,7 +44,7 @@
     },
     "debt_and_guarantees": {
       "filename": "debt_and_guarantees.json",
-      "record_count": 36,
+      "record_count": 76,
       "cutoff_date": "2025-06-30",
       "sources": [
         "CMU, Federal SOEs Annual Aggregate Report FY2025 (fed_soes_ann_agg_report_2025.pdf)"

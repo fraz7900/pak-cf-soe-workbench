@@ -110,11 +110,44 @@ describe('the companies table', () => {
 describe('how much is held', () => {
   it('is said on the start screen and beside the totals', async () => {
     await start();
-    expect(screen.getByText(/Only 24 of the 77 companies/)).toBeInTheDocument();
+    expect(screen.getByText(/All 77 companies in the CMU FY2025 report are listed/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
 
     expect(screen.getByText(/net flow to government of PKR 40\.7 billion/)).toBeInTheDocument();
     expect(screen.queryByText(/All 25 SOEs/)).not.toBeInTheDocument();
+  });
+});
+
+describe('with every company listed', () => {
+  it('search shows every match, so no company or clause is cut off unsaid', async () => {
+    await start();
+    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+
+    const palette = screen.getByRole('dialog', { name: /command palette/i });
+    fireEvent.change(within(palette).getByRole('combobox'), { target: { value: 'company' } });
+
+    expect(within(palette).getAllByRole('option').length).toBeGreaterThan(24);
+  });
+
+  it('tags companies whose table and review differ', async () => {
+    await start();
+    fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
+
+    expect(screen.getAllByText('Report gives two figures').length).toBeGreaterThan(5);
+  });
+
+  it('counts 77 companies under each total, leaving the Fund out, and accounts for the rest', async () => {
+    await start();
+    fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
+
+    const subs = screen.getAllByText(/of 77 companies/);
+
+    expect(subs.length).toBeGreaterThanOrEqual(3);
+    for (const sub of subs) {
+      const [, held] = /(\d+) of 77/.exec(sub.textContent ?? '') ?? [];
+      const left = [...(sub.textContent ?? '').matchAll(/(\d+) (?:part-year|withheld|with no figure)/g)];
+      expect(Number(held) + left.reduce((sum, m) => sum + Number(m[1]), 0)).toBe(77);
+    }
   });
 });

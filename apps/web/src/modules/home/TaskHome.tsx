@@ -76,7 +76,7 @@ export function TaskHome({ soes, onOpen, onLookUp, onPrepareNote }: TaskHomeProp
         <Task icon={Building2} title="Look up a company" detail="Profit, support, debt and audit status, with the source of each figure.">
           <CompanyChoice label="Company to look up" soes={soes} onChoose={onLookUp} />
           <button type="button" onClick={() => onOpen('wing_overview')} className="mt-2 text-[13px] text-treasury underline">
-            Or compare the {soes.length} entities held
+            Or compare the {soes.length} entities listed
           </button>
         </Task>
         <Task icon={FileText} title="Prepare a case note" detail="Views for ECC or CCoSOE, or a board brief, with the law quoted.">

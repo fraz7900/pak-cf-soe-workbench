@@ -60,15 +60,15 @@ describe('Canonical JSON Schema parity', () => {
 });
 
 describe('Public baseline datasets validate against Zod schemas', () => {
-  it('validates soes_master.json (25 SOEs, no unverified desk or triage assignment)', () => {
+  it('validates soes_master.json (77 companies and the Fund, no unverified desk or triage assignment)', () => {
     const parsed = z.array(SoeMasterSchema).parse(loadJson('soes_master.json'));
-    expect(parsed.length).toBe(25);
+    expect(parsed.length).toBe(78);
     expect(parsed.every((s) => s.cf_desk === null && s.cmu_triage_tier === null)).toBe(true);
   });
 
   it('validates financials_annual.json (FY2023–FY2025, all with a source document)', () => {
     const parsed = z.array(FinancialAnnualSchema).parse(loadJson('financials_annual.json'));
-    expect(parsed.length).toBe(75);
+    expect(parsed.length).toBe(232);
     for (const row of parsed) {
       expect(row.data_status).toBe('verified_public');
       expect(row.source_doc_id).toBeTruthy();
@@ -81,7 +81,7 @@ describe('Public baseline datasets validate against Zod schemas', () => {
 
   it('validates fiscal_flows.json and reconciles rows with complete inputs', () => {
     const parsed = z.array(FiscalFlowSchema).parse(loadJson('fiscal_flows.json'));
-    expect(parsed.length).toBe(61);
+    expect(parsed.length).toBe(154);
     let reconciled = 0;
     for (const row of parsed) {
       const outflows = [row.subsidies_pkr_m, row.grants_pkr_m, row.equity_injection_pkr_m, row.govt_loans_pkr_m];
@@ -97,7 +97,7 @@ describe('Public baseline datasets validate against Zod schemas', () => {
 
   it('validates debt_and_guarantees.json', () => {
     const parsed = z.array(DebtGuaranteeRecordSchema).parse(loadJson('debt_and_guarantees.json'));
-    expect(parsed.length).toBe(36);
+    expect(parsed.length).toBe(76);
     expect(parsed.every((r) => r.source_doc_id !== '' && r.source_page !== null)).toBe(true);
   });
 

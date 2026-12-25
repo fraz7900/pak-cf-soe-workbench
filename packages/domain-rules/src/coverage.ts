@@ -9,6 +9,13 @@ export function isWithheld(row: { readonly source_note?: string | null } | null 
   return row?.source_note?.startsWith(WITHHELD_PREFIX) ?? false;
 }
 
+/** The build writes these words on a row whose table figure the report's own review contradicts. */
+const DISAGREES_MARK = 'Report disagrees with itself';
+
+export function disagreesWithReview(row: { readonly source_note?: string | null } | null | undefined): boolean {
+  return row?.source_note?.includes(DISAGREES_MARK) ?? false;
+}
+
 export function withheldNames(
   financials: readonly FinancialAnnual[],
   soes: readonly SoeMaster[],
@@ -80,7 +87,11 @@ export function coverageStatement(
   const fund = soes.some((s) => s.soe_id === 'pswf') ? ', plus the Pakistan Sovereign Wealth Fund' : '';
   const flow =
     fiscalYear === 2025
-      ? ` For all ${CMU_COMPANY_COUNT}, the report prints a net flow to government of PKR 40.7 billion (PDF page 12).`
+      ? ` For all ${CMU_COMPANY_COUNT}, the report prints a net flow to government of PKR 40.7 billion (PDF page 12), so government received more than it paid out. A support total here leaves companies out and can point the other way.`
       : '';
-  return `Only ${held} of the ${CMU_COMPANY_COUNT} companies in the CMU FY2025 report are held${fund}. Totals here are not totals for all federal SOEs.${flow}`;
+  const coverage =
+    held < CMU_COMPANY_COUNT
+      ? `Only ${held} of the ${CMU_COMPANY_COUNT} companies in the CMU FY2025 report are held${fund}. Totals here are not totals for all federal SOEs.`
+      : `All ${CMU_COMPANY_COUNT} companies in the CMU FY2025 report are listed${fund}. Figures are withheld or missing for some, so a total here is not a total for all of them.`;
+  return `${coverage}${flow}`;
 }

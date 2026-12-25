@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from etl.extract_cmu_onepagers import BANK_IDS
+
 SOURCE = Path(__file__).resolve().parents[2] / "sources" / "verified" / "reports_and_market.json"
 REPORT_ID = "CMU-AAR-FY24"
 YEAR = 2023
@@ -68,7 +70,7 @@ def comparable(older: dict, latest: dict) -> dict:
 
 def flow_record(sid: str, page: dict, period_type: str, latest: dict) -> dict | None:
     government = comparable(page["government"], latest)
-    if not any(values.get(str(YEAR)) for values in government.values()):
+    if not any(government.get(key, {}).get(str(YEAR)) for key in FLOW_KEYS.values()):
         return None
     net_flows = printed(government, "net_flows")
     return {
@@ -92,7 +94,7 @@ def balances(sid: str, page: dict, latest: dict) -> dict:
     known = [p for p in parts if p is not None]
     debt = sum(known) if len(known) == len(parts) and any(known) else None
     values = {
-        "total_debt_pkr_m": debt if sid not in {"nbp", "ztbl"} else None,
+        "total_debt_pkr_m": debt if sid not in BANK_IDS else None,
         "unfunded_pension_pkr_m": printed(government, "pension") or None,
         "accrued_interest_pkr_m": printed(government, "accrued_interest") or None,
     }

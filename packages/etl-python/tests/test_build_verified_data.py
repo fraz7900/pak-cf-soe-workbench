@@ -8,7 +8,7 @@ import pytest
 
 from etl import audit_labels, verified_reference
 from etl.build_verified_data import ONEPAGERS, build, check_totals, total_debt, without_unreliable
-from etl.extract_cmu_onepagers import to_number
+from etl.extract_cmu_onepagers import check_rows, to_number
 
 
 @pytest.fixture(scope="module")
@@ -222,3 +222,102 @@ def test_notes_show_where_another_primary_source_differs(datasets: dict) -> None
     assert "non compliant" in _financial(datasets, "pak-railways", 2025)["source_note"]
     piahcl = next(r for r in datasets["soes_master"] if r["soe_id"] == "piahcla")
     assert "Defence Division" in piahcl["administrative_ministry"]
+
+
+@pytest.mark.parametrize("sid", ["exim", "slic", "ptcl", "plicl"])
+def test_pro_rated_companies_show_no_amounts_and_say_why(datasets: dict, sid: str) -> None:
+    for year in (2025, 2024, 2023):
+        row = _financial(datasets, sid, year)
+        assert row["source_note"].startswith("Figures withheld")
+        assert all(v is None for k, v in row.items() if k.endswith("_pkr_m"))
+    assert not [f for f in datasets["fiscal_flows"] if f["soe_id"] == sid]
+
+
+def test_airline_keeps_its_six_months_and_drops_the_contradicted_years(datasets: dict) -> None:
+    latest = _financial(datasets, "pia", 2025)
+
+    assert latest["period_type"] == "6M" and latest["revenue_pkr_m"] == 111736.0
+    assert _financial(datasets, "pia", 2024)["net_profit_pkr_m"] is None
+
+
+@pytest.mark.parametrize("sid", ["ncl", "pral"])
+def test_balance_sheet_that_does_not_balance_is_withheld(datasets: dict, sid: str) -> None:
+    row = _financial(datasets, sid, 2025)
+
+    assert row["total_assets_pkr_m"] is None and row["total_equity_pkr_m"] is None
+    assert row["net_profit_pkr_m"] is not None
+
+
+def test_a_banks_sovereign_guarantee_is_still_recorded(datasets: dict) -> None:
+    [facility] = [f for f in datasets["debt_and_guarantees"] if f["facility_id"] == "HBFC-GUAR"]
+
+    assert facility["principal_pkr_m"] == 11000.0
+    assert facility["guarantee_limit_pkr_m"] == 11000.0
+
+
+def test_register_lists_every_company_of_the_report_and_the_fund(datasets: dict) -> None:
+    register = {r["soe_id"]: r for r in datasets["soes_master"]}
+
+    assert len(register) == 78
+    assert {sid for sid, r in register.items() if r["in_pswf_schedule_i"]} == {"ogdcl", "ppl", "nbp", "ghpl", "njhpc"}
+
+
+@pytest.mark.parametrize(
+    ("sid", "words"),
+    [("ptcl", "Not an SOE"), ("pair", "Joint Investment Company for reporting purposes only")],
+)
+def test_withheld_rows_keep_the_caveat_about_what_the_company_is(datasets: dict, sid: str, words: str) -> None:
+    row = _financial(datasets, sid, 2025)
+
+    assert row["source_note"].startswith("Figures withheld")
+    assert words in row["source_note"]
+
+
+@pytest.mark.parametrize(("sid", "year"), [("kpt", 2025), ("pidcl", 2025), ("ppib", 2024), ("pak-post", 2025)])
+def test_a_column_of_dashed_flows_is_not_reported_as_zero_support(datasets: dict, sid: str, year: int) -> None:
+    assert not [f for f in datasets["fiscal_flows"] if (f["soe_id"], f["fiscal_year"]) == (sid, year)]
+
+
+def test_debt_larger_than_all_liabilities_is_withheld_from_totals(datasets: dict) -> None:
+    for year in (2025, 2024, 2023):
+        row = _financial(datasets, "pbc", year)
+        assert row["total_debt_pkr_m"] is None
+        assert "Total debt withheld" in row["source_note"]
+
+
+def test_a_row_the_reader_cannot_place_stops_the_extraction() -> None:
+    complete = [("Revenues", {"2025": 5.0}), ("Current Ratio", {"2025": 1.2})]
+    check_rows(complete, {"revenue": r"^Revenue"}, "page 1")
+
+    with pytest.raises(ValueError, match="no row for 'tax'"):
+        check_rows(complete, {"revenue": r"^Revenue", "tax": r"^Tax"}, "page 1")
+    with pytest.raises(ValueError, match="unclaimed"):
+        check_rows([*complete, ("Levy", {"2025": 9.0})], {"revenue": r"^Revenue"}, "page 1")
+
+
+def test_a_figure_the_reports_own_review_contradicts_is_shown_with_both_values(datasets: dict) -> None:
+    row = _financial(datasets, "iesco", 2025)
+
+    assert row["profit_before_tax_pkr_m"] == 4081.0
+    assert "Report disagrees with itself" in row["source_note"]
+    assert "profit before tax about PKR -4,230m (PDF page 346)" in row["source_note"]
+
+
+def test_the_note_is_left_off_where_nothing_differs_or_nothing_is_shown(datasets: dict) -> None:
+    assert "disagrees" not in _financial(datasets, "fesco", 2023)["source_note"]
+    assert "disagrees" not in _financial(datasets, "nbp", 2025)["source_note"]
+    assert "disagrees" not in _financial(datasets, "sepco", 2023)["source_note"]
+
+
+def test_round_placeholder_column_is_withheld(datasets: dict) -> None:
+    row = _financial(datasets, "pqa", 2024)
+
+    assert row["source_note"].startswith("Figures withheld") and row["net_profit_pkr_m"] is None
+    assert not [f for f in datasets["fiscal_flows"] if (f["soe_id"], f["fiscal_year"]) == ("pqa", 2024)]
+
+
+def test_pso_pre_tax_profit_says_which_line_it_is_instead_of_alleging_a_contradiction(datasets: dict) -> None:
+    note = _financial(datasets, "pso", 2025)["source_note"]
+
+    assert "disagrees" not in note
+    assert "before minimum and final taxes" in note and "33,275m" in note

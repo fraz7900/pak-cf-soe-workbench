@@ -176,9 +176,8 @@ export function CommandPalette({
       return allItems.slice(0, 18);
     }
     const tokens = q.split(/\s+/).filter(Boolean);
-    return allItems
-      .filter((item) => tokens.every((tok) => item.searchText.includes(tok)))
-      .slice(0, 24);
+    // Every match is listed: a cut-off list reads as "there is no such company or clause".
+    return allItems.filter((item) => tokens.every((tok) => item.searchText.includes(tok)));
   }, [allItems, query]);
 
   useEffect(() => {

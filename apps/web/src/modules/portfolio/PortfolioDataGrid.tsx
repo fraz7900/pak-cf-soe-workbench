@@ -17,7 +17,7 @@ import type {
   RecordProvenance,
   SoeMaster,
 } from '@cf-workbench/domain-rules';
-import { auditLabel, isWithheld } from '@cf-workbench/domain-rules';
+import { auditLabel, disagreesWithReview, isWithheld } from '@cf-workbench/domain-rules';
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, Printer, Search } from 'lucide-react';
 import {
   formatIfrsRegimeLabel,
@@ -220,6 +220,11 @@ export function PortfolioDataGrid({
                     {item.fin?.audit_opinion && item.fin.audit_opinion !== 'Unqualified' && (
                       <div className="text-[12px] font-medium text-seal-dark" title={item.fin.source_note ?? undefined}>
                         {item.fin.audit_opinion} accounts
+                      </div>
+                    )}
+                    {disagreesWithReview(item.fin) && (
+                      <div className="text-[12px] font-medium text-seal-dark" title={item.fin?.source_note ?? undefined}>
+                        Report gives two figures
                       </div>
                     )}
                     {(item.partYear || isWithheld(item.fin)) && (
@@ -512,7 +517,7 @@ export function PortfolioDataGrid({
             </span>
           )}
           <span className="mr-1 font-mono text-[13px] text-muted">
-            {table.getRowModel().rows.length} entities · FY{activeYear} full-year figures
+            {table.getRowModel().rows.length} entities listed · FY{activeYear} full-year figures where held
           </span>
           <button
             type="button"

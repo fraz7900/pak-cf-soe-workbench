@@ -1,0 +1,593 @@
+{
+ "about": "Places where the written company reviews in the CMU FY2025 report (CMU-AAR-FY25) give a figure that differs from the same report's one-page company table. review_text is quoted; page is the PDF page.",
+ "differences": [
+  {
+   "sid": "nbp",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": 487952.0,
+   "review_text": "Equity: PKR 493B, up from PKR 464B in Dec 2024.",
+   "review_pkr_m": 493000,
+   "review_pdf_page": 129
+  },
+  {
+   "sid": "ztbl",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": 88253.0,
+   "review_text": "Equity (Net Assets): Grew to PKR 89.7b from PKR 83.8b due to retained earnings.",
+   "review_pkr_m": 89700,
+   "review_pdf_page": 139
+  },
+  {
+   "sid": "prcl",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": 22320.0,
+   "review_text": "Stable equity base of Rs 20.7b ensures solvency.",
+   "review_pkr_m": 20700,
+   "review_pdf_page": 171
+  },
+  {
+   "sid": "pqa",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 91000.0,
+   "review_text": "PKR 92.31B → 91.22B (flat YoY)",
+   "review_pkr_m": 92310,
+   "review_pdf_page": 218
+  },
+  {
+   "sid": "pqa",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 56000.0,
+   "review_text": "69.87B → 57.10B (-18%)",
+   "review_pkr_m": 69870,
+   "review_pdf_page": 218
+  },
+  {
+   "sid": "pqa",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 41000.0,
+   "review_text": "41.80B → 35.11B (-16%)",
+   "review_pkr_m": 41800,
+   "review_pdf_page": 219
+  },
+  {
+   "sid": "pqa",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 269465.0,
+   "review_text": "Total assets increased from PKR 275B → 303B (+10%)",
+   "review_pkr_m": 275000,
+   "review_pdf_page": 219
+  },
+  {
+   "sid": "kpt",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 20304.0,
+   "review_text": "PKR 21.51B → 35.31B (+64%)",
+   "review_pkr_m": 21510,
+   "review_pdf_page": 224
+  },
+  {
+   "sid": "kpt",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 247890.0,
+   "review_text": "Grew from PKR 244.54B → 276.46B (+13%)",
+   "review_pkr_m": 244540,
+   "review_pdf_page": 224
+  },
+  {
+   "sid": "kpt",
+   "year": 2024,
+   "field": "total_liabilities_pkr_m",
+   "table_pkr_m": 55431.0,
+   "review_text": "~50.9B → ~47.49B",
+   "review_pkr_m": 50900,
+   "review_pdf_page": 224
+  },
+  {
+   "sid": "pak-railways",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": 405075.0,
+   "review_text": "Equity rose to Rs 379 billion, almost entirely from GoP investment of Rs 382 billion,",
+   "review_pkr_m": 379000,
+   "review_pdf_page": 234
+  },
+  {
+   "sid": "pia",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 244665.0,
+   "review_text": "Revenue (6M 2025): PKR 111.7b (vs PKR 204.1b FY2024).",
+   "review_pkr_m": 204100,
+   "review_pdf_page": 240
+  },
+  {
+   "sid": "pia",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -73594.0,
+   "review_text": "Net Profit: PKR 6.8b in 6 months (vs PKR 26.7b FY2024 with DTA effect of Rs 26b).",
+   "review_pkr_m": 26700,
+   "review_pdf_page": 240
+  },
+  {
+   "sid": "pia",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 389513.0,
+   "review_text": "Assets: PKR 191.5b (vs PKR 187.3b Dec 2024)",
+   "review_pkr_m": 187300,
+   "review_pdf_page": 240
+  },
+  {
+   "sid": "pia",
+   "year": 2024,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -590441.0,
+   "review_text": "Equity: PKR 9.1b positive (vs PKR 3.6b Dec 2024).",
+   "review_pkr_m": 3600,
+   "review_pdf_page": 240
+  },
+  {
+   "sid": "piahcla",
+   "year": 2025,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -48938.0,
+   "review_text": "Net Loss: PKR 47.5 billion (Mar–Dec 2024).",
+   "review_pkr_m": -47500,
+   "review_pdf_page": 244
+  },
+  {
+   "sid": "piahcla",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -664395.0,
+   "review_text": "Equity position stands at -PKR 646.6 billion.",
+   "review_pkr_m": -646600,
+   "review_pdf_page": 244
+  },
+  {
+   "sid": "ntc",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 6306.0,
+   "review_text": "PKR 6.05B → 5.99B (–1%)",
+   "review_pkr_m": 6050,
+   "review_pdf_page": 248
+  },
+  {
+   "sid": "ntc",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 1025.0,
+   "review_text": "905M → 572M (–37%)",
+   "review_pkr_m": 905,
+   "review_pdf_page": 248
+  },
+  {
+   "sid": "ntc",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 1025.0,
+   "review_text": "712M → 293M (–59%)",
+   "review_pkr_m": 712,
+   "review_pdf_page": 248
+  },
+  {
+   "sid": "ntc",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 15593.0,
+   "review_text": "Fell from PKR 15.09B → 14.98B (slight decline).",
+   "review_pkr_m": 15090,
+   "review_pdf_page": 248
+  },
+  {
+   "sid": "ntc",
+   "year": 2024,
+   "field": "total_liabilities_pkr_m",
+   "table_pkr_m": 10371.0,
+   "review_text": "9.91B → 9.50B",
+   "review_pkr_m": 9910,
+   "review_pdf_page": 249
+  },
+  {
+   "sid": "ntdc",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 8049.0,
+   "review_text": "overall net profit to ₨7.68 billion — still higher than the ₨7.03 billion recorded last year.",
+   "review_pkr_m": 7030,
+   "review_pdf_page": 256
+  },
+  {
+   "sid": "cpgcl",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 30968.0,
+   "review_text": "Revenue ↓ to Rs 30,553m (FY24: Rs 29,804m)",
+   "review_pkr_m": 29804,
+   "review_pdf_page": 267
+  },
+  {
+   "sid": "cpgcl",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -17644.0,
+   "review_text": "Net Loss After Tax: Rs (10,314m) vs (16,153m)",
+   "review_pkr_m": -16153,
+   "review_pdf_page": 267
+  },
+  {
+   "sid": "cpgcl",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 156825.0,
+   "review_text": "Total assets ↓ to Rs 131,934m (from Rs 148,401m).",
+   "review_pkr_m": 148401,
+   "review_pdf_page": 267
+  },
+  {
+   "sid": "npgcl",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 38716.0,
+   "review_text": "Revenue surged by around 67%, from ₨34.3 billion to ₨57.3 billion",
+   "review_pkr_m": 34300,
+   "review_pdf_page": 273
+  },
+  {
+   "sid": "npgcl",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -7345.0,
+   "review_text": "the company moved from a pre-tax loss of ₨10.2 billion in FY2024 to a profit of ₨6.1 billion in FY2025",
+   "review_pkr_m": -10200,
+   "review_pdf_page": 273
+  },
+  {
+   "sid": "npgcl",
+   "year": 2025,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 4510.0,
+   "review_text": "After tax, NPGCL reported a profit of ₨4.66 billion compared to a loss of ₨7.88 billion last year",
+   "review_pkr_m": 4660,
+   "review_pdf_page": 273
+  },
+  {
+   "sid": "wapda",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 22208.0,
+   "review_text": "Net Profit for FY2025: 52,271,142 (FY24: 77,546,104)",
+   "review_pkr_m": 77546,
+   "review_pdf_page": 294
+  },
+  {
+   "sid": "lesco",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -4472.0,
+   "review_text": "Loss Before Tax: ₨ 12.72 billion (↓41% YoY from ₨ 21.48 billion)",
+   "review_pkr_m": -12720,
+   "review_pdf_page": 300
+  },
+  {
+   "sid": "lesco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -26380.0,
+   "review_text": "Loss Before Tax: ₨ 12.72 billion (↓41% YoY from ₨ 21.48 billion)",
+   "review_pkr_m": -21480,
+   "review_pdf_page": 300
+  },
+  {
+   "sid": "lesco",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 486758.0,
+   "review_text": "Total Assets: ₨ 555.86 billion (↑9.5% YoY from ₨ 507.54 billion)",
+   "review_pkr_m": 507540,
+   "review_pdf_page": 300
+  },
+  {
+   "sid": "lesco",
+   "year": 2024,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -146952.0,
+   "review_text": "Equity: Negative ₨ 149.44 billion (vs Negative ₨ 197.92 billion last year)",
+   "review_pkr_m": -197920,
+   "review_pdf_page": 300
+  },
+  {
+   "sid": "sepco",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 101179.0,
+   "review_text": "Total income stood at Rs 94.9 bn against Rs 102.4 bn in FY2024, a 7% drop.",
+   "review_pkr_m": 102400,
+   "review_pdf_page": 305
+  },
+  {
+   "sid": "sepco",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -25276.0,
+   "review_text": "Loss before tax improved to Rs 17.5 bn (vs Rs 40.7 bn).",
+   "review_pkr_m": -17500,
+   "review_pdf_page": 306
+  },
+  {
+   "sid": "sepco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -36955.0,
+   "review_text": "Loss before tax improved to Rs 17.5 bn (vs Rs 40.7 bn).",
+   "review_pkr_m": -40700,
+   "review_pdf_page": 306
+  },
+  {
+   "sid": "sepco",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -37096.0,
+   "review_text": "Net loss narrowed to Rs 25.3 bn (vs Rs 42.6 bn)",
+   "review_pkr_m": -42600,
+   "review_pdf_page": 306
+  },
+  {
+   "sid": "sepco",
+   "year": 2024,
+   "field": "total_assets_pkr_m",
+   "table_pkr_m": 210314.0,
+   "review_text": "Total assets increased to Rs 185.1 bn (from Rs 166.9 bn)",
+   "review_pkr_m": 166900,
+   "review_pdf_page": 306
+  },
+  {
+   "sid": "hesco",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 163581.0,
+   "review_text": "Total revenue reached Rs 190.54 bn versus Rs 181.47 bn in FY2024, up 5%.",
+   "review_pkr_m": 181470,
+   "review_pdf_page": 310
+  },
+  {
+   "sid": "hesco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -21141.0,
+   "review_text": "Loss before tax rose to Rs 11.83 bn (vs Rs 3.25 bn).",
+   "review_pkr_m": -3250,
+   "review_pdf_page": 310
+  },
+  {
+   "sid": "hesco",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -22192.0,
+   "review_text": "Net loss after tax stood at Rs 12.91 bn (vs Rs 4.31 bn), nearly tripled year-on-year.",
+   "review_pkr_m": -4310,
+   "review_pdf_page": 310
+  },
+  {
+   "sid": "pesco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -84694.0,
+   "review_text": "Loss Before Tax: ₨ 92.65 billion (vs ₨ 87.54 billion)",
+   "review_pkr_m": -87540,
+   "review_pdf_page": 315
+  },
+  {
+   "sid": "gepco",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 18666.0,
+   "review_text": "Profit Before Tax: ₨ 14.07 billion vs a loss of ₨ 12.87 billion last year",
+   "review_pkr_m": 14070,
+   "review_pdf_page": 333
+  },
+  {
+   "sid": "gepco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -7568.0,
+   "review_text": "Profit Before Tax: ₨ 14.07 billion vs a loss of ₨ 12.87 billion last year",
+   "review_pkr_m": -12870,
+   "review_pdf_page": 333
+  },
+  {
+   "sid": "gepco",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -8583.0,
+   "review_text": "Profit After Tax: ₨ 13.66 billion vs a loss of ₨ 10.57 billion in FY2024",
+   "review_pkr_m": -10570,
+   "review_pdf_page": 333
+  },
+  {
+   "sid": "gepco",
+   "year": 2024,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -14667.0,
+   "review_text": "Equity: ₨ –14.39 billion, a major improvement from –₨ 36.82 billion in FY2024.",
+   "review_pkr_m": -36820,
+   "review_pdf_page": 335
+  },
+  {
+   "sid": "iesco",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 4081.0,
+   "review_text": "Loss before Taxation: ₨ 4.23 billion (vs ₨ 3.27 billion).",
+   "review_pkr_m": -4230,
+   "review_pdf_page": 346
+  },
+  {
+   "sid": "iesco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": -2662.0,
+   "review_text": "Loss before Taxation: ₨ 4.23 billion (vs ₨ 3.27 billion).",
+   "review_pkr_m": -3270,
+   "review_pdf_page": 346
+  },
+  {
+   "sid": "fesco",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 20729.0,
+   "review_text": "Profit Before Tax: ₨ 9.92 billion (vs ₨ 0.7 billion)",
+   "review_pkr_m": 9920,
+   "review_pdf_page": 352
+  },
+  {
+   "sid": "fesco",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 6379.0,
+   "review_text": "Profit Before Tax: ₨ 9.92 billion (vs ₨ 0.7 billion)",
+   "review_pkr_m": 700,
+   "review_pdf_page": 352
+  },
+  {
+   "sid": "qesco",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": -120452.0,
+   "review_text": "Net Loss after Tax: ₨112.74B (vs ₨110.51B).",
+   "review_pkr_m": -110510,
+   "review_pdf_page": 359
+  },
+  {
+   "sid": "qesco",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -480901.0,
+   "review_text": "Equity: Deeply negative at ₨(795.1B) due to cumulative losses",
+   "review_pkr_m": -795100,
+   "review_pdf_page": 359
+  },
+  {
+   "sid": "tcp",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 4412.0,
+   "review_text": "Profit Before Tax: ₨ 2.38 billion (↓45% YoY from ₨ 4.35 billion).",
+   "review_pkr_m": 4350,
+   "review_pdf_page": 385
+  }
+ ],
+ "set_aside": [
+  {
+   "sid": "sngpl",
+   "year": 2024,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 1233544.0,
+   "review_text": "PKR 1.53T → PKR 1.41T (-8%).",
+   "review_pkr_m": 1530000,
+   "review_pdf_page": 202,
+   "reason": "The table column covers nine months; the row note already says so."
+  },
+  {
+   "sid": "sngpl",
+   "year": 2024,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 19012.0,
+   "review_text": "Profit before income tax stable: 21.8B → 24.4B.",
+   "review_pkr_m": 21800,
+   "review_pdf_page": 203,
+   "reason": "The table column covers nine months; the row note already says so."
+  },
+  {
+   "sid": "sngpl",
+   "year": 2024,
+   "field": "net_profit_pkr_m",
+   "table_pkr_m": 10724.0,
+   "review_text": "Net profit increased: 18.97B → 14.59B?",
+   "review_pkr_m": 18970,
+   "review_pdf_page": 203,
+   "reason": "The table column covers nine months; the row note already says so."
+  },
+  {
+   "sid": "ssgc",
+   "year": 2024,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": 182.0,
+   "review_text": "Equity: ₨ 16.72 billion (↑85% YoY from ₨ 9.05 billion)",
+   "review_pkr_m": 9050,
+   "review_pdf_page": 208,
+   "reason": "The review does not say which date its comparative is for."
+  },
+  {
+   "sid": "pqa",
+   "year": 2025,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 81226.0,
+   "review_text": "PKR 92.31B → 91.22B (flat YoY)",
+   "review_pkr_m": 91220,
+   "review_pdf_page": 218,
+   "reason": "The review states \"total revenue\", which may be a wider measure."
+  },
+  {
+   "sid": "ntdc",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 13329.0,
+   "review_text": "Profit before tax increased substantially to ₨15.1 billion from ₨11.8 billion",
+   "review_pkr_m": 15100,
+   "review_pdf_page": 256,
+   "reason": "The review figure is before the loss from discontinued operations."
+  },
+  {
+   "sid": "sepco",
+   "year": 2025,
+   "field": "total_equity_pkr_m",
+   "table_pkr_m": -321563.0,
+   "review_text": "Negative equity deepened to Rs 499.6 bn, reflecting cumulative losses.",
+   "review_pkr_m": -499600,
+   "review_pdf_page": 306,
+   "reason": "The review appears to exclude share deposits of PKR 178.1 billion."
+  },
+  {
+   "sid": "cppa",
+   "year": 2025,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 349.0,
+   "review_text": "Income fell sharply to Rs 1.79 billion (FY2024: Rs 2.96 billion)",
+   "review_pkr_m": 1790,
+   "review_pdf_page": 364,
+   "reason": "The review states \"income\", which includes what the table puts in other income."
+  },
+  {
+   "sid": "tcp",
+   "year": 2025,
+   "field": "revenue_pkr_m",
+   "table_pkr_m": 0.0,
+   "review_text": "Service Charges / Commission Income: ₨ 8.70 million (↓98% YoY from ₨ 481.35 million).",
+   "review_pkr_m": 8.7,
+   "review_pdf_page": 385,
+   "reason": "The review states commission income for nine months."
+  },
+  {
+   "sid": "pso",
+   "year": 2025,
+   "field": "profit_before_tax_pkr_m",
+   "table_pkr_m": 46865.0,
+   "review_text": "Profit Before Tax: PKR 33.2 billion (↓9% YoY).",
+   "review_pkr_m": 33200,
+   "review_pdf_page": 179,
+   "reason": "Settled from PSO's annual report FY2026, PDF page 245: the table shows consolidated profit before minimum and final taxes, the review shows it after them. Both are printed there."
+  }
+ ]
+}

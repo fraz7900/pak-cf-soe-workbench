@@ -37,6 +37,14 @@ PAGES_FY2024 = {
     "ssgc": 376, "nha": 418, "pak-railways": 413, "piahcla": 416, "pnsc": 417,
     "tcp": 447, "passco": 449, "usc": 448, "psm": 428, "pak-post": 411, "nbp": 354,
     "ztbl": 353,
+    "cppa": 402, "exim": 367, "fesco": 383, "fwbl": 355, "gpa": 420, "ghcl": 404, "jpcl":
+    393, "cpgcl": 394, "npgcl": 395, "ghpl": 373, "gepco": 390, "hbfc": 356, "kpt": 412,
+    "mepco": 391, "ncl": 439, "nespak": 431, "nfc": 446, "nicl": 365, "nppmcl": 400, "nspc":
+    432, "ntc": 410, "ntdc": 397, "njhpc": 401, "oecl": 454, "parco": 379, "pbic": 362,
+    "pcic": 357, "pair": 358, "pkic": 361, "plhc": 359, "poic": 360, "pbc": 453, "pec": 442,
+    "pidc": 440, "pidcl": 422, "pmdc": 434, "prcl": 366, "pral": 456, "ptcl": 409, "ptvc":
+    455, "ptdc": 457, "pqa": 419, "plicl": 368, "ppmc": 398, "ppib": 405, "redamco": 421,
+    "sml": 429, "spiaicl": 363, "slic": 364, "tesco": 386,
 }
 PAGES_FY2023 = {
     "qesco": 161, "pesco": 163, "sepco": 168, "hesco": 160, "lesco": 164, "iesco": 165,
@@ -44,6 +52,14 @@ PAGES_FY2023 = {
     "ssgc": 155, "nha": 132, "pak-railways": 130, "piahcla": 134, "pnsc": 127,
     "tcp": 184, "passco": 186, "usc": 185, "psm": 143, "pak-post": 136, "nbp": 111,
     "ztbl": 108,
+    "cppa": 176, "exim": 121, "fesco": 159, "fwbl": 112, "gpa": 129, "ghcl": 195, "jpcl":
+    169, "cpgcl": 170, "npgcl": 171, "ghpl": 151, "gepco": 166, "hbfc": 113, "kpt": 126,
+    "mepco": 167, "ncl": 181, "nespak": 147, "nfc": 187, "nicl": 124, "nppmcl": 173, "nspc":
+    149, "ntc": 135, "ntdc": 175, "oecl": 190, "parco": 157, "pbic": 119, "pcic": 114,
+    "pair": 115, "pkic": 118, "plhc": 116, "poic": 117, "pbc": 188, "pec": 182, "pidc": 179,
+    "pidcl": 133, "pia": 134, "pmdc": 145, "prcl": 125, "pral": 191, "ptcl": 137, "ptvc":
+    189, "ptdc": 193, "pqa": 128, "ppib": 194, "sml": 144, "spiaicl": 120, "slic": 123,
+    "tesco": 162,
 }
 
 # Gap between a year header's right edge and its column's right-aligned figures.
@@ -59,7 +75,7 @@ GOVERNMENT_LABELS_FY2024 = {
     "loans_outstanding": r"^(GoP |Total )?Loans? Outstanding",
     "guarantees_outstanding": r"^(GoP )?Guarantees?", "other_tax": r"^Other Tax",
     "tax_revenue": r"^Tax Revenue", "dividend": r"^Dividend", "markup_accrued": r"^Mark ?up",
-    "total_inflow": r"^Total Inflow", "net_flows": r"^Net Flows",
+    "total_inflow": r"^Total Inflow", "net_flows": r"^(Net )?Flows",
     "cdl": r"^Cash Development", "foreign_relent": r"^Foreign Relent",
     "bank_loan": r"^Bank Loan", "accrued_interest": r"^Accrued Interest",
     "other_loan": r"^Other Loan", "pension": r"^Pension",
@@ -154,7 +170,7 @@ def check_unclaimed(table: list[Row], patterns: list[str], problems: list[str], 
 
 def read_statement(sid: str, table: list[Row], problems: list[str], where: str) -> tuple[dict, dict]:
     bank = sid in BANK_IDS
-    labels = BANK_LABELS if bank else STATEMENT_LABELS
+    labels = BANK_LABELS if bank else {**STATEMENT_LABELS, "profit_before_tax": r"^(Profit )?before"}
     found = match_rows(table, {**labels, "operating_profit": r"^Operating Profit"})
     statement = {key: (rows or [{}])[0] for key, rows in found.items()}
     if bank:
@@ -608,7 +624,7 @@ def main() -> None:
     restatements = [
         *(d for sid, r in sheets.items() for d in against_fy2025(sid, r, later[sid])),
         *macro_differences(),
-        *(d for sid, r in sheets.items() for d in against_fy2023(sid, r, earlier[sid])),
+        *(d for sid, r in sheets.items() if sid in earlier for d in against_fy2023(sid, r, earlier[sid])),
     ]
     payload = {
         "documents": DOCUMENTS,

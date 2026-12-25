@@ -175,10 +175,10 @@ def test_public_dataset_is_valid() -> None:
     data_dir = Path(DEFAULT_DATA_DIR)
     ok, errors, counts = validate_dataset_dir(data_dir)
     assert ok, f"Public dataset invalid: {errors}"
-    assert counts["soes_master"] == 25
-    assert counts["financials_annual"] == 75
-    assert counts["fiscal_flows"] == 61
-    assert counts["debt_and_guarantees"] == 36
+    assert counts["soes_master"] == 78  # the 77 companies of the CMU FY2025 report, and the Fund
+    assert counts["financials_annual"] == 232
+    assert counts["fiscal_flows"] == 154
+    assert counts["debt_and_guarantees"] == 76
     assert counts["governance_compliance"] == 0
     assert counts["macro_frdla_params"] == 4
     assert counts["statutory_corpus"] == 69

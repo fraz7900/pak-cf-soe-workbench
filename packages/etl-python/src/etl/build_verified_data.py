@@ -16,21 +16,27 @@ from pathlib import Path
 
 from etl import merge_accounts, merge_reports
 from etl.audit_labels import labelled
+from etl.extract_cmu_onepagers import BANK_IDS as BANKS
 from etl import verified_reference as ref
 from etl.statute_texts import statute_texts
 
 ROOT = Path(__file__).resolve().parents[2]
 ONEPAGERS = ROOT / "sources" / "cmu_fy2025_onepagers.json"
 LEGAL = ROOT / "sources" / "verified" / "legal_clauses.json"
+REVIEW_DIFFERENCES = ROOT / "sources" / "verified" / "review_differences.json"
 DATA_DIR = ROOT.parents[1] / "apps" / "web" / "public" / "data"
 
 AAR = "CMU-AAR-FY25"
 VERIFIED = "verified_public"
 YEARS = (2025, 2024, 2023)
 SUPPORT_YEARS = (2025, 2024)
-BANKS = {"nbp", "ztbl"}
 BALANCE_DATE = "2025-06-30"
 TOTALS_TOLERANCE_PKR_M = 2.0
+# The lines that are money moving in a year; the rest of the government column is balances.
+FLOW_LINES = (
+    "subsidies", "grants", "equity_injection", "loans_in_year",
+    "other_tax", "tax_revenue", "dividend", "markup_accrued",
+)
 # Enterprises whose debt balances are struck at a date other than 30 June 2025.
 BALANCE_DATE_OVERRIDES = {
     "passco": "2025-03-31", "piahcla": "2024-12-31", "ssgc": "2025-03-31", "usc": "2024-12-31",
@@ -191,9 +197,39 @@ def without_unreliable(record: dict) -> dict:
     if not reason:
         return record
     opinions = [s for s in record["source_note"].split(". ") if "opinion" in s]
-    note = " ".join([reason, *(f"{s.rstrip('.')}." for s in opinions)])
+    caveat = [ref.ENTITY_NOTES[record["soe_id"]]] if record["soe_id"] in ref.KEPT_WHEN_WITHHELD else []
+    note = " ".join([reason, *(f"{s.rstrip('.')}." for s in opinions), *caveat])
     amounts = dict.fromkeys(key for key in record if key.endswith(("_pkr_m", "_pkr_b")))
     return {**record, **amounts, "audit_status": None, "field_sources": {}, "source_note": note}
+
+
+def without_doubted_debt(record: dict) -> dict:
+    """Runs after the older reports are merged, which add FY2023 debt of their own."""
+    if record["soe_id"] not in ref.DEBT_WITHHELD:
+        return record
+    cited = {k: v for k, v in record["field_sources"].items() if k != "total_debt_pkr_m"}
+    return {**record, "total_debt_pkr_m": None, "field_sources": cited}
+
+
+def with_review_differences(record: dict, differences: list[dict]) -> dict:
+    """Say where the report's written review gives another figure than the table value shown."""
+    ours = [
+        d for d in differences
+        if (d["sid"], d["year"]) == (record["soe_id"], record["fiscal_year"])
+        and record.get(d["field"]) is not None and record["source_doc_id"] == AAR
+    ]
+    if not ours:
+        return record
+    listed = "; ".join(
+        f"{d['field'].removesuffix('_pkr_m').replace('_', ' ')} about PKR {d['review_pkr_m']:,.0f}m "
+        f"(PDF page {d['review_pdf_page']})"
+        for d in ours
+    )
+    note = (
+        f"{record['source_note']} {ref.DISAGREES}: its own review of this company gives {listed}. "
+        "The figures shown are those of the company table; check the company's accounts before relying on them."
+    )
+    return {**record, "source_note": note}
 
 
 def reliable(record: dict) -> bool:
@@ -219,7 +255,7 @@ def check_totals(sid: str, government: dict, year: int) -> None:
 
 def flow_record(sid: str, page: dict, year: int) -> dict | None:
     government = page["government"]
-    if not block_reported(government, year):
+    if not block_reported({k: v for k, v in government.items() if k in FLOW_LINES}, year):
         return None
     check_totals(sid, government, year)
 
@@ -268,7 +304,7 @@ def debt_records(sid: str, page: dict) -> list[dict]:
         if (sid, 2025) in ref.UNRELIABLE and instrument != "Sovereign_Guarantee":
             continue
         amount = cell(government, key, 2025)
-        if not amount or (sid in BANKS and instrument != "Other_Loan"):
+        if not amount or (sid in BANKS and instrument not in ("Other_Loan", "Sovereign_Guarantee")):
             continue
         record = facility(sid, page, code, instrument, amount, note)
         if period_for(sid, 2025) != "FY":
@@ -357,8 +393,10 @@ def statements(pages: dict) -> list[dict]:
     ]
     older = merge_reports.load()["fy2024_report"]
     filled = [merge_reports.with_balances(r, older, pages) for r in merge_accounts.merge_financials(cmu)]
-    shown = [without_unreliable(year_noted(with_audit_label(r, older))) for r in filled]
-    return sorted(shown, key=lambda r: (list(ref.NAMES).index(r["soe_id"]), r["fiscal_year"]))
+    shown = [without_doubted_debt(without_unreliable(year_noted(with_audit_label(r, older)))) for r in filled]
+    differences = json.loads(REVIEW_DIFFERENCES.read_text(encoding="utf-8"))["differences"]
+    checked = [with_review_differences(r, differences) for r in shown]
+    return sorted(checked, key=lambda r: (list(ref.NAMES).index(r["soe_id"]), r["fiscal_year"]))
 
 
 def build() -> dict[str, list[dict]]:
