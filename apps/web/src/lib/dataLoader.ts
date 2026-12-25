@@ -10,6 +10,7 @@ import {
   type ProvenanceManifest,
   type WorkbenchDataset,
 } from '@cf-workbench/domain-rules';
+import { requestData } from './publicData';
 
 export interface PublicBaselineBundle {
   readonly dataset: WorkbenchDataset;
@@ -39,7 +40,7 @@ async function fetchAndParseJson<T>(
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const url = `${normalizedBase}data/${filename}`;
 
-  const response = await fetch(url, { cache: 'no-cache' });
+  const response = await requestData(url, { cache: 'no-cache' });
   if (!response.ok) {
     throw new Error(`Failed to load public baseline file "${filename}" (HTTP ${response.status}).`);
   }

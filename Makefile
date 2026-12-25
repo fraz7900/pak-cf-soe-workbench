@@ -1,4 +1,4 @@
-.PHONY: install check-schema-parity test-python test-domain test-web typecheck build-static check-gh-pages-budget verify-all
+.PHONY: offline intranet install check-schema-parity test-python test-domain test-web typecheck build-static check-gh-pages-budget verify-all
 
 VITE_BASE_PATH ?= /pak-cf-soe-workbench/
 MAX_DIST_MB ?= 100
@@ -27,6 +27,14 @@ typecheck:
 build-static:
 	VITE_BASE_PATH=$(VITE_BASE_PATH) pnpm --filter web build
 
+offline:
+	pnpm --filter web build:offline
+
+# Same site with relative addresses, for any folder on an intranet server.
+intranet:
+	VITE_BASE_PATH=./ pnpm --filter web build --outDir dist-intranet
+	python3 -c "import shutil; shutil.make_archive('apps/web/cf-workbench-intranet', 'zip', 'apps/web/dist-intranet')"
+
 check-gh-pages-budget:
 	@if [ ! -d "apps/web/dist" ]; then \
 		echo "ERROR: apps/web/dist does not exist. Run 'make build-static' first."; \
@@ -48,5 +56,5 @@ check-gh-pages-budget:
 		exit 1; \
 	fi
 
-verify-all: check-schema-parity test-python test-domain test-web typecheck build-static check-gh-pages-budget
+verify-all: check-schema-parity test-python test-domain test-web typecheck build-static check-gh-pages-budget offline
 	@echo "All verification checks passed."

@@ -43,10 +43,12 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const openVault = async () => {
+const openVault = async (classification = 'Normal') => {
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: /Private Local Vault/i }));
+  if (classification) type(/Security classification/, classification);
 };
+const enter = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
@@ -239,5 +241,132 @@ describe('what the vault says about encryption', () => {
     await openVault();
 
     expect(screen.getByText(/Saved in this browser without encryption/)).toBeInTheDocument();
+  });
+});
+
+describe('the handling warning', () => {
+  const textBox = () => screen.getByLabelText(/Text of the document/);
+  const fileInput = () => document.querySelector<HTMLInputElement>('input[type="file"]')!;
+
+  it('takes nothing until a classification is chosen', async () => {
+    await openVault('');
+
+    expect(textBox()).toBeDisabled();
+    expect(fileInput()).toBeDisabled();
+  });
+
+  it.each(['Confidential', 'Secret', 'Top Secret'])('refuses %s material', async (classification) => {
+    await openVault(classification);
+    fireEvent.click(screen.getByRole('button', { name: 'Add document' }));
+
+    expect(textBox()).toBeDisabled();
+    expect(screen.getByText(`${classification} material cannot be added to this tool.`)).toBeInTheDocument();
+    expect(saveInternalCircular).not.toHaveBeenCalled();
+  });
+
+  it('drops text already entered when the document turns out to be classified', async () => {
+    await openVault();
+    type(/Text of the document/, 'Invented text.');
+    type(/Security classification/, 'Secret');
+
+    expect(textBox()).toHaveValue('');
+  });
+
+  it('points out a marking in a text called Normal', async () => {
+    await openVault();
+    type(/Text of the document/, 'CONFIDENTIAL\nInvented text.');
+
+    expect(screen.getByText(/carries the word CONFIDENTIAL/)).toBeInTheDocument();
+  });
+});
+
+describe('a classification changed while a file is being read', () => {
+  const slow = (name: string, text: string) => {
+    let finish = () => {};
+    const file = new File([text], name, { type: 'text/plain' });
+    const ready = new Promise<string>((resolve) => {
+      finish = () => resolve(text);
+    });
+    Object.defineProperty(file, 'text', { value: () => ready });
+    return { file, finish: async () => { finish(); await ready; } };
+  };
+
+  it('leaves no statement behind', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /Statement Audit/i }));
+    type(/Security classification/, 'Normal');
+    const { file, finish } = slow('invented.csv', 'soe_id,fiscal_year\npesco,2025');
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
+    type(/Security classification/, 'Secret');
+    await finish();
+
+    expect(screen.queryByText(/Parsed Figures/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert', { name: /statement/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Parsed invented.csv|Failed to parse/)).not.toBeInTheDocument();
+  });
+
+  it('keeps neither text nor the file’s name in the document form', async () => {
+    await openVault();
+    const file = new File(['Invented text.'], 'invented-merger-of-zebra.txt', { type: 'text/plain' });
+    fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });
+    await waitFor(() => expect(screen.getByLabelText(/^Title/)).toHaveValue('invented merger of zebra'));
+    type(/Security classification/, 'Secret');
+
+    expect(screen.getByLabelText(/^Title/)).toHaveValue('');
+    expect(screen.getByLabelText(/Text of the document/)).toHaveValue('');
+    expect(screen.queryByText(/invented-merger-of-zebra/)).not.toBeInTheDocument();
+  });
+});
+
+describe('the e-Office exports', () => {
+  it('carry the age of an offline copy', async () => {
+    const meta = document.createElement('meta');
+    meta.name = 'offline-built';
+    meta.content = '2000-01-02';
+    document.head.appendChild(meta);
+    try {
+      render(<App />);
+      const preview = await screen.findByLabelText<HTMLTextAreaElement>('e-Office note preview');
+
+      expect(preview.value).toContain('offline copy made on 2000-01-02');
+    } finally {
+      meta.remove();
+    }
+  });
+
+  const preview = () => screen.getByLabelText<HTMLTextAreaElement>('e-Office note preview').value;
+
+  it('builds the note from what was typed, numbered from the officer’s paragraph', async () => {
+    render(<App />);
+    enter(await screen.findByLabelText(/Case facts/), 'Invented facts about PESCO.');
+    type(/First paragraph number/, '12');
+
+    expect(preview()).toContain('Invented facts about PESCO.');
+    expect(preview()).toMatch(/^12\. This note concerns/m);
+    expect(preview()).toContain('Not checked:');
+  });
+
+  it('prints the draft alone, with no official heading', async () => {
+    const print = vi.fn();
+    vi.stubGlobal('print', print);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Plain draft (print or PDF)' }));
+
+    await waitFor(() => expect(print).toHaveBeenCalled());
+    const copy = document.querySelector('.print-plain')!;
+    expect(copy.textContent).toContain('DRAFT — NOT ISSUED');
+    expect(copy.textContent).not.toContain('GOVERNMENT OF PAKISTAN');
+    expect(document.body).toHaveClass('printing-plain');
+
+    fireEvent(window, new Event('afterprint'));
+    await waitFor(() => expect(document.querySelector('.print-plain')).toBeNull());
+    expect(document.body).not.toHaveClass('printing-plain');
+  });
+
+  it('says so when copying is not allowed', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Copy e-Office note' }));
+
+    expect(await screen.findByText(/Copy failed/)).toBeInTheDocument();
   });
 });

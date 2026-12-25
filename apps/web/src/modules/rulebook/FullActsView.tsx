@@ -10,6 +10,7 @@ import {
   type StatuteAct,
   type StatuteEntry,
 } from '@cf-workbench/domain-rules';
+import { requestData } from '../../lib/publicData';
 
 type Load =
   | { readonly state: 'loading' }
@@ -21,7 +22,7 @@ function useStatuteTexts(): Load {
   useEffect(() => {
     let live = true;
     const url = `${import.meta.env.BASE_URL || '/'}data/statute_texts.json`;
-    fetch(url)
+    requestData(url)
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();

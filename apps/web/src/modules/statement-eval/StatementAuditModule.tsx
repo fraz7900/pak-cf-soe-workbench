@@ -16,6 +16,7 @@ import {
   parseUploadedStatementCsv,
   SAMPLE_UPLOAD_STATEMENT_CSV,
 } from '../../lib/docParsers';
+import { ClassificationSelect, type Classification } from '../../components/HandlingWarning';
 import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
 import { buildRatioRows, ratioExportTable } from './ratioRows';
 import { blankStatement, unregisteredEntity } from './statementDraft';
@@ -63,6 +64,9 @@ export function StatementAuditModule({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [extractedPdfNote, setExtractedPdfNote] = useState<string | null>(null);
+  const [classification, setClassification] = useState<Classification>('');
+  /** A later file, or a refused classification, cancels a read still under way. */
+  const latest = useRef(0);
 
   const handleLoadSample = () => {
     setErrorMessage(null);
@@ -76,8 +80,21 @@ export function StatementAuditModule({
     }
   };
 
+  const changeClassification = (next: Classification) => {
+    setClassification(next);
+    if (next === 'Normal' || next === '') return;
+    latest.current += 1;
+    setErrorMessage(null);
+    setStatement(null);
+    setStatusMessage(null);
+    setExtractedPdfNote(null);
+  };
+
   const handleFileChange = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || classification !== 'Normal') return;
+    // Asked again for the next file.
+    setClassification('');
+    const turn = ++latest.current;
     setErrorMessage(null);
     setStatusMessage(null);
     setExtractedPdfNote(null);
@@ -86,6 +103,7 @@ export function StatementAuditModule({
     try {
       if (lower.endsWith('.csv')) {
         const text = await file.text();
+        if (turn !== latest.current) return;
         const parsed = parseUploadedStatementCsv(text, selectedSoeId);
         if (parsed.financial) {
           setSelectedSoeId(parsed.financial.soe_id);
@@ -96,6 +114,7 @@ export function StatementAuditModule({
         }
       } else if (lower.endsWith('.xlsx')) {
         const buffer = await file.arrayBuffer();
+        if (turn !== latest.current) return;
         const res = parseSpreadsheetOverlay(buffer, file.name, 'financials_annual');
         if (res.validRows.length > 0 && res.validRows[0]) {
           setSelectedSoeId(res.validRows[0].soe_id);
@@ -110,6 +129,7 @@ export function StatementAuditModule({
         }
       } else if (lower.endsWith('.pdf')) {
         const extracted = await extractDocumentText(file);
+        if (turn !== latest.current) return;
         setExtractedPdfNote(
           extracted.isLikelyScanned
             ? extracted.warning
@@ -120,6 +140,7 @@ export function StatementAuditModule({
         setErrorMessage('Please upload a .csv, .xlsx, or .pdf financial statement.');
       }
     } catch (err) {
+      if (turn !== latest.current) return;
       setErrorMessage(err instanceof Error ? err.message : String(err));
     }
   };
@@ -219,13 +240,19 @@ export function StatementAuditModule({
               ref={fileInputRef}
               type="file"
               accept=".csv,.xlsx,.pdf"
-              onChange={(e) => void handleFileChange(e.target.files?.[0])}
+              onChange={(e) => {
+                void handleFileChange(e.target.files?.[0]);
+                // The same file can be chosen again.
+                e.target.value = '';
+              }}
               className="hidden"
             />
+            <ClassificationSelect value={classification} onChange={changeClassification} />
             <button
               type="button"
+              disabled={classification !== 'Normal'}
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-[12px] font-medium text-[#0F172A] hover:border-[#065F46]"
+              className="mt-1 disabled:opacity-50 flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-[12px] font-medium text-[#0F172A] hover:border-[#065F46]"
             >
               <Upload className="h-4 w-4 text-[#065F46]" />
               Drop or select statement (.csv, .xlsx, .pdf)

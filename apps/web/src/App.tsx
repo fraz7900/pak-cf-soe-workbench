@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   latestFinancialYear,
   mergeWorkbenchData,
-  parseAmountPkrB,
   runAnalystMission,
   selectDefaultFrdlaMacro,
   type AnalystMissionRequest,
@@ -13,6 +12,7 @@ import {
 } from '@cf-workbench/domain-rules';
 import { AlertCircle } from 'lucide-react';
 import { loadPublicBaseline } from './lib/dataLoader';
+import { OfflineNote, offlineDataNotes } from './components/OfflineNote';
 import { loadVaultOverlay } from './lib/vaultDb';
 import { LeftNavRail } from './components/LeftNavRail';
 import { TopKpiStrip } from './components/TopKpiStrip';
@@ -30,7 +30,7 @@ import {
   type NavRouteId,
 } from './types/workbench';
 import { EMPTY_CASE, type CaseDraft } from './modules/analyst/CaseForm';
-import { applyMissionPatch } from './modules/analyst/missionState';
+import { applyMissionPatch, caseDetailsFrom } from './modules/analyst/missionState';
 
 const DEFAULT_INSPECTOR_WIDTH = 460;
 
@@ -172,24 +172,11 @@ export function App() {
 
   const analystResult = useMemo(() => {
     if (!merged) return null;
-    const typed = caseDraft.amount.trim();
-    const amount = parseAmountPkrB(typed);
     return runAnalystMission(
       {
         ...mission,
-        caseDetails: mission.soeId
-          ? {
-              soeId: mission.soeId,
-              reference: caseDraft.reference,
-              facts: caseDraft.facts,
-              question: caseDraft.question,
-              ...(amount
-                ? { amountPkrB: amount, riskWeightPct: caseDraft.riskWeightPct }
-                : typed
-                  ? { unreadAmount: typed }
-                  : {}),
-            }
-          : undefined,
+        caseDetails: caseDetailsFrom(mission.soeId, caseDraft),
+        dataNotes: offlineDataNotes(),
         fiscalYear: yearSelection ?? undefined,
         macroFiscalYear: yearSelection ?? undefined,
       },
@@ -366,6 +353,7 @@ export function App() {
 
       {/* Zone 2: Center Quantitative Canvas */}
       <div className="no-print flex min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC]">
+        <OfflineNote />
         <TopKpiStrip
           dataset={merged.dataset}
           activeDesk={activeDesk}

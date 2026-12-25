@@ -13,6 +13,7 @@ export { reservedAgendaItems } from './soeActGates.js';
 export { PSWF_SOE_ID } from './gates.js';
 export * from './search.js';
 export * from './analyst.js';
+export * from './officeNote.js';
 export { findFlow, latestFinancialYear, scopeToDesk, selectYearFlows, type DeskScope } from './analystData.js';
 export { fiscalYearOf, frdlaReading } from './fiscalGates.js';
 export * from './statuteTexts.js';

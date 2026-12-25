@@ -10,6 +10,7 @@ import {
 } from '@cf-workbench/domain-rules';
 import { Upload } from 'lucide-react';
 import { extractDocumentText } from '../../lib/docParsers';
+import { ClassificationSelect, MarkingWarning, type Classification } from '../../components/HandlingWarning';
 
 export interface Feedback {
   readonly type: 'ok' | 'err' | 'warn';
@@ -93,13 +94,25 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
   const [desks, setDesks] = useState<readonly CfDesk[]>(ALL_DESKS);
   const [sensitivity, setSensitivity] = useState<SensitivityLevel>('Restricted');
   const [fields, setFields] = useState(EMPTY);
+  /** Asked for each document; nothing is read until it is Normal. */
+  const [classification, setClassification] = useState<Classification>('');
+  const cleared = classification === 'Normal';
   /** Only the last file chosen may fill the form, however long an earlier one takes. */
   const latest = useRef(0);
   const set = (patch: Partial<Fields>) => setFields((prev) => ({ ...prev, ...patch }));
   const filled = HEADER_FIELDS.filter((key) => fields.auto[key] !== undefined && fields[key] === fields.auto[key]);
 
+  const changeClassification = (next: Classification) => {
+    setClassification(next);
+    if (next === 'Normal' || next === '') return;
+    // Refused: drop anything already read, including a file still being read.
+    latest.current += 1;
+    setFields(EMPTY);
+    onFeedback(null);
+  };
+
   const handleUpload = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || !cleared) return;
     const turn = ++latest.current;
     onFeedback(null);
     // Nothing from the previous file may be saved under this one's name.
@@ -135,6 +148,10 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!cleared) {
+      onFeedback({ type: 'err', msg: 'Choose the security classification. Only Normal or public material can be added.' });
+      return;
+    }
     if (!fields.reference.trim() || !fields.title.trim() || !fields.date || !fields.body.trim()) {
       onFeedback({ type: 'err', msg: 'Reference, title, date of document and text are all required.' });
       return;
@@ -166,6 +183,7 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
       setCompany('');
       setDesks(ALL_DESKS);
       setSensitivity('Restricted');
+      setClassification('');
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       onFeedback({ type: 'err', msg: `The document was not saved: ${detail}` });
@@ -182,11 +200,17 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
           <input
             type="file"
             accept=".pdf,.docx,.txt,.md"
-            onChange={(e) => void handleUpload(e.target.files?.[0])}
+            disabled={!cleared}
+            onChange={(e) => {
+              void handleUpload(e.target.files?.[0]);
+              e.target.value = '';
+            }}
             className="hidden"
           />
         </label>
       </div>
+
+      <ClassificationSelect value={classification} onChange={changeClassification} />
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <label className={LABEL}>
@@ -286,12 +310,15 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
         Text of the document
         <textarea
           rows={3}
-          placeholder="Paste the text, or extract it from a file above..."
+          placeholder={cleared ? 'Paste the text, or extract it from a file above...' : 'Choose the classification first.'}
+          disabled={!cleared}
           value={fields.body}
           onChange={(e) => setFields((prev) => withBody(prev, e.target.value))}
           className="prose-editor w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 focus:border-[#065F46] focus:outline-none"
         />
       </label>
+
+      <MarkingWarning text={fields.body} />
 
       <div className="flex flex-wrap items-center gap-2">
         <button

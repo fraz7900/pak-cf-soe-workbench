@@ -37,7 +37,7 @@ export function parseAmountPkrB(text: string): number | undefined {
   return value > 0 ? value : undefined;
 }
 
-function amountLine(details: CaseDetails): string {
+export function amountLine(details: CaseDetails): string {
   if (details.unreadAmount) {
     return `- **Amount:** “${details.unreadAmount}” was not understood, so no amount was tested.`;
   }
@@ -46,6 +46,9 @@ function amountLine(details: CaseDetails): string {
   const weighted = isReported(weight) && weight !== 100 ? ` (risk weight ${weight}%)` : '';
   return `- **Amount:** PKR ${amount.toLocaleString('en-US')} billion${weighted}`;
 }
+
+export const CASE_CAVEAT =
+  'As typed by the officer; not verified by this tool. The facts and question are not analysed: the determination does not take them into account.';
 
 /** Null when the form is empty. */
 export function caseSection(details: CaseDetails): BriefSection | null {
@@ -61,7 +64,7 @@ export function caseSection(details: CaseDetails): BriefSection | null {
     body: [
       ...lines,
       '',
-      'As typed by the officer; not verified by this tool. The facts and question are not analysed: the determination does not take them into account.',
+      CASE_CAVEAT,
     ].join('\n'),
   };
 }

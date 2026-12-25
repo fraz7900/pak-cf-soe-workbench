@@ -12,6 +12,8 @@ import { CASE_HEADING, PASSAGES_HEADING, PSWF_SOE_ID, reservedAgendaItems } from
 import { Check, ChevronDown, ChevronRight, Copy, FileDown, Printer, X } from 'lucide-react';
 import { downloadBriefDocx } from '../../lib/docxExport';
 import { CaseForm, type CaseDraft } from './CaseForm';
+import { OfficeExportPanel } from './OfficeExportPanel';
+import { caseDetailsFrom } from './missionState';
 import { FundAssetControl } from './FundAssetControl';
 import { GateList } from './GateList';
 import {
@@ -411,6 +413,18 @@ export function BriefingSheetPane({
             Print Brief
           </button>
         </div>
+
+        <OfficeExportPanel
+          result={result}
+          officer={{
+            notes: draftNotes,
+            citations: insertedCitations,
+            caseDetails:
+              mission.missionType === 'desk_brief'
+                ? undefined
+                : caseDetailsFrom(mission.soeId ?? dataset.soes_master[0]?.soe_id, caseDraft),
+          }}
+        />
       </section>
 
       {/* Official Briefing Paper Preview */}

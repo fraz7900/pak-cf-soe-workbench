@@ -10,3 +10,6 @@ __pycache__
 .env
 .env.*
 !.env.example
+apps/web/dist-offline/
+apps/web/dist-intranet/
+apps/web/cf-workbench-intranet.zip

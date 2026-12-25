@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useRef, useMemo, useState } from 'react';
 import {
   buildLegalSearchIndex,
   CHANGE_CHECK_LIMIT,
@@ -23,6 +23,7 @@ import {
   parseSpreadsheetOverlay,
   type OverlaySpreadsheetTable,
 } from '../../lib/docParsers';
+import { ClassificationSelect, HandlingNotice, type Classification } from '../../components/HandlingWarning';
 import { decryptVaultOverlay, encryptVaultOverlay, MIN_PASSPHRASE_LENGTH } from '../../lib/vaultCrypto';
 import {
   clearOverlayTable,
@@ -62,6 +63,12 @@ export function PrivateVaultModule({
 }: PrivateVaultModuleProps) {
   const [subtab, setSubtab] = useState<VaultSubtab>('circulars');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [overlayClassification, setOverlayClassification] = useState<Classification>('');
+  const overlayTurn = useRef(0);
+  const changeOverlayClassification = (next: Classification) => {
+    setOverlayClassification(next);
+    if (next !== 'Normal' && next !== '') overlayTurn.current += 1;
+  };
 
   const changes = useMemo(() => changesTo(dataset.internal_circulars), [dataset.internal_circulars]);
   const [searchQuery, setSearchQuery] = useState('guarantee frdla');
@@ -113,9 +120,12 @@ export function PrivateVaultModule({
   };
 
   const handleOverlayUpload = async (file: File | undefined) => {
-    if (!file) return;
+    if (!file || overlayClassification !== 'Normal') return;
+    setOverlayClassification('');
+    const turn = ++overlayTurn.current;
     setFeedback(null);
     const buffer = await file.arrayBuffer();
+    if (turn !== overlayTurn.current) return;
     const res = parseSpreadsheetOverlay(buffer, file.name, overlayTarget);
     if (res.validRows.length === 0) {
       setFeedback({
@@ -241,6 +251,8 @@ export function PrivateVaultModule({
           Saved in this browser without encryption · only exported backups are encrypted
         </span>
       </div>
+
+      <HandlingNotice />
 
       <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF]">
         <div className="flex flex-wrap border-b border-[#E2E8F0] bg-[#F8FAFC]">
@@ -419,6 +431,9 @@ export function PrivateVaultModule({
                 <h3 className="mb-2 text-[12px] font-semibold text-[#0F172A]">
                   Upload validated overlay (.xlsx or .csv)
                 </h3>
+                <div className="mb-2">
+                  <ClassificationSelect value={overlayClassification} onChange={changeOverlayClassification} />
+                </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
                     value={overlayTarget}
@@ -437,7 +452,11 @@ export function PrivateVaultModule({
                     <input
                       type="file"
                       accept=".xlsx,.csv"
-                      onChange={(e) => void handleOverlayUpload(e.target.files?.[0])}
+                      disabled={overlayClassification !== 'Normal'}
+                      onChange={(e) => {
+                        void handleOverlayUpload(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
                       className="hidden"
                     />
                   </label>

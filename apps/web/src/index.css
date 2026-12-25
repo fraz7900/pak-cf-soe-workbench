@@ -176,3 +176,25 @@ input[type='range'].ledger-slider::-moz-range-thumb {
     page-break-inside: avoid;
   }
 }
+
+/* The plain draft: printed alone, with no official heading. */
+.print-plain {
+  display: none;
+}
+
+@media print {
+  body.printing-plain > *:not(.print-plain) {
+    display: none !important;
+  }
+
+  body.printing-plain .print-plain {
+    display: block;
+    font-family: 'Times New Roman', serif;
+    font-size: 12pt;
+  }
+
+  .print-plain p,
+  .print-plain ul {
+    margin: 0 0 8pt;
+  }
+}

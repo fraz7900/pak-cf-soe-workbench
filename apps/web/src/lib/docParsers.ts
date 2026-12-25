@@ -1,6 +1,6 @@
 import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import './pdfWorkerSetup';
 import * as XLSX from 'xlsx';
 import {
   DebtGuaranteeRecordSchema,
@@ -12,12 +12,6 @@ import {
   type FiscalFlow,
   type GovernanceCompliance,
 } from '@cf-workbench/domain-rules';
-
-// Bundle PDF.js worker same-origin for offline PWA (`connect-src 'self'`).
-// Guarded so Node/Vitest environments without a browser worker context remain safe.
-if (typeof pdfWorkerUrl === 'string' && pdfWorkerUrl.length > 0 && pdfjsLib.GlobalWorkerOptions) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
-}
 
 const SCANNED_CHARS_PER_PAGE_THRESHOLD = 50;
 

@@ -1,4 +1,5 @@
 import { parseAmountPkrB } from '@cf-workbench/domain-rules';
+import { HandlingNotice } from '../../components/HandlingWarning';
 
 /** The officer's own account of the case, typed once and carried into the brief. */
 export interface CaseDraft {
@@ -31,6 +32,9 @@ export function CaseForm({ company, value, onChange }: CaseFormProps) {
       <legend className="px-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#0F294A]">
         Case details — {company}
       </legend>
+      <div className="sm:col-span-2">
+        <HandlingNotice text="Do not type Confidential, Secret or Top Secret material here or in the draft notes." />
+      </div>
       <label className={LABEL}>
         Case reference
         <input

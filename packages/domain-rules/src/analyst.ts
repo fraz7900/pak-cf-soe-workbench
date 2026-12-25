@@ -108,6 +108,8 @@ export interface AnalystMissionRequest {
   readonly queryKeywords?: readonly string[];
   /** Used only for the company it was typed for. */
   readonly caseDetails?: CaseDetails;
+  /** Limits of the data that the host knows of, listed with the brief's own. */
+  readonly dataNotes?: readonly string[];
 }
 
 export interface AnalystResult {
@@ -493,7 +495,7 @@ export function runAnalystMission(
     executiveSummary: executiveSummary({ verdict, subjectTarget, actionType, compliance, diagnostics, financial, isPortfolio: data.isPortfolio }),
     sections: [
       ...(caseInHand ? [caseInHand] : []),
-      ...buildSections(verdict, compliance, diagnostics, diagnostics.scopeNotes),
+      ...buildSections(verdict, compliance, diagnostics, [...diagnostics.scopeNotes, ...(request.dataNotes ?? [])]),
       ...(passages ? [passages] : []),
     ],
     tables,
