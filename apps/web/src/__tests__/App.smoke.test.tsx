@@ -142,17 +142,10 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     expect(amountInput.value).toBe(committedAmount);
     fireEvent.mouseLeave(largePresetBtn);
 
-    // 5. Statement Audit loads the fictitious example statement
+    // 5. Statement Audit offers only the officer's own file: the app carries no made-up figures.
     fireEvent.click(screen.getByRole('button', { name: /^Check accounts/ }));
-    const loadSampleBtn = await screen.findByRole('button', {
-      name: /Load fictitious example statement/i,
-    });
-    fireEvent.click(loadSampleBtn);
-    await waitFor(() => {
-      expect(
-        screen.getByRole('button', { name: /Send statement audit to brief/i }),
-      ).toBeInTheDocument();
-    });
+    expect(await screen.findByText(/Upload CSV, XLSX, or PDF statements/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /example statement/i })).not.toBeInTheDocument();
 
     // 6. Private Local Vault renders the uploaded documents
     fireEvent.click(screen.getByRole('button', { name: /^Your documents/ }));

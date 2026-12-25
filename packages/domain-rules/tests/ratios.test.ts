@@ -164,6 +164,11 @@ describe('computeSectorPeerBenchmarks & detectFinancialAnomalies', () => {
     expect(codes.has('AUDIT_OPINION_RISK')).toBe(true);
     expect(codes.has('HIGH_UNFUNDED_PENSION')).toBe(true);
     expect(codes.has('HIGH_FISCAL_DEPENDENCE')).toBe(true);
+    // Levels nobody legislated are never presented as if they were official.
+    for (const flag of anomalies) {
+      const ownLevel = ['LOW_DSCR', 'LOW_INTEREST_COVERAGE', 'LOW_CURRENT_RATIO', 'HIGH_UNFUNDED_PENSION', 'HIGH_FISCAL_DEPENDENCE'];
+      expect(flag.detail.includes('not a legal or official limit')).toBe(ownLevel.includes(flag.code));
+    }
   });
 
   it('returns zero anomalies for a healthy unqualified peer', () => {

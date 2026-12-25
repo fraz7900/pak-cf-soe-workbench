@@ -7,6 +7,8 @@ const THRESHOLD_INTEREST_COVERAGE_WARNING = 1.5;
 const THRESHOLD_CURRENT_RATIO_WARNING = 1.0;
 const THRESHOLD_UNFUNDED_PENSION_PCT = 25.0;
 const THRESHOLD_FISCAL_SUPPORT_PCT = 50.0;
+/** The levels above come from no law or published document, so every flag that uses one says so. */
+export const TOOL_LEVEL_NOTE = 'This screening level is set by this tool; it is not a legal or official limit.';
 
 export type AnomalySeverity = 'critical' | 'warning' | 'info';
 
@@ -57,21 +59,21 @@ function coverageFlags({ ratios }: AnomalyContext): readonly AnomalyFlag[] {
   if (ratios.dscr !== null && ratios.dscr < THRESHOLD_DSCR_CRITICAL) {
     flags.push(
       flag('critical', 'LOW_DSCR', 'Debt Service Coverage Below 1.0x',
-        `DSCR is ${ratios.dscr.toFixed(2)}x (${ratios.dscrFormula}), below the 1.00x threshold.`,
+        `DSCR is ${ratios.dscr.toFixed(2)}x (${ratios.dscrFormula}), below the 1.00x level. ${TOOL_LEVEL_NOTE}`,
         ratios.dscr, THRESHOLD_DSCR_CRITICAL),
     );
   }
   if (ratios.interestCoverage !== null && ratios.interestCoverage < THRESHOLD_INTEREST_COVERAGE_WARNING) {
     flags.push(
       flag('warning', 'LOW_INTEREST_COVERAGE', 'Weak Interest Coverage (< 1.5x)',
-        `EBIT-to-finance-cost ratio is ${ratios.interestCoverage.toFixed(2)}x, below the 1.50x warning benchmark.`,
+        `EBIT-to-finance-cost ratio is ${ratios.interestCoverage.toFixed(2)}x, below the 1.50x level. ${TOOL_LEVEL_NOTE}`,
         ratios.interestCoverage, THRESHOLD_INTEREST_COVERAGE_WARNING),
     );
   }
   if (ratios.currentRatio !== null && ratios.currentRatio < THRESHOLD_CURRENT_RATIO_WARNING) {
     flags.push(
       flag('warning', 'LOW_CURRENT_RATIO', 'Short-Term Liquidity Deficit (Current Ratio < 1.0x)',
-        `Current ratio stands at ${ratios.currentRatio.toFixed(2)}x, indicating current liabilities exceed current assets.`,
+        `Current ratio stands at ${ratios.currentRatio.toFixed(2)}x, indicating current liabilities exceed current assets. ${TOOL_LEVEL_NOTE}`,
         ratios.currentRatio, THRESHOLD_CURRENT_RATIO_WARNING),
     );
   }
@@ -119,7 +121,7 @@ function pensionAndSupportFlags({ financial, flow, ratios, period }: AnomalyCont
   if (pension !== null && pension > THRESHOLD_UNFUNDED_PENSION_PCT) {
     flags.push(
       flag('warning', 'HIGH_UNFUNDED_PENSION', 'Elevated Unfunded Pension Liability (> 25% of Revenue)',
-        `Unfunded pension obligations represent ${pension.toFixed(1)}% of ${period} revenue (PKR ${financial.unfunded_pension_pkr_m?.toLocaleString('en-US')}M).`,
+        `Unfunded pension obligations represent ${pension.toFixed(1)}% of ${period} revenue (PKR ${financial.unfunded_pension_pkr_m?.toLocaleString('en-US')}M). ${TOOL_LEVEL_NOTE}`,
         pension, THRESHOLD_UNFUNDED_PENSION_PCT),
     );
   }
@@ -127,7 +129,7 @@ function pensionAndSupportFlags({ financial, flow, ratios, period }: AnomalyCont
   if (support !== null && support > THRESHOLD_FISCAL_SUPPORT_PCT) {
     flags.push(
       flag('critical', 'HIGH_FISCAL_DEPENDENCE', 'Severe Net Fiscal Support Dependence (> 50% of Revenue)',
-        `Net federal fiscal support equals ${support.toFixed(1)}% of revenue (PKR ${flow?.net_fiscal_support_pkr_m?.toLocaleString('en-US')}M).`,
+        `Net federal fiscal support equals ${support.toFixed(1)}% of revenue (PKR ${flow?.net_fiscal_support_pkr_m?.toLocaleString('en-US')}M). ${TOOL_LEVEL_NOTE}`,
         support, THRESHOLD_FISCAL_SUPPORT_PCT),
     );
   }

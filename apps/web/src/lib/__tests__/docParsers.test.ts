@@ -4,8 +4,13 @@ import {
   buildExcelTemplateWorkbook,
   parseSpreadsheetOverlay,
   parseUploadedStatementCsv,
-  SAMPLE_UPLOAD_STATEMENT_CSV,
 } from '../docParsers';
+
+/** Test input only: round numbers for an entity that does not exist. */
+const SAMPLE_UPLOAD_STATEMENT_CSV = [
+  'soe_id,fiscal_year,period_type,revenue_pkr_m,operating_expenses_pkr_m,payroll_expense_pkr_m,ebitda_pkr_m,ebit_pkr_m,finance_cost_pkr_m,net_profit_pkr_m,total_assets_pkr_m,current_assets_pkr_m,cash_equiv_pkr_m,total_liabilities_pkr_m,current_liabilities_pkr_m,total_debt_pkr_m,total_equity_pkr_m,accumulated_profit_pkr_m,unfunded_pension_pkr_m,audit_opinion,source_note',
+  'example-fictitious-co,2026,H1,1000,1200,,,-200,100,-300,5000,1000,,6000,2000,3000,-1000,-2000,,Unaudited,Fictitious example. Not a real entity.',
+].join('\n');
 
 function workbookToArrayBuffer(wb: XLSX.WorkBook): ArrayBuffer {
   const bytes = XLSX.write(wb, { bookType: 'xlsx', type: 'array' }) as Uint8Array | ArrayBuffer;

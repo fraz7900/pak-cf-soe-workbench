@@ -64,27 +64,6 @@ export function StatementAuditModule({
   /** A later file, or a refused classification, cancels a read still under way. */
   const latest = useRef(0);
 
-  const handleLoadSample = async () => {
-    // A file still being read must not replace the example.
-    const turn = ++latest.current;
-    setErrorMessage(null);
-    setExtractedPdfNote(null);
-    try {
-      const { parseUploadedStatementCsv, SAMPLE_UPLOAD_STATEMENT_CSV } = await loadParsers();
-      if (turn !== latest.current) return;
-      const parsed = parseUploadedStatementCsv(SAMPLE_UPLOAD_STATEMENT_CSV, NO_COMPANY);
-      if (parsed.financial) {
-        setStatement(parsed.financial);
-        setStatusMessage('Loaded a fictitious example statement. These figures describe no real entity.');
-      } else {
-        setErrorMessage(parsed.error ?? 'Could not load sample statement.');
-      }
-    } catch (err) {
-      if (turn !== latest.current) return;
-      setErrorMessage(err instanceof Error ? err.message : String(err));
-    }
-  };
-
   const changeClassification = (next: Classification) => {
     setClassification(next);
     if (next === 'Normal' || next === '') return;
@@ -217,13 +196,6 @@ export function StatementAuditModule({
           <p className="text-[14px] text-muted">
             Upload CSV, XLSX, or PDF statements to compare its ratios with those of the companies held here.
           </p>
-          <button
-            type="button"
-            onClick={handleLoadSample}
-            className="rounded-sm border border-treasury bg-gain-wash px-2.5 py-1.5 text-[13px] font-medium text-treasury hover:bg-treasury hover:text-white transition-colors"
-          >
-            Load fictitious example statement
-          </button>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
