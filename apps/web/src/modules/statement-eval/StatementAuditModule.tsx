@@ -198,30 +198,30 @@ export function StatementAuditModule({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-[15px] font-semibold tracking-tight text-[#0F294A]">
-          Local Financial Statement Audit
+        <h1 className="text-[18px] font-semibold tracking-tight text-[#0F294A]">
+          Check a set of accounts
         </h1>
-        <span className="font-mono text-[11px] text-[#475569]">
-          100% browser-side parsing · Zero external upload
+        <span className="font-mono text-[13px] text-[#475569]">
+          The file stays in this browser
         </span>
       </div>
 
       <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
-          <p className="text-[12px] text-[#475569]">
+          <p className="text-[14px] text-[#475569]">
             Upload CSV, XLSX, or PDF statements to compute ratios vs. sector medians.
           </p>
           <button
             type="button"
             onClick={handleLoadSample}
-            className="rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1.5 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
+            className="rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1.5 text-[13px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
           >
             Load fictitious example statement
           </button>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <label className="block text-[10.5px] font-medium text-[#475569]">
+          <label className="block text-[12.5px] font-medium text-[#475569]">
             Company these accounts belong to
             <select
               value={statement && !needsCompany ? statement.soe_id : ''}
@@ -229,7 +229,7 @@ export function StatementAuditModule({
               onChange={(e) => {
                 if (statement && e.target.value) setStatement({ ...statement, soe_id: e.target.value });
               }}
-              className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+              className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
             >
               <option value="">{statement ? 'Choose the company…' : 'No file read yet'}</option>
               {dataset.soes_master.map((s) => (
@@ -257,7 +257,7 @@ export function StatementAuditModule({
               type="button"
               disabled={classification !== 'Normal'}
               onClick={() => fileInputRef.current?.click()}
-              className="mt-1 disabled:opacity-50 flex h-full min-h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-[12px] font-medium text-[#0F172A] hover:border-[#065F46]"
+              className="mt-1 disabled:opacity-50 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-sm border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-2 text-[14px] font-medium text-[#0F172A] hover:border-[#065F46]"
             >
               <Upload className="h-4 w-4 text-[#065F46]" />
               Drop or select statement (.csv, .xlsx, .pdf)
@@ -266,23 +266,23 @@ export function StatementAuditModule({
         </div>
 
         {statusMessage && (
-          <p className="mt-2 rounded-sm border border-[#15803D]/30 bg-[#F0FDF4] px-2.5 py-1.5 text-[12px] text-[#15803D]">
+          <p className="mt-2 rounded-sm border border-[#15803D]/30 bg-[#F0FDF4] px-2.5 py-1.5 text-[14px] text-[#15803D]">
             {statusMessage}
           </p>
         )}
         {extractedPdfNote && (
-          <p className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[12px] text-[#B45309]">
+          <p className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[14px] text-[#B45309]">
             {extractedPdfNote}
           </p>
         )}
         {needsCompany && (
-          <p role="alert" className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[12px] font-medium text-[#B45309]">
+          <p role="alert" className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[14px] font-medium text-[#B45309]">
             Choose the company these accounts belong to. No company code (soe_id) was read from this
             file, so no figures or ratios are shown until you do.
           </p>
         )}
         {errorMessage && (
-          <p className="mt-2 rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-2.5 py-1.5 text-[12px] text-[#B91C1C]">
+          <p className="mt-2 rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-2.5 py-1.5 text-[14px] text-[#B91C1C]">
             {errorMessage}
           </p>
         )}
@@ -293,16 +293,16 @@ export function StatementAuditModule({
           <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2">
               <div>
-                <h3 className="text-[12px] font-semibold text-[#0F172A]">
+                <h3 className="text-[14px] font-semibold text-[#0F172A]">
                   Parsed Figures — {auditResult.soe.short_name} FY{statement.fiscal_year} (
                   {statement.period_type})
                 </h3>
-                <p className="text-[11px] text-[#475569]">
+                <p className="text-[13px] text-[#475569]">
                   Adjust any value inline before sending to the ECC / CCoSOE Drafter. A blank field
                   means not reported.
                 </p>
                 {!auditResult.isRegistered && (
-                  <p className="text-[11px] text-[#B45309]">
+                  <p className="text-[13px] text-[#B45309]">
                     "{statement.soe_id}" is not in the SOE register: no peer comparison, and it cannot
                     be sent to a brief.
                   </p>
@@ -312,7 +312,7 @@ export function StatementAuditModule({
                 type="button"
                 onClick={() => onSendAuditToBrief(statement)}
                 disabled={!auditResult.isRegistered}
-                className="disabled:opacity-40 inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
+                className="disabled:opacity-40 inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Send statement audit to brief
@@ -324,14 +324,14 @@ export function StatementAuditModule({
                 const rawVal = statement[key];
                 const displayVal = rawVal === null || rawVal === undefined ? '' : String(rawVal);
                 return (
-                  <label key={key} className="block text-[10px] font-medium text-[#475569]">
+                  <label key={key} className="block text-[12px] font-medium text-[#475569]">
                     {label}
                     <input
                       type="number"
                       step="any"
                       value={displayVal}
                       onChange={(e) => handleFieldEdit(key, e.target.value)}
-                      className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[12px] font-normal tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+                      className="mt-0.5 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 font-mono text-[14px] font-normal tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
                     />
                   </label>
                 );
@@ -341,7 +341,7 @@ export function StatementAuditModule({
 
           <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[12px] font-semibold text-[#0F172A]">
+              <h3 className="text-[14px] font-semibold text-[#0F172A]">
                 Computed Ratios vs. Other {auditResult.peerBenchmarks.sector} Companies (n=
                 {auditResult.peerBenchmarks.peerCount})
               </h3>
@@ -351,7 +351,7 @@ export function StatementAuditModule({
                   onClick={() =>
                     exportRatios((base, headers, rows) => exportRowsToCsv(`${base}.csv`, headers, rows))
                   }
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]"
                 >
                   <Download className="h-3 w-3" />
                   CSV
@@ -363,7 +363,7 @@ export function StatementAuditModule({
                       exportRowsToXlsx(`${base}.xlsx`, 'Ratio Comparison', headers, rows),
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
+                  className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]"
                 >
                   <Download className="h-3 w-3" />
                   XLSX
@@ -372,9 +372,9 @@ export function StatementAuditModule({
             </div>
 
             <div className="ledger-scroll overflow-x-auto rounded-sm border border-[#E2E8F0]">
-              <table className="w-full border-collapse text-left text-[13px]">
+              <table className="w-full border-collapse text-left text-[14.5px]">
                 <thead>
-                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase text-[#475569]">
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[13px] font-semibold uppercase text-[#475569]">
                     <th className="px-2.5 py-1.5">Ratio</th>
                     <th className="px-2.5 py-1.5 text-right">Statement</th>
                     <th className="px-2.5 py-1.5 text-right">Sector Median</th>
@@ -392,7 +392,7 @@ export function StatementAuditModule({
                         {row.value}
                       </td>
                       <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
-                        {row.median} <span className="text-[10px]">(n={row.peerCount})</span>
+                        {row.median} <span className="text-[12px]">(n={row.peerCount})</span>
                       </td>
                       <td className="px-2.5 py-1.5 text-right font-mono tabular-nums text-[#475569]">
                         {row.p75}
@@ -404,7 +404,7 @@ export function StatementAuditModule({
             </div>
 
             {auditResult.ratios.notes.length > 0 && (
-              <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[11px] text-[#475569]">
+              <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[13px] text-[#475569]">
                 {auditResult.ratios.notes.map((note) => (
                   <li key={note}>{note}</li>
                 ))}
@@ -412,11 +412,11 @@ export function StatementAuditModule({
             )}
 
             <div className="mt-3">
-              <h4 className="mb-1.5 text-[11px] font-semibold uppercase text-[#475569]">
+              <h4 className="mb-1.5 text-[13px] font-semibold uppercase text-[#475569]">
                 Detected Anomalies ({auditResult.anomalies.length})
               </h4>
               {auditResult.anomalies.length === 0 ? (
-                <p className="text-[12px] text-[#475569]">
+                <p className="text-[14px] text-[#475569]">
                   {auditResult.unchecked.length === 0
                     ? 'No anomaly thresholds triggered.'
                     : 'No flags from the checks that could run.'}
@@ -426,7 +426,7 @@ export function StatementAuditModule({
                   {auditResult.anomalies.map((flag) => (
                     <li
                       key={flag.code}
-                      className={`flex items-start gap-2 rounded-sm border px-2.5 py-1.5 text-[12px] ${ANOMALY_CLASSES[flag.severity]}`}
+                      className={`flex items-start gap-2 rounded-sm border px-2.5 py-1.5 text-[14px] ${ANOMALY_CLASSES[flag.severity]}`}
                     >
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <div>
@@ -437,7 +437,7 @@ export function StatementAuditModule({
                 </ul>
               )}
               {auditResult.unchecked.length > 0 && (
-                <div className="mt-2 text-[11px] text-[#475569]">
+                <div className="mt-2 text-[13px] text-[#475569]">
                   <span className="font-semibold">Not checked:</span>
                   <ul className="list-disc pl-4">
                     {auditResult.unchecked.map((item) => (

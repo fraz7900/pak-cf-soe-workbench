@@ -71,7 +71,7 @@ interface PortfolioDataGridProps {
 
 function InlineSparkline({ points }: { readonly points: readonly TrajectoryPoint[] }) {
   if (points.length === 0) {
-    return <span className="font-mono text-[11px] text-[#475569]">—</span>;
+    return <span className="font-mono text-[13px] text-[#475569]">—</span>;
   }
   const width = 60;
   const height = 18;
@@ -165,6 +165,9 @@ export function PortfolioDataGrid({
   };
 
   const hasTriage = rows.some((r) => r.soe.cmu_triage_tier !== null);
+  // Columns with nothing to show are left out; sources are one click away.
+  const hasIfrs = rows.some((r) => r.soe.ifrs_regime !== null);
+  const [showSources, setShowSources] = useState(false);
 
   const columns = useMemo<ColumnDef<PortfolioGridRow>[]>(
     () => [
@@ -195,23 +198,23 @@ export function PortfolioDataGrid({
                         {item.soe.short_name}
                       </span>
                       {item.soe.in_pswf_schedule_i && (
-                        <span className="rounded-sm border border-[#0F294A]/25 bg-[#F8FAFC] px-1 py-0.2 font-mono text-[10px] text-[#0F294A]">
+                        <span className="rounded-sm border border-[#0F294A]/25 bg-[#F8FAFC] px-1 py-0.2 font-mono text-[12px] text-[#0F294A]">
                           PSWF
                         </span>
                       )}
                     </div>
-                    <div className="truncate text-[11px] text-[#475569]">
+                    <div className="truncate text-[13px] text-[#475569]">
                       {item.soe.cf_desk ? `${item.soe.cf_desk} · ` : ''}
                       {item.soe.sector}
                     </div>
                     {item.fin?.audit_opinion && item.fin.audit_opinion !== 'Unqualified' && (
-                      <div className="text-[10px] font-medium text-[#92400E]" title={item.fin.source_note ?? undefined}>
+                      <div className="text-[12px] font-medium text-[#92400E]" title={item.fin.source_note ?? undefined}>
                         {item.fin.audit_opinion} accounts
                       </div>
                     )}
                     {(item.partYear || isWithheld(item.fin)) && (
                       <div
-                        className="truncate text-[10px] text-[#475569]"
+                        className="truncate text-[12px] text-[#475569]"
                         title={
                           (item.partYear ?? item.fin)?.source_note ??
                           'Part-year figures are not shown or compared with full-year figures'
@@ -242,7 +245,7 @@ export function PortfolioDataGrid({
               <button
                 type="button"
                 onClick={() => inspectMetric(row.original, 'revenue')}
-                className="w-full text-right font-mono text-[13px] tabular-nums text-[#0F172A] hover:underline"
+                className="w-full text-right font-mono text-[14.5px] tabular-nums text-[#0F172A] hover:underline"
                 title="Inspect source & provenance"
               >
                 {formatPkrB(row.original.revenueM)}
@@ -266,7 +269,7 @@ export function PortfolioDataGrid({
                 <button
                   type="button"
                   onClick={() => inspectMetric(row.original, 'net_profit')}
-                  className={`w-full text-right font-mono text-[13px] tabular-nums hover:underline ${cls}`}
+                  className={`w-full text-right font-mono text-[14.5px] tabular-nums hover:underline ${cls}`}
                   title="Inspect source & provenance"
                 >
                   {formatPkrB(v)}
@@ -302,12 +305,12 @@ export function PortfolioDataGrid({
                 <button
                   type="button"
                   onClick={() => inspectMetric(row.original, 'fiscal_support')}
-                  className={`w-full text-right font-mono text-[13px] tabular-nums hover:underline ${cls}`}
+                  className={`w-full text-right font-mono text-[14.5px] tabular-nums hover:underline ${cls}`}
                   title="Inspect source & provenance"
                 >
                   {formatPkrB(v)}
                   {v !== null && row.original.flow && row.original.flow.period_type !== 'FY' && (
-                    <span className="ml-1 text-[10px] text-[#475569]">({row.original.flow.period_type})</span>
+                    <span className="ml-1 text-[12px] text-[#475569]">({row.original.flow.period_type})</span>
                   )}
                 </button>
               );
@@ -322,7 +325,7 @@ export function PortfolioDataGrid({
               <button
                 type="button"
                 onClick={() => inspectMetric(row.original, 'debt')}
-                className="w-full text-right font-mono text-[13px] tabular-nums text-[#0F172A] hover:underline"
+                className="w-full text-right font-mono text-[14.5px] tabular-nums text-[#0F172A] hover:underline"
                 title="Inspect source & provenance"
               >
                 {formatPkrB(row.original.totalDebtM)}
@@ -331,63 +334,75 @@ export function PortfolioDataGrid({
           },
         ],
       },
-      {
-        id: 'governance_group',
-        header: 'Governance & Compliance',
-        columns: [
-          ...(hasTriage
-            ? [
-                {
-                  id: 'triage',
-                  accessorFn: (row: PortfolioGridRow) => row.soe.cmu_triage_tier ?? undefined,
-                  header: 'Triage',
-                  cell: ({ row }: { row: { original: PortfolioGridRow } }) => (
-                    <span
-                      className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-medium ${getTriageBadgeClass(
-                        row.original.soe.cmu_triage_tier,
-                      )}`}
-                    >
-                      {row.original.soe.cmu_triage_tier ?? NOT_REPORTED}
+      ...(hasTriage || hasIfrs || showSources
+        ? [
+          {
+            id: 'governance_group',
+            header: hasTriage || hasIfrs ? 'Governance & Compliance' : 'Source',
+            columns: [
+              ...(hasTriage
+                ? [
+                    {
+                      id: 'triage',
+                      accessorFn: (row: PortfolioGridRow) => row.soe.cmu_triage_tier ?? undefined,
+                      header: 'Triage',
+                      cell: ({ row }: { row: { original: PortfolioGridRow } }) => (
+                        <span
+                          className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[13px] font-medium ${getTriageBadgeClass(
+                            row.original.soe.cmu_triage_tier,
+                          )}`}
+                        >
+                          {row.original.soe.cmu_triage_tier ?? NOT_REPORTED}
+                        </span>
+                      ),
+                    },
+                  ]
+                : []),
+              ...(hasIfrs
+                ? [
+              {
+                id: 'ifrs',
+                accessorFn: (row: PortfolioGridRow) => row.soe.ifrs_regime,
+                header: 'IFRS Regime',
+                cell: ({ row }: { row: { original: PortfolioGridRow } }) => (
+                  <span className="font-mono text-[13px] text-[#475569]">
+                    {formatIfrsRegimeLabel(row.original.soe.ifrs_regime)}
+                  </span>
+                ),
+              },
+                ]
+                : []),
+              ...(showSources
+                ? [
+              {
+                id: 'provenance',
+                accessorFn: (row: PortfolioGridRow) => row.provenance,
+                header: 'Source',
+                cell: ({ row }: { row: { original: PortfolioGridRow } }) => {
+                  const badge = getProvenanceBadge(row.original.provenance);
+                  const fin = row.original.fin ?? row.original.partYear;
+                  return (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[12px] ${badge.className}`}
+                      >
+                        {badge.label}
+                      </span>
+                      <span className="font-mono text-[12px] text-[#475569]">
+                        {formatSourceRef(fin?.source_doc_id, fin?.source_page)}
+                      </span>
                     </span>
-                  ),
+                  );
                 },
-              ]
-            : []),
-          {
-            id: 'ifrs',
-            accessorFn: (row) => row.soe.ifrs_regime,
-            header: 'IFRS Regime',
-            cell: ({ row }) => (
-              <span className="font-mono text-[11px] text-[#475569]">
-                {formatIfrsRegimeLabel(row.original.soe.ifrs_regime)}
-              </span>
-            ),
+              },
+                ]
+                : []),
+            ],
           },
-          {
-            id: 'provenance',
-            accessorFn: (row) => row.provenance,
-            header: 'Source',
-            cell: ({ row }) => {
-              const badge = getProvenanceBadge(row.original.provenance);
-              const fin = row.original.fin ?? row.original.partYear;
-              return (
-                <span className="inline-flex items-center gap-1.5">
-                  <span
-                    className={`inline-block rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${badge.className}`}
-                  >
-                    {badge.label}
-                  </span>
-                  <span className="font-mono text-[10px] text-[#475569]">
-                    {formatSourceRef(fin?.source_doc_id, fin?.source_page)}
-                  </span>
-                </span>
-              );
-            },
-          },
-        ],
-      },
+          ]
+        : []),
     ],
-    [activeYear, selectedSoeId, onSelectSoe, onInspect, hasTriage],
+    [activeYear, selectedSoeId, onSelectSoe, onInspect, hasTriage, hasIfrs, showSources],
   );
 
   const table = useReactTable({
@@ -466,27 +481,27 @@ export function PortfolioDataGrid({
             type="text"
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Filter SOEs by name, desk, sector, ministry..."
-            className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-1 pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-[#475569] focus:border-[#0F294A] focus:bg-[#FFFFFF] focus:outline-none"
+            placeholder="Search by name, sector or ministry"
+            className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-1 pl-8 pr-2.5 text-[14px] text-[#0F172A] placeholder:text-[#475569] focus:border-[#0F294A] focus:bg-[#FFFFFF] focus:outline-none"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {activeBucket && (
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46]/40 bg-[#F0FDF4] px-2 py-0.5 text-[11px] font-medium text-[#065F46]">
+            <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46]/40 bg-[#F0FDF4] px-2 py-0.5 text-[13px] font-medium text-[#065F46]">
               Linked to Waterfall: {WATERFALL_BUCKET_LABELS[activeBucket]}
               {onClearBucket && (
                 <button
                   type="button"
                   onClick={onClearBucket}
-                  className="ml-0.5 rounded-sm border border-[#065F46]/40 bg-[#FFFFFF] px-1 py-0 text-[10px] hover:bg-[#F8FAFC]"
+                  className="ml-0.5 rounded-sm border border-[#065F46]/40 bg-[#FFFFFF] px-1 py-0 text-[12px] hover:bg-[#F8FAFC]"
                 >
                   Clear
                 </button>
               )}
             </span>
           )}
-          <span className="mr-1 font-mono text-[11px] text-[#475569]">
+          <span className="mr-1 font-mono text-[13px] text-[#475569]">
             {table.getRowModel().rows.length} entities · FY{activeYear} full-year figures
           </span>
           <button
@@ -498,7 +513,7 @@ export function PortfolioDataGrid({
                 buildExportMatrix(),
               )
             }
-            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
           >
             <Download className="h-3 w-3 text-[#475569]" />
             CSV
@@ -513,15 +528,23 @@ export function PortfolioDataGrid({
                 buildExportMatrix(),
               )
             }
-            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
           >
             <Download className="h-3 w-3 text-[#065F46]" />
             XLSX
           </button>
           <button
             type="button"
+            aria-pressed={showSources}
+            onClick={() => setShowSources((shown) => !shown)}
+            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+          >
+            {showSources ? 'Hide sources' : 'Show sources'}
+          </button>
+          <button
+            type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:bg-[#F1F5F9]"
           >
             <Printer className="h-3 w-3 text-[#0F294A]" />
             Print Brief
@@ -530,8 +553,8 @@ export function PortfolioDataGrid({
       </div>
 
       {/* Scrollable Quantitative Table with Sticky Headers & Sticky Left Entity Column */}
-      <div className="ledger-scroll max-h-[430px] overflow-auto">
-        <table className="w-full border-collapse text-[13px]">
+      <div className="ledger-scroll max-h-[62vh] overflow-auto">
+        <table className="w-full border-collapse text-[14.5px]">
           <thead className="sticky top-0 z-20 bg-[#F8FAFC]">
             {table.getHeaderGroups().map((headerGroup, groupIdx) => (
               <tr
@@ -553,7 +576,7 @@ export function PortfolioDataGrid({
                     <th
                       key={header.id}
                       colSpan={header.colSpan}
-                      className={`whitespace-nowrap px-2.5 py-1.5 text-[11px] font-semibold ${
+                      className={`whitespace-nowrap px-2.5 py-1.5 text-[13px] font-semibold ${
                         groupIdx === 0
                           ? 'border-r border-[#E2E8F0] text-left text-[#0F294A] last:border-r-0'
                           : 'text-[#475569]'
@@ -598,7 +621,7 @@ export function PortfolioDataGrid({
               <tr>
                 <td
                   colSpan={table.getVisibleLeafColumns().length}
-                  className="px-3 py-6 text-center text-[12px] text-[#475569]"
+                  className="px-3 py-6 text-center text-[14px] text-[#475569]"
                 >
                   No SOEs match the current filter.
                 </td>

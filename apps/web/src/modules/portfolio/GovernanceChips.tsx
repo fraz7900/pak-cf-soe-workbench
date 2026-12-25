@@ -38,7 +38,7 @@ export function GovernanceChips({ gov }: { readonly gov: GovernanceCompliance })
     ],
   ];
   return (
-    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-2 text-[10px] font-medium">
+    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-2 text-[12px] font-medium">
       {chips.map(([text, className]) => (
         <span key={text} className={`rounded-sm border px-1.5 py-0.5 ${className}`}>
           {text}

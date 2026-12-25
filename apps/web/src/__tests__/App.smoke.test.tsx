@@ -57,11 +57,13 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
 
     // 1. Three-zone persistent shell: Left Nav Rail + Top KPI Strip + Portfolio Grid
     await waitFor(() => {
-      expect(screen.getByText('Wing Overview')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Companies/ })).toBeInTheDocument();
     });
-    expect(screen.getByText('CF-I: Energy & Power')).toBeInTheDocument();
-    expect(screen.getByText('FRDLA Guarantee Ledger')).toBeInTheDocument();
-    expect(screen.getByText('SOE Act Rulebook')).toBeInTheDocument();
+    // A desk with no company assigned is not listed.
+    expect(screen.queryByText('CF-I: Energy & Power')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Guarantee limits/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Laws and OMs/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
 
     // Multi-level grouped column headers + CSV/XLSX export toolbar + SVG sparklines
     expect(screen.getByText('Financial Performance')).toBeInTheDocument();
@@ -109,7 +111,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     });
 
     // 3. SOE Act Rulebook -> Insert citation into draft opens Right Drafter with citation
-    fireEvent.click(screen.getByRole('button', { name: /SOE Act Rulebook/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Laws and OMs/ }));
     const insertButtons = await screen.findAllByRole('button', {
       name: /Insert citation into draft/i,
     });
@@ -122,7 +124,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     });
 
     // 4. FRDLA Guarantee Ledger renders bullet charts + hover-to-preview ghost marker
-    fireEvent.click(screen.getByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Guarantee limits/ }));
     await waitFor(() => {
       expect(screen.getAllByText(/Annual New Guarantee Flow/i).length).toBeGreaterThan(0);
     });
@@ -141,7 +143,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     fireEvent.mouseLeave(largePresetBtn);
 
     // 5. Statement Audit loads the fictitious example statement
-    fireEvent.click(screen.getByRole('button', { name: /Statement Audit/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Check accounts/ }));
     const loadSampleBtn = await screen.findByRole('button', {
       name: /Load fictitious example statement/i,
     });
@@ -153,7 +155,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     });
 
     // 6. Private Local Vault renders the uploaded documents
-    fireEvent.click(screen.getByRole('button', { name: /Private Local Vault/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Your documents/ }));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /^Documents \(0\)/ })).toBeInTheDocument();
     });
@@ -162,7 +164,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
   it('shows unavailable states, not zeros, for a year without national figures', async () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'FY23' }));
-    fireEvent.click(screen.getByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Guarantee limits/ }));
 
     // FY2023 has national GDP and stock, but no document gives that year's new guarantees.
     expect((await screen.findAllByText(/Cannot be checked against/i)).length).toBe(1);
@@ -174,7 +176,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
 
   it('does not test or forward a guarantee proposal without an amount', async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Guarantee limits/ }));
 
     expect((await screen.findAllByText(/Baseline only/i)).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Apply proposal to ECC brief/i })).toBeDisabled();

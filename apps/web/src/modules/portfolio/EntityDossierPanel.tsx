@@ -126,63 +126,68 @@ export function EntityDossierPanel({
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="text-[14px] font-semibold text-[#0F294A]">{soe.name}</h3>
+            <h3 className="text-[15.5px] font-semibold text-[#0F294A]">{soe.name}</h3>
             {soe.cmu_triage_tier && (
               <span
-                className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold ${getTriageBadgeClass(soe.cmu_triage_tier)}`}
+                className={`rounded-sm border px-1.5 py-0.5 text-[12px] font-semibold ${getTriageBadgeClass(soe.cmu_triage_tier)}`}
               >
                 {soe.cmu_triage_tier}
               </span>
             )}
             <span
-              className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${provBadge.className}`}
+              className={`rounded-sm border px-1.5 py-0.5 text-[12px] font-medium ${provBadge.className}`}
             >
               {provBadge.label}
             </span>
             {soe.in_pswf_schedule_i && (
               <span
                 title="Listed in Sovereign Wealth Fund Act 2023 Schedule I. s.50 exempts Fund-majority enterprises from the SOE Act, so its rules are not applied here."
-                className="rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#B91C1C]">
+                className="rounded-sm border border-[#B91C1C]/35 bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#B91C1C]">
                 PSWF Schedule I
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#475569]">
-            <span className="font-mono">{soe.cf_desk ?? 'CF desk not assigned'}</span> · {soe.sector} ·{' '}
-            {soe.administrative_ministry ?? 'Ministry not reported'} · IFRS regime:{' '}
-            <span className="font-mono">{formatIfrsRegimeLabel(soe.ifrs_regime)}</span> · <span title="Shares held by the Government of Pakistan itself; holdings through other state entities are not counted">
+          <p className="mt-0.5 text-[13px] text-[#475569]">
+            {soe.cf_desk ? `${soe.cf_desk} · ` : ''}
+            {soe.sector} · {soe.administrative_ministry ?? 'Ministry not reported'}
+            {soe.ifrs_regime ? ` · IFRS regime: ${formatIfrsRegimeLabel(soe.ifrs_regime)}` : ''} · <span title="Shares held by the Government of Pakistan itself; holdings through other state entities are not counted">
               Direct GoP shareholding {formatPct(soe.federal_ownership_pct)}
             </span> ·{' '}
             <span title="As printed in the Central Monitoring Unit's FY2025 report. It is not a finding under the SOE Act or Policy.">
               CMU company type: {soe.cmu_company_type ?? NOT_REPORTED}
             </span>
           </p>
-          <p className="mt-0.5 font-mono text-[10px] text-[#475569]">
-            Entity: {formatSourceRef(soe.source_doc_id, soe.source_page)} · Statement:{' '}
-            {formatSourceRef(fin?.source_doc_id, fin?.source_page)} · Flows:{' '}
-            {formatSourceRef(flow?.source_doc_id, flow?.source_page)}
-            {flow && flow.period_type !== 'FY' ? ` (${flow.period_type} part-year, not charted)` : ''}
-          </p>
           {(fin ?? partYear)?.source_note && (
-            <p className="mt-1 text-[11px] text-[#475569]">
+            <p className="mt-1 text-[13px] text-[#475569]">
               <span className="font-semibold text-[#0F172A]">Note on these accounts:</span> {(fin ?? partYear)?.source_note}
             </p>
           )}
-          {Object.keys(fin?.field_sources ?? {}).length > 0 && (
-            <p className="mt-0.5 font-mono text-[10px] text-[#475569]">
-              Values from other documents:{' '}
-              {Object.entries(fin?.field_sources ?? {})
-                .map(([field, ref]) => `${field.replace(/_pkr_m$/, '').replace(/_/g, ' ')}: ${ref}`)
-                .join(' · ')}
-            </p>
+          {flow && flow.period_type !== 'FY' && (
+            <p className="mt-1 text-[13px] text-[#475569]">Flows are {flow.period_type} part-year and are not charted.</p>
           )}
+          <details className="mt-1 text-[13px] text-[#475569]">
+            <summary className="cursor-pointer text-[#065F46]">Show sources</summary>
+            <p className="mt-0.5 font-mono">
+              Entity: {formatSourceRef(soe.source_doc_id, soe.source_page)} · Statement:{' '}
+              {formatSourceRef(fin?.source_doc_id, fin?.source_page)} · Flows:{' '}
+              {formatSourceRef(flow?.source_doc_id, flow?.source_page)}
+            </p>
+            {Object.keys(fin?.field_sources ?? {}).length > 0 && (
+              <p className="mt-0.5 font-mono">
+                Values from other documents:{' '}
+                {Object.entries(fin?.field_sources ?? {})
+                  .map(([field, ref]) => `${field.replace(/_pkr_m$/, '').replace(/_/g, ' ')}: ${ref}`)
+                  .join(' · ')}
+              </p>
+            )}
+          </details>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => onDraftEccViews(soe.soe_id)}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1 text-[11px] font-medium text-white hover:bg-[#054d39]"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1 text-[13px] font-medium text-white hover:bg-[#054d39]"
           >
             <FileText className="h-3 w-3" />
             Draft ECC views
@@ -190,7 +195,7 @@ export function EntityDossierPanel({
           <button
             type="button"
             onClick={() => onPrepareBoardBrief(soe.soe_id)}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]"
           >
             <ShieldAlert className="h-3 w-3 text-[#065F46]" />
             Prepare board brief
@@ -198,7 +203,7 @@ export function EntityDossierPanel({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dossier"
+            aria-label="Close company details"
             className="rounded-sm border border-transparent p-1 text-[#475569] hover:border-[#E2E8F0] hover:bg-[#FFFFFF] hover:text-[#0F172A]"
           >
             <X className="h-3.5 w-3.5" />
@@ -210,11 +215,11 @@ export function EntityDossierPanel({
         {/* 3-year chart */}
         <div className="p-3 xl:col-span-6">
           <div className="mb-1.5 flex items-center justify-between">
-            <h4 className="text-[11px] font-semibold text-[#0F172A]">
+            <h4 className="text-[13px] font-semibold text-[#0F172A]">
               3-Year Net Profit/(Loss) vs. Net Fiscal Support (PKR B)
             </h4>
             {fin && (
-              <span className="font-mono text-[10px] text-[#475569]">
+              <span className="font-mono text-[12px] text-[#475569]">
                 Audit: {auditLabel(fin) ?? NOT_REPORTED}
               </span>
             )}
@@ -225,12 +230,12 @@ export function EntityDossierPanel({
                 <CartesianGrid strokeDasharray="2 2" stroke="#E2E8F0" vertical={false} />
                 <XAxis
                   dataKey="year"
-                  tick={{ fill: '#475569', fontSize: 10 }}
+                  tick={{ fill: '#475569', fontSize: 12 }}
                   axisLine={{ stroke: '#E2E8F0' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fill: '#475569', fontSize: 10 }}
+                  tick={{ fill: '#475569', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
                 />
@@ -244,43 +249,48 @@ export function EntityDossierPanel({
                     border: '1px solid #E2E8F0',
                     borderRadius: 2,
                     background: '#FFFFFF',
-                    fontSize: '11px',
+                    fontSize: '13px',
                   }}
                 />
                 <Legend
-                  wrapperStyle={{ fontSize: '10px' }}
+                  wrapperStyle={{ fontSize: '12px' }}
                   formatter={(value: string) =>
                     value === 'netProfitB' ? 'Net profit / (loss)' : 'Net fiscal support'
                   }
                 />
-                <Bar dataKey="netProfitB" fill="#065F46" radius={[2, 2, 0, 0]} maxBarSize={32} />
-                <Bar dataKey="fiscalSupportB" fill="#B91C1C" radius={[2, 2, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="netProfitB" fill="#0F294A" radius={[2, 2, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="fiscalSupportB" fill="#D97706" radius={[2, 2, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <p className="mt-1 text-[13px] text-[#475569]">
+            Fiscal support below zero means the company paid the government more than it received.
+          </p>
         </div>
 
         {/* Computed ratios */}
         <div className="p-3 xl:col-span-6">
-          <h4 className="mb-1.5 text-[11px] font-semibold text-[#0F172A]">
+          <h4 className="mb-1.5 text-[13px] font-semibold text-[#0F172A]">
             Key Ratios &amp; Unfunded Obligations (FY{activeYear})
           </h4>
           {ratios && fin ? (
             <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-[#E2E8F0] pt-2 sm:grid-cols-3">
+              {ratios.dscr !== null && (
+                <div>
+                  <dt className="text-[12px] uppercase text-[#64748B]">DSCR</dt>
+                  <dd
+                    className={`font-mono text-[14.5px] font-semibold tabular-nums ${
+                      ratios.dscr !== null && ratios.dscr < 1 ? 'text-[#B91C1C]' : 'text-[#0F172A]'
+                    }`}
+                  >
+                    {formatRatio(ratios.dscr)}
+                  </dd>
+                </div>
+              )}
               <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">DSCR</dt>
+                <dt className="text-[12px] uppercase text-[#64748B]">Current Ratio</dt>
                 <dd
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
-                    ratios.dscr !== null && ratios.dscr < 1 ? 'text-[#B91C1C]' : 'text-[#0F172A]'
-                  }`}
-                >
-                  {formatRatio(ratios.dscr)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">Current Ratio</dt>
-                <dd
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`font-mono text-[14.5px] font-semibold tabular-nums ${
                     ratios.currentRatio !== null && ratios.currentRatio < 1
                       ? 'text-[#B45309]'
                       : 'text-[#0F172A]'
@@ -290,9 +300,9 @@ export function EntityDossierPanel({
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">Interest Cov.</dt>
+                <dt className="text-[12px] uppercase text-[#64748B]">Interest Cov.</dt>
                 <dd
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`font-mono text-[14.5px] font-semibold tabular-nums ${
                     ratios.interestCoverage !== null && ratios.interestCoverage < 1.5
                       ? 'text-[#B45309]'
                       : 'text-[#0F172A]'
@@ -301,22 +311,24 @@ export function EntityDossierPanel({
                   {formatRatio(ratios.interestCoverage)}
                 </dd>
               </div>
+              {ratios.payrollToRevenuePct !== null && (
+                <div>
+                  <dt className="text-[12px] uppercase text-[#64748B]">Payroll / Rev</dt>
+                  <dd className="font-mono text-[14.5px] font-semibold tabular-nums text-[#0F172A]">
+                    {formatPct(ratios.payrollToRevenuePct)}
+                  </dd>
+                </div>
+              )}
               <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">Payroll / Rev</dt>
-                <dd className="font-mono text-[13px] font-semibold tabular-nums text-[#0F172A]">
-                  {formatPct(ratios.payrollToRevenuePct)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">Unfunded Pension</dt>
-                <dd className="font-mono text-[13px] font-semibold tabular-nums text-[#0F172A]">
+                <dt className="text-[12px] uppercase text-[#64748B]">Unfunded Pension</dt>
+                <dd className="font-mono text-[14.5px] font-semibold tabular-nums text-[#0F172A]">
                   {formatPkrBLabeled(fin.unfunded_pension_pkr_m)}
                 </dd>
               </div>
               <div>
-                <dt className="text-[10px] uppercase text-[#64748B]">Equity Position</dt>
+                <dt className="text-[12px] uppercase text-[#64748B]">Equity Position</dt>
                 <dd
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`font-mono text-[14.5px] font-semibold tabular-nums ${
                     fin.total_equity_pkr_m === null
                       ? 'text-[#475569]'
                       : fin.total_equity_pkr_m < 0
@@ -329,7 +341,7 @@ export function EntityDossierPanel({
               </div>
             </dl>
           ) : (
-            <p className="text-[12px] text-[#475569]">
+            <p className="text-[14px] text-[#475569]">
               No FY{activeYear} annual statement available for {soe.short_name}.
               {partYear
                 ? isWithheld(partYear)
@@ -339,18 +351,12 @@ export function EntityDossierPanel({
             </p>
           )}
 
-          {!gov && (
-            <p className="mt-2.5 border-t border-[#E2E8F0] pt-2 text-[11px] text-[#475569]">
-              Governance: no verified governance record.
-            </p>
-          )}
-
           {gov && <GovernanceChips gov={gov} />}
         </div>
       </div>
 
       {unchecked.length > 0 && (
-        <details className="border-t border-[#E2E8F0] px-3 py-2 text-[11px] text-[#475569]">
+        <details className="border-t border-[#E2E8F0] px-3 py-2 text-[13px] text-[#475569]">
           <summary className="cursor-pointer font-medium">
             {unchecked.length} diagnostic(s) not checked
           </summary>
@@ -369,7 +375,7 @@ export function EntityDossierPanel({
             {anomalies.map((flag) => (
               <li
                 key={flag.code}
-                className={`flex items-start gap-2 rounded-sm border px-2 py-1 text-[11px] ${
+                className={`flex items-start gap-2 rounded-sm border px-2 py-1 text-[13px] ${
                   flag.severity === 'critical'
                     ? 'border-[#B91C1C]/30 bg-[#FEF2F2] text-[#B91C1C]'
                     : flag.severity === 'warning'

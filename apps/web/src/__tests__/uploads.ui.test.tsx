@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { saveInternalCircular } from '../lib/vaultDb';
 
+/** The picker labelled just "Company", not "Company these accounts belong to". */
+const COMPANY = /^Company(?! )/;
 const PUBLIC_DATA_DIR = resolve(__dirname, '../../public/data');
 
 vi.mock('../lib/vaultDb', () => ({
@@ -45,7 +47,7 @@ afterEach(() => {
 
 const openVault = async (classification = 'Normal') => {
   render(<App />);
-  fireEvent.click(await screen.findByRole('button', { name: /Private Local Vault/i }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Your documents/ }));
   if (classification) type(/Security classification/, classification);
 };
 const enter = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });
@@ -89,7 +91,7 @@ describe('the case form', () => {
 
   it('puts the case into the brief and keeps it with its own company', async () => {
     render(<App />);
-    await screen.findByRole('button', { name: /Private Local Vault/i });
+    await screen.findByRole('button', { name: /^Your documents/ });
     type(/Case facts/, 'Invented facts about PESCO.');
     type(/Question to decide/, 'Can it be done?');
     type(/Amount involved/, '12.5');
@@ -97,16 +99,16 @@ describe('the case form', () => {
     await waitFor(() => expect(within(sheet()).getByText(/Invented facts about PESCO/)).toBeInTheDocument());
     expect(within(sheet()).getByText(/PKR 12.5 billion/)).toBeInTheDocument();
 
-    type(/Target SOE/, 'nha');
+    type(COMPANY, 'nha');
     expect(screen.getByLabelText(/Case facts/)).toHaveValue('');
     expect(within(sheet()).queryByText(/Invented facts about PESCO/)).not.toBeInTheDocument();
 
-    type(/Target SOE/, 'pesco');
+    type(COMPANY, 'pesco');
     expect(screen.getByLabelText(/Case facts/)).toHaveValue('Invented facts about PESCO.');
     expect(screen.getByLabelText(/Amount involved/)).toHaveValue('12.5');
 
     // Inserting a citation must not wipe the case already typed.
-    fireEvent.click(screen.getByRole('button', { name: /SOE Act Rulebook/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Laws and OMs/ }));
     fireEvent.click((await screen.findAllByRole('button', { name: /Insert citation into draft/i }))[0]!);
     fireEvent.click(await screen.findByRole('button', { name: 'Remove citation' }));
     expect(screen.getByLabelText(/Case facts/)).toHaveValue('Invented facts about PESCO.');
@@ -135,7 +137,22 @@ describe('faults found in review', () => {
     expect(screen.getByLabelText(/Kind of document/)).toHaveValue('om');
   });
 
+  it('asks for no desk while no company is assigned to one', async () => {
+    await openVault();
+    expect(screen.queryByRole('checkbox', { name: 'CF-I' })).not.toBeInTheDocument();
+  });
+
   it('refuses a document for no desk rather than filing it under all four', async () => {
+    // Desk boxes appear only once a company is assigned to a desk.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string) => {
+        const name = String(input).split('/').pop() ?? '';
+        const body = readFileSync(resolve(PUBLIC_DATA_DIR, name), 'utf-8');
+        const assigned = (soes: object[]) => JSON.stringify([{ ...soes[0], cf_desk: 'CF-I' }, ...soes.slice(1)]);
+        return new Response(name === 'soes_master.json' ? assigned(JSON.parse(body)) : body, { status: 200 });
+      }),
+    );
     await openVault();
     for (const desk of ['CF-I', 'CF-II', 'CF-III', 'CF-IV']) {
       fireEvent.click(screen.getByRole('checkbox', { name: desk }));
@@ -152,7 +169,7 @@ describe('faults found in review', () => {
 
   it('says an unreadable amount is not tested', async () => {
     render(<App />);
-    await screen.findByRole('button', { name: /Private Local Vault/i });
+    await screen.findByRole('button', { name: /^Your documents/ });
     type(/Amount involved/, '12,5');
 
     expect(screen.getByRole('alert')).toHaveTextContent(/not understood/);
@@ -161,22 +178,22 @@ describe('faults found in review', () => {
 
   it('keeps an amount applied from the guarantee ledger with its company', async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: /FRDLA Guarantee Ledger/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Guarantee limits/ }));
     fireEvent.change(await screen.findByLabelText(/Amount \(PKR B\)/), { target: { value: '50' } });
     const apply = screen.getByRole('button', { name: 'Apply proposal to ECC brief' });
     expect(apply).toBeDisabled();
-    fireEvent.change(screen.getByLabelText('Target SOE', { selector: '#main-workspace select' }), {
+    fireEvent.change(screen.getByLabelText(COMPANY, { selector: '#main-workspace select' }), {
       target: { value: 'pesco' },
     });
     fireEvent.click(apply);
     const applied = '50';
     expect(screen.getByLabelText(/Amount involved/)).toHaveValue(applied);
     // The ledger has a company picker of its own.
-    fireEvent.click(screen.getByRole('button', { name: /SOE Act Rulebook/i }));
-    const company = (screen.getByLabelText(/Target SOE/) as HTMLSelectElement).value;
+    fireEvent.click(screen.getByRole('button', { name: /^Laws and OMs/ }));
+    const company = (screen.getByLabelText(COMPANY) as HTMLSelectElement).value;
 
-    type(/Target SOE/, company === 'nha' ? 'pesco' : 'nha');
-    type(/Target SOE/, company);
+    type(COMPANY, company === 'nha' ? 'pesco' : 'nha');
+    type(COMPANY, company);
 
     expect(screen.getByLabelText(/Amount involved/)).toHaveValue(applied);
   });
@@ -298,7 +315,7 @@ describe('a classification changed while a file is being read', () => {
 
   it('leaves no statement behind', async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: /Statement Audit/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Check accounts/ }));
     type(/Security classification/, 'Normal');
     const { file, finish } = slow('invented.csv', 'soe_id,fiscal_year\npesco,2025');
     fireEvent.change(document.querySelector('input[type="file"]')!, { target: { files: [file] } });

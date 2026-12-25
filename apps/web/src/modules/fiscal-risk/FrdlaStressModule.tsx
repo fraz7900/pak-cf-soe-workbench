@@ -31,6 +31,7 @@ import {
 } from './facilityLedger';
 import { FrdlaBulletChart } from './FrdlaBulletChart';
 import { SCENARIO_PRESETS, type ScenarioPreset } from './scenarioPresets';
+import { fieldName } from '../../components/fieldNames';
 import { StressSimulator, type ShockControl } from './StressSimulator';
 
 interface FrdlaStressModuleProps {
@@ -184,7 +185,7 @@ export function FrdlaStressModule({
 
   if (!macro || !frdlaResult || !stressResult) {
     return (
-      <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-6 text-[13px] text-[#475569]">
+      <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-6 text-[14.5px] text-[#475569]">
         Macro FRDLA parameters unavailable for FY{activeYear}.
       </div>
     );
@@ -261,17 +262,18 @@ export function FrdlaStressModule({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-[15px] font-semibold tracking-tight text-[#0F294A]">
-          FRDLA Guarantee Ledger &amp; Fiscal Stress Simulator (FY{macro.fiscal_year})
+        <h1 className="text-[18px] font-semibold tracking-tight text-[#0F294A]">
+          Guarantee limits (FY{macro.fiscal_year})
         </h1>
-        <span className="font-mono text-[11px] text-[#475569]">
-          GDP {formatPkrBDirect(macro.nominal_gdp_pkr_b, 0)} · PPP Ref{' '}
-          {formatPkrBDirect(macro.ppp_contingent_exposure_pkr_b, 0)}
+        <span className="font-mono text-[13px] text-[#475569]">
+          GDP {formatPkrBDirect(macro.nominal_gdp_pkr_b, 0)}
+          {macro.ppp_contingent_exposure_pkr_b !== null &&
+            ` · PPP exposure ${formatPkrBDirect(macro.ppp_contingent_exposure_pkr_b, 0)}`}
         </span>
       </div>
 
       {macro.fiscal_year < fiscalYearOf(new Date()) && (
-        <p role="note" className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] p-2 text-[12px] text-[#92400E]">
+        <p role="note" className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] p-2 text-[14px] text-[#92400E]">
           These are FY{macro.fiscal_year} figures. A guarantee issued today falls in FY{fiscalYearOf(new Date())}, for
           which no figures are on record, so a result here does not show that it is within the limits.
         </p>
@@ -280,11 +282,11 @@ export function FrdlaStressModule({
       {/* Bullet / Threshold Charts */}
       <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
         <div className="mb-2.5 flex items-center justify-between border-b border-[#E2E8F0] pb-2">
-          <h2 className="text-[12px] font-semibold text-[#0F172A]">
-            Statutory Ceiling Bullet Charts
+          <h2 className="text-[14px] font-semibold text-[#0F172A]">
+            Limits under the FRDL Act
           </h2>
           <span
-            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-semibold ${
               frdlaResult.hasProposal
                 ? getFrdlaStatusStyle(frdlaReading(frdlaResult.status, frdlaResult.fiscalYear).tone).badgeClass
                 : 'border-[#64748B]/40 bg-[#F8FAFC] text-[#475569]'
@@ -296,7 +298,7 @@ export function FrdlaStressModule({
 
         {/* Quick Scenario / Policy Preset Chips with Hover-to-Preview */}
         <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Scenario presets">
-          <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#475569]">
+          <span className="mr-1 text-[12.5px] font-semibold uppercase tracking-wide text-[#475569]">
             Quick entries (hypothetical):
           </span>
           {SCENARIO_PRESETS.map((preset) => {
@@ -323,7 +325,7 @@ export function FrdlaStressModule({
                 }}
                 onBlur={() => setPreviewPresetId(null)}
                 onClick={() => applyPreset(preset)}
-                className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40 ${
+                className={`rounded-sm border px-2 py-1 text-[13px] font-medium transition-colors disabled:opacity-40 ${
                   isSelected
                     ? 'border-[#065F46] bg-[#065F46] text-white'
                     : isPreviewed
@@ -337,7 +339,7 @@ export function FrdlaStressModule({
           })}
         </div>
 
-        <p className="mb-2.5 text-[11px] text-[#475569]">
+        <p className="mb-2.5 text-[13px] text-[#475569]">
           A guarantee entry fills in an amount; choose the company in the form below (
           {targetName ?? 'none chosen'}).{cannotRun}
         </p>
@@ -345,13 +347,13 @@ export function FrdlaStressModule({
         <FrdlaBulletChart metrics={bulletMetrics} />
 
         {frdlaResult.warnings.length > 0 && (
-          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[11px] text-[#475569]">
+          <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[13px] text-[#475569]">
             {frdlaResult.warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
         )}
-        <p className="mt-2 text-[11px] text-[#475569]">
+        <p className="mt-2 text-[13px] text-[#475569]">
           CDL records on file: {cdlSummary.count}, principal {formatPkrBDirect(cdlSummary.principal === null ? null : cdlSummary.principal / 1000)}{' '}
           (sum of listed records at their own dates; no statutory cap applies).{' '}
           {cdlSummary.arrearsReported === 0 ? 'Arrears status is not reported.' : ''}
@@ -359,21 +361,27 @@ export function FrdlaStressModule({
             ? ` No loan balance is listed for companies whose figures are withheld: ${cdlSummary.withheld.join(', ')}.`
             : ''}
         </p>
-        <p className="mt-1 font-mono text-[10px] text-[#64748B]">
-          {Object.entries(macro.field_sources)
-            .map(([field, ref]) => `${field}: ${ref}`)
-            .join(' · ')}
-        </p>
+        <details className="mt-1 text-[13px] text-[#475569]">
+          <summary className="cursor-pointer text-[#065F46]">Show sources</summary>
+          <dl className="mt-1 space-y-0.5">
+            {Object.entries(macro.field_sources).map(([field, ref]) => (
+              <div key={field}>
+                <dt className="inline font-medium text-[#0F172A]">{fieldName(field)}: </dt>
+                <dd className="inline font-mono">{ref}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
 
         {/* Compact What-If Guarantee Proposal */}
         <div className="mt-3 border-t border-[#E2E8F0] pt-3">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            <label className="block text-[10px] font-medium uppercase text-[#475569]">
-              Target SOE
+            <label className="block text-[12px] font-medium uppercase text-[#475569]">
+              Company
               <select
                 value={targetSoeId}
                 onChange={(e) => setTargetSoeId(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 <option value="">Choose the company…</option>
                 {dataset.soes_master.map((s) => (
@@ -384,7 +392,7 @@ export function FrdlaStressModule({
               </select>
             </label>
 
-            <label className="block text-[10px] font-medium uppercase text-[#475569]">
+            <label className="block text-[12px] font-medium uppercase text-[#475569]">
               Amount (PKR B)
               <input
                 type="number"
@@ -392,11 +400,11 @@ export function FrdlaStressModule({
                 step={10}
                 value={amountPkrB}
                 onChange={(e) => setAmountPkrB(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[14px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               />
             </label>
 
-            <label className="block text-[10px] font-medium uppercase text-[#475569]">
+            <label className="block text-[12px] font-medium uppercase text-[#475569]">
               Risk Wt. (%)
               <input
                 type="number"
@@ -407,16 +415,16 @@ export function FrdlaStressModule({
                 title={nominalStock ? 'No effect: the stock is compared on a nominal basis' : undefined}
                 value={riskWeightPct}
                 onChange={(e) => setRiskWeightPct(e.target.value)}
-                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[14px] font-normal normal-case tabular-nums text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               />
             </label>
 
-            <label className="block text-[10px] font-medium uppercase text-[#475569]">
+            <label className="block text-[12px] font-medium uppercase text-[#475569]">
               Currency
               <select
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value as 'PKR' | 'USD' | 'CNY')}
-                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[12px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
+                className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[14px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
                 <option value="PKR">PKR</option>
                 <option value="USD">USD</option>
@@ -430,7 +438,7 @@ export function FrdlaStressModule({
                 onClick={handleApplyProposal}
                 disabled={blockedReason !== undefined}
                 title={blockedReason}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39]"
               >
                 <FileText className="h-3.5 w-3.5" />
                 Apply proposal to ECC brief
@@ -453,10 +461,10 @@ export function FrdlaStressModule({
                 value={ledgerFilter}
                 onChange={(e) => setLedgerFilter(e.target.value)}
                 placeholder="Filter facility ID, SOE, instrument..."
-                className="w-full rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] py-1 pl-7 pr-2 text-[12px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:outline-none"
+                className="w-full rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] py-1 pl-7 pr-2 text-[14px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:outline-none"
               />
             </div>
-            <span className="hidden whitespace-nowrap font-mono text-[11px] text-[#475569] sm:inline">
+            <span className="hidden whitespace-nowrap font-mono text-[13px] text-[#475569] sm:inline">
               {facilityRows.length} facilities · Click row for provenance
               {missingFields.length > 0 ? ` · Not reported for any: ${missingFields.join(', ')}` : ''}
             </span>
@@ -469,7 +477,7 @@ export function FrdlaStressModule({
                 const { headers, rows, baseName } = ledgerExport();
                 exportRowsToCsv(`${baseName}.csv`, headers, rows);
               }}
-              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
+              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
             >
               <Download className="h-3 w-3" />
               CSV
@@ -480,7 +488,7 @@ export function FrdlaStressModule({
                 const { headers, rows, baseName } = ledgerExport();
                 exportRowsToXlsx(`${baseName}.xlsx`, 'Facility Ledger', headers, rows);
               }}
-              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
+              className="inline-flex items-center gap-1 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46] hover:text-[#065F46]"
             >
               <Download className="h-3 w-3" />
               XLSX
@@ -488,7 +496,7 @@ export function FrdlaStressModule({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 rounded-sm border border-[#0F294A] bg-[#0F294A] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#173964]"
+              className="inline-flex items-center gap-1 rounded-sm border border-[#0F294A] bg-[#0F294A] px-2 py-1 text-[13px] font-medium text-white hover:bg-[#173964]"
             >
               <Printer className="h-3 w-3" />
               Print Brief
@@ -497,7 +505,7 @@ export function FrdlaStressModule({
         </div>
 
         <div className="ledger-scroll max-h-[340px] overflow-auto">
-          <table className="w-full border-collapse text-left text-[12px]">
+          <table className="w-full border-collapse text-left text-[14px]">
             <thead className="sticky top-0 z-10 bg-[#F8FAFC]">
               {ledgerTable.getHeaderGroups().map((hg) => (
                 <tr key={hg.id} className="border-b border-[#E2E8F0]">
@@ -507,7 +515,7 @@ export function FrdlaStressModule({
                     return (
                       <th
                         key={header.id}
-                        className={`whitespace-nowrap border-r border-[#E2E8F0] px-2.5 py-1.5 text-[10.5px] font-semibold uppercase text-[#475569] last:border-r-0 ${
+                        className={`whitespace-nowrap border-r border-[#E2E8F0] px-2.5 py-1.5 text-[12.5px] font-semibold uppercase text-[#475569] last:border-r-0 ${
                           isNum ? 'text-right' : 'text-left'
                         }`}
                       >

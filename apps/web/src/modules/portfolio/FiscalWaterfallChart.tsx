@@ -229,18 +229,18 @@ export function FiscalWaterfallChart({
     <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-2">
         <div>
-          <h2 className="text-[13px] font-semibold text-[#0F294A]">
-            Fiscal Flow Waterfall Bridge (FY{activeYear} · {scopeLabel})
+          <h2 className="text-[14.5px] font-semibold text-[#0F294A]">
+            Where the net fiscal support comes from (FY{activeYear} · {scopeLabel})
           </h2>
-          <p className="text-[11px] text-[#475569]">
-            Hover or click any bar to cross-highlight contributing SOEs in the grid; focus chart to scrub with Home / End / ← / →
+          <p className="text-[13px] text-[#475569]">
+            Click a bar to highlight the companies behind it in the table.
           </p>
         </div>
-        <span className="font-mono text-[11px] text-[#475569]">PKR Billions</span>
+        <span className="font-mono text-[13px] text-[#475569]">PKR Billions</span>
       </div>
 
       {!hasData && (
-        <p className="mb-2 rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[11px] text-[#475569]">
+        <p className="mb-2 rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#475569]">
           No fiscal flow figures are on record for FY{activeYear}.
         </p>
       )}
@@ -251,28 +251,28 @@ export function FiscalWaterfallChart({
         className="mb-2.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
       >
         <div className="flex min-h-[20px] items-center justify-between gap-2">
-          <span className="font-mono text-[11px] font-semibold text-[#0F294A]">
+          <span className="font-mono text-[13px] font-semibold text-[#0F294A]">
             {activeStep?.label ?? 'Net Fiscal Support'}
           </span>
           {pinnedBucket && (
             <button
               type="button"
               onClick={() => onPinnedBucketChange?.(null)}
-              className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#065F46] hover:bg-[#F1F5F9]"
+              className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#065F46] hover:bg-[#F1F5F9]"
             >
               Clear pin
             </button>
           )}
         </div>
-        <dl className="mt-1 grid grid-cols-3 gap-3 text-[12px]">
+        <dl className="mt-1 grid grid-cols-3 gap-3 text-[14px]">
           <div>
-            <dt className="text-[10px] text-[#475569]">FY{activeYear} Amount</dt>
+            <dt className="text-[12px] text-[#475569]">FY{activeYear} Amount</dt>
             <dd className="font-mono font-semibold tabular-nums text-[#0F172A]">
               {activeStep ? formatBillions(activeStep.currB) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#475569]">
+            <dt className="text-[12px] text-[#475569]">
               FY{activeYear - 1} (same {activeStep?.matchedEntities ?? 0} entities)
             </dt>
             <dd className="font-mono tabular-nums text-[#475569]">
@@ -280,7 +280,7 @@ export function FiscalWaterfallChart({
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] text-[#475569]">Like-for-like YoY</dt>
+            <dt className="text-[12px] text-[#475569]">Like-for-like YoY</dt>
             <dd
               className={`font-mono font-medium tabular-nums ${
                 activeYoy === null
@@ -298,7 +298,7 @@ export function FiscalWaterfallChart({
             </dd>
           </div>
         </dl>
-        <p className="mt-1 text-[10px] text-[#475569]">
+        <p className="mt-1 text-[12px] text-[#475569]">
           Year-on-year compares {formatBillions(activeStep?.matchedCurrB ?? null)} (FY{activeYear}) with{' '}
           {formatBillions(activeStep?.prevB ?? null)} for {activeStep?.matchedEntities ?? 0} entities with
           full-year values in both years.
@@ -306,7 +306,7 @@ export function FiscalWaterfallChart({
         </p>
         <p
           data-testid="waterfall-linked-note"
-          className="mt-1 min-h-[18px] truncate font-mono text-[11px] text-[#065F46]"
+          className="mt-1 min-h-[18px] truncate font-mono text-[13px] text-[#065F46]"
         >
           {linkedNoteText}
         </p>
@@ -347,7 +347,7 @@ export function FiscalWaterfallChart({
                   x={margin.left - 6}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#475569] font-mono text-[9.5px]"
+                  className="fill-[#475569] font-mono text-[12px]"
                 >
                   {tick.toFixed(0)}
                 </text>
@@ -434,7 +434,7 @@ export function FiscalWaterfallChart({
                   x={cx}
                   y={Math.max(labelY, 12)}
                   textAnchor="middle"
-                  className="fill-[#0F172A] font-mono text-[10px] font-semibold"
+                  className="fill-[#0F172A] font-mono text-[12px] font-semibold"
                 >
                   {barLabel(step.currB)}
                 </text>
@@ -442,7 +442,7 @@ export function FiscalWaterfallChart({
                   x={cx}
                   y={svgHeight - 10}
                   textAnchor="middle"
-                  className={`font-sans text-[10px] ${
+                  className={`font-sans text-[12px] ${
                     isActive ? 'fill-[#0F294A] font-semibold' : 'fill-[#475569]'
                   }`}
                 >

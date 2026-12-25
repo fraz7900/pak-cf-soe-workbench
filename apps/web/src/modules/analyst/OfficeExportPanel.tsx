@@ -21,7 +21,7 @@ interface OfficeExportPanelProps {
 }
 
 const BUTTON =
-  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]';
+  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]';
 
 /** Shown only when printing: the draft with no official heading. */
 function PrintCopy({ blocks }: { readonly blocks: readonly NoteBlock[] }) {
@@ -106,8 +106,8 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
 
   return (
     <section className="no-print mt-2.5 space-y-2 border-t border-[#E2E8F0] pt-2.5" aria-label="For e-Office">
-      <h3 className="text-[10.5px] font-semibold uppercase tracking-wide text-[#0F294A]">For e-Office</h3>
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#475569]">
+      <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[#0F294A]">For e-Office</h3>
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475569]">
         <label className="flex items-center gap-1">
           First paragraph number
           <input
@@ -129,14 +129,14 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
           {preview.length.toLocaleString('en-US')} characters (the e-Office manual’s screenshots show a limit of 50,000)
         </span>
       </div>
-      <details className="text-[11px]">
+      <details className="text-[13px]">
         <summary className="cursor-pointer text-[#0F172A]">Preview the note</summary>
         <textarea
           readOnly
           aria-label="e-Office note preview"
           rows={12}
           value={preview}
-          className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[10.5px]"
+          className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[12.5px]"
         />
       </details>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -150,13 +150,13 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
           Blank Cabinet summary outline
         </button>
       </div>
-      <ul className="list-disc pl-4 text-[10.5px] text-[#475569]">
+      <ul className="list-disc pl-4 text-[12.5px] text-[#475569]">
         {SUMMARY_REMINDERS.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       {status && (
-        <p role={status.ok ? 'status' : 'alert'} className={`text-[11px] ${status.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>
+        <p role={status.ok ? 'status' : 'alert'} className={`text-[13px] ${status.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>
           {status.text}
         </p>
       )}

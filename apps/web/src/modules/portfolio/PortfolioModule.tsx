@@ -41,7 +41,7 @@ interface PortfolioModuleProps {
 }
 
 const DESK_TITLES: Record<CfDesk | 'ALL', string> = {
-  ALL: 'Wing Overview — Federal SOEs',
+  ALL: 'Companies',
   'CF-I': 'CF-I: Energy & Power Sector',
   'CF-II': 'CF-II: Transport & Infrastructure',
   'CF-III': 'CF-III: Commodities & Industry',
@@ -143,18 +143,18 @@ export function PortfolioModule({
     <div className="space-y-3">
       {/* Compact Header Strip */}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-[15px] font-semibold tracking-tight text-[#0F294A]">
+        <h1 className="text-[18px] font-semibold tracking-tight text-[#0F294A]">
           {DESK_TITLES[activeDesk]}
         </h1>
-        <span className="font-mono text-[11px] text-[#475569]">
-          Click any numeric cell for Audit &amp; Provenance · Click SOE name for Dossier
+        <span className="text-[13px] text-[#475569]">
+          Click a company name for its details, or a figure for its source.
         </span>
       </div>
 
       {scope.note && (
         <p
           role="note"
-          className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[12px] text-[#475569]"
+          className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[14px] text-[#475569]"
         >
           {scope.note}
         </p>

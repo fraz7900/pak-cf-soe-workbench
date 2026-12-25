@@ -25,7 +25,9 @@ export function TopKpiStrip({
       activeDesk === 'ALL' || scope.soes.length === dataset.soes_master.length
         ? `All ${scope.soes.length} SOEs`
         : `${activeDesk} (${scope.soes.length} SOEs)`;
-    return buildKpiItems({ dataset, soes: scope.soes, label, year: activeYear, frdlaYear });
+    const all = buildKpiItems({ dataset, soes: scope.soes, label, year: activeYear, frdlaYear });
+    // No governance record is on file, so a box that can only say "Not reported" is left out.
+    return dataset.governance_compliance.length > 0 ? all : all.filter((item) => item.key !== 'gov');
   }, [dataset, activeDesk, activeYear, frdlaYear]);
 
   return (
@@ -43,13 +45,13 @@ export function TopKpiStrip({
             idx > 0 ? 'border-l border-[#E2E8F0]' : ''
           }`}
         >
-          <span className="text-[10px] font-medium uppercase leading-tight tracking-wide text-[#475569]">
+          <span className="text-[12px] font-medium uppercase leading-tight tracking-wide text-[#475569]">
             {item.label}
           </span>
-          <span className={`whitespace-nowrap font-mono text-[13px] font-semibold leading-snug tabular-nums ${item.valueColor}`}>
+          <span className={`whitespace-nowrap font-mono text-[14.5px] font-semibold leading-snug tabular-nums ${item.valueColor}`}>
             {item.value}
           </span>
-          <span className="font-mono text-[10px] leading-tight text-[#64748B]">{item.sub}</span>
+          <span className="font-mono text-[12px] leading-tight text-[#64748B]">{item.sub}</span>
         </button>
       ))}
     </header>

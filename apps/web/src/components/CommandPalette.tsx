@@ -29,15 +29,17 @@ const NAV_COMMANDS: readonly {
   readonly subtitle: string;
   readonly badge: string;
 }[] = [
-  { id: 'wing_overview', title: 'Wing Overview', subtitle: 'Federal SOE portfolio ledger & waterfall', badge: 'VIEW' },
-  { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-I' },
-  { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-II' },
-  { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-III' },
-  { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'No verified entity assignment: shows all SOEs', badge: 'CF-IV' },
-  { id: 'frdla_ledger', title: 'FRDLA Guarantee Ledger', subtitle: '2% flow / 10% stock caps, stress simulator & facility ledger', badge: 'RISK' },
-  { id: 'rulebook', title: 'SOE Act Rulebook', subtitle: 'Page-cited statute & policy clauses and your documents', badge: 'LAW' },
-  { id: 'statement_audit', title: 'Statement Audit', subtitle: 'Local CSV/XLSX/PDF financial statement ratio evaluator', badge: 'AUDIT' },
-  { id: 'private_vault', title: 'Private Local Vault', subtitle: 'Your documents, Excel overlays, custom rules & AES-GCM backup', badge: 'VAULT' },
+  { id: 'home', title: 'Start', subtitle: 'Choose what you want to do', badge: 'VIEW' },
+  { id: 'wing_overview', title: 'Companies', subtitle: 'All federal SOEs compared', badge: 'VIEW' },
+  { id: 'case_note', title: 'Case note', subtitle: 'ECC / CCoSOE views and board briefs', badge: 'NOTE' },
+  { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'Companies assigned to this desk', badge: 'CF-I' },
+  { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'Companies assigned to this desk', badge: 'CF-II' },
+  { id: 'cf_3', title: 'CF-III: Commodities & Industry', subtitle: 'Companies assigned to this desk', badge: 'CF-III' },
+  { id: 'cf_4', title: 'CF-IV: Governance & Misc PSEs', subtitle: 'Companies assigned to this desk', badge: 'CF-IV' },
+  { id: 'frdla_ledger', title: 'Guarantee limits', subtitle: 'FRDL Act 2% and 10% limits, loan defaults and facility list', badge: 'RISK' },
+  { id: 'rulebook', title: 'Laws and OMs', subtitle: 'SOE Act, policy, PFM Act and your documents, with page numbers', badge: 'LAW' },
+  { id: 'statement_audit', title: 'Check accounts', subtitle: 'Read a statement and compare its ratios', badge: 'AUDIT' },
+  { id: 'private_vault', title: 'Your documents', subtitle: 'Documents, Excel figures, rules and encrypted backup', badge: 'VAULT' },
 ];
 
 function deskToRoute(desk: string | null): NavRouteId {
@@ -239,9 +241,9 @@ export function CommandPalette({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Jump to SOE (OGDCL, QESCO), clause (Section 22, IFRS), or view..."
-          className="flex-1 bg-transparent text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+          className="flex-1 bg-transparent text-[14.5px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
         />
-        <kbd className="hidden rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] text-[#475569] sm:inline">
+        <kbd className="hidden rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[12px] text-[#475569] sm:inline">
           {shortcutLabel}
         </kbd>
         <button
@@ -262,7 +264,7 @@ export function CommandPalette({
         className="ledger-scroll max-h-[55vh] overflow-y-auto py-1"
       >
         {filtered.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[13px] text-[#475569]">
+          <div className="px-4 py-8 text-center text-[14.5px] text-[#475569]">
             No matching SOEs, statutory clauses, or views for &ldquo;{query}&rdquo;.
           </div>
         ) : (
@@ -285,7 +287,7 @@ export function CommandPalette({
                 {showHeader && (
                   <div
                     role="presentation"
-                    className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]"
+                    className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]"
                   >
                     {item.group}
                   </div>
@@ -308,13 +310,13 @@ export function CommandPalette({
                       }`}
                     />
                     <div className="min-w-0">
-                      <div className="truncate text-[13px] font-medium">{item.title}</div>
-                      <div className="truncate text-[11px] text-[#475569]">{item.subtitle}</div>
+                      <div className="truncate text-[14.5px] font-medium">{item.title}</div>
+                      <div className="truncate text-[13px] text-[#475569]">{item.subtitle}</div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span
-                      className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                      className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-medium ${
                         item.badge === 'INTERNAL OM'
                           ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
                           : isSelected
@@ -334,7 +336,7 @@ export function CommandPalette({
       </div>
 
       {/* Footer Hints */}
-      <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[10px] text-[#64748B]">
+      <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[12px] text-[#64748B]">
         <span>↑↓ Navigate · Enter Open · Esc Close · {shortcutLabel} Toggle</span>
         <span>
           {dataset.soes_master.length} SOEs · {dataset.statutory_corpus.length} clauses ·{' '}

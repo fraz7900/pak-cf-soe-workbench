@@ -30,14 +30,14 @@ function UnavailableMetric({ metric }: { readonly metric: BulletThresholdMetric 
   return (
     <div className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-[12px] font-semibold text-[#0F172A]">{metric.label}</span>
+        <span className="text-[14px] font-semibold text-[#0F172A]">{metric.label}</span>
         <span
-          className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${getFrdlaStatusStyle(metric.status).badgeClass}`}
+          className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-semibold ${getFrdlaStatusStyle(metric.status).badgeClass}`}
         >
           {metric.statusLabel}
         </span>
       </div>
-      <p className="mt-1 text-[11px] text-[#475569]">
+      <p className="mt-1 text-[13px] text-[#475569]">
         Cannot be checked against the {metric.capValue.toFixed(1)}% GDP cap:{' '}
         {metric.unavailableReason ?? 'required figure not reported'}.
       </p>
@@ -105,17 +105,17 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
             {/* Fixed-height Readout Strip */}
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span className="text-[12px] font-semibold text-[#0F172A]">{metric.label}</span>
-                <span className="ml-2 text-[11px] text-[#475569]">{metric.sublabel}</span>
+                <span className="text-[14px] font-semibold text-[#0F172A]">{metric.label}</span>
+                <span className="ml-2 text-[13px] text-[#475569]">{metric.sublabel}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[12px] font-semibold tabular-nums text-[#0F172A]">
+                <span className="font-mono text-[14px] font-semibold tabular-nums text-[#0F172A]">
                   {proposedValue.toFixed(2)}
                   {metric.valueUnit} / {metric.capValue.toFixed(1)}
                   {metric.valueUnit}
                 </span>
                 <span
-                  className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${style.badgeClass}`}
+                  className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-semibold ${style.badgeClass}`}
                 >
                   {metric.statusLabel}
                 </span>
@@ -125,7 +125,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
             {/* Reserved-height italic hover-to-preview line (zero layout shift) */}
             <div
               data-testid="frdla-preview-line"
-              className="mt-1 min-h-[20px] font-mono text-[10.5px] italic tabular-nums text-[#0F294A]"
+              className="mt-1 min-h-[20px] font-mono text-[12.5px] italic tabular-nums text-[#0F294A]"
             >
               {isPreviewing
                 ? `Preview: ${metric.previewValuePct!.toFixed(2)}${metric.valueUnit} (${deltaSign}${deltaPp.toFixed(2)}pp vs current)${metric.previewStatus ? ` — ${metric.previewStatus}` : ''}${metric.previewLabel ? ` · ${metric.previewLabel}` : ''}`
@@ -193,19 +193,19 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               />
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
-              <span className="font-mono text-[10.5px] tabular-nums">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#475569]">
+              <span className="font-mono text-[12.5px] tabular-nums">
                 Baseline: {formatPkrBDirect(metric.baselinePkrB)} ({baseUtilPct.toFixed(1)}% of cap)
                 {metric.proposedAdditionPkrB > 0
                   ? ` + Proposal ${formatPkrBDirect(metric.proposedAdditionPkrB)}`
                   : ''}
                 {' · '}Post: {postUtilPct.toFixed(1)}% of cap
               </span>
-              <span className="font-mono text-[10px] tabular-nums text-[#64748B]">
+              <span className="font-mono text-[12px] tabular-nums text-[#64748B]">
                 Domain: 0%–{domainMax.toFixed(1)}% GDP
               </span>
               <span
-                className={`font-mono text-[10.5px] font-medium tabular-nums ${
+                className={`font-mono text-[12.5px] font-medium tabular-nums ${
                   headroomPkrB < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
                 }`}
               >
@@ -218,7 +218,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
       })}
 
       {/* Band Legend */}
-      <div className="flex flex-wrap items-center gap-4 px-1 text-[10px] font-medium text-[#475569]">
+      <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] font-medium text-[#475569]">
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-2 w-3 rounded-sm border border-[#15803D]/30 bg-[#F0FDF4]" />
           0–70% Safe Band
@@ -241,7 +241,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#0F294A] bg-[#FFFFFF]" />
-          Preset Preview Ghost
+          Preview of a quick entry
         </span>
       </div>
     </div>

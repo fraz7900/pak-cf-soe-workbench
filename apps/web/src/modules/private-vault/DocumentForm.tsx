@@ -8,6 +8,7 @@ import {
   type SensitivityLevel,
   type SoeMaster,
 } from '@cf-workbench/domain-rules';
+import { assignedDesks } from '../../utils/desks';
 import { Upload } from 'lucide-react';
 import { extractDocumentText } from '../../lib/docParsers';
 import { ClassificationSelect, MarkingWarning, type Classification } from '../../components/HandlingWarning';
@@ -84,8 +85,8 @@ const FIELD_NAMES: Readonly<Record<HeaderField, string>> = {
 };
 
 const FIELD =
-  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] focus:border-[#065F46] focus:outline-none';
-const LABEL = 'flex flex-col gap-0.5 text-[10.5px] font-medium text-[#475569]';
+  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px] focus:border-[#065F46] focus:outline-none';
+const LABEL = 'flex flex-col gap-0.5 text-[12.5px] font-medium text-[#475569]';
 
 /** Adds a law, OM or case paper to the local vault. */
 export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProps) {
@@ -193,8 +194,8 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
   return (
     <form onSubmit={(e) => void handleSubmit(e)} className="space-y-2.5 border-b border-[#E2E8F0] pb-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[12px] font-semibold text-[#0F172A]">Add a law, OM or case paper</h3>
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46]">
+        <h3 className="text-[14px] font-semibold text-[#0F172A]">Add a law, OM or case paper</h3>
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]">
           <Upload className="h-3 w-3 text-[#065F46]" />
           Extract from PDF / DOCX / TXT
           <input
@@ -278,27 +279,31 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
         </label>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-[11px]">
-        <span className="text-[#475569]">Desks:</span>
-        {ALL_DESKS.map((d) => (
-          <label key={d} className="inline-flex items-center gap-1 text-[#0F172A]">
-            <input
-              type="checkbox"
-              checked={desks.includes(d)}
-              onChange={() =>
-                setDesks((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
-              }
-              className="accent-[#065F46]"
-            />
-            {d}
-          </label>
-        ))}
+      <div className="flex flex-wrap items-center gap-3 text-[13px]">
+        {assignedDesks(companies).length > 0 && (
+          <>
+          <span className="text-[#475569]">Desks:</span>
+          {ALL_DESKS.map((d) => (
+            <label key={d} className="inline-flex items-center gap-1 text-[#0F172A]">
+              <input
+                type="checkbox"
+                checked={desks.includes(d)}
+                onChange={() =>
+                  setDesks((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
+                }
+                className="accent-[#065F46]"
+              />
+              {d}
+            </label>
+          ))}
+          </>
+        )}
         <label className="ml-auto flex items-center gap-1.5 text-[#475569]">
           Sensitivity
           <select
             value={sensitivity}
             onChange={(e) => setSensitivity(e.target.value as SensitivityLevel)}
-            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] text-[#0F172A]"
+            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[13px] text-[#0F172A]"
           >
             <option value="Restricted">Restricted</option>
             <option value="Internal">Internal</option>
@@ -325,12 +330,12 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
           type="button"
           onClick={() => setFields((prev) => withHeader(withoutFilled(prev), prev.body))}
           disabled={!fields.body.trim()}
-          className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-medium text-[#0F172A] hover:border-[#065F46] disabled:opacity-50"
+          className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46] disabled:opacity-50"
         >
           Read details from the text
         </button>
         {filled.length > 0 && (
-          <p role="status" className="text-[10.5px] font-medium text-[#B45309]">
+          <p role="status" className="text-[12.5px] font-medium text-[#B45309]">
             Filled from the document: {filled.map((key) => FIELD_NAMES[key]).join(', ')}. Check each before saving.
           </p>
         )}
@@ -338,7 +343,7 @@ export function DocumentForm({ companies, onFeedback, onSave }: DocumentFormProp
 
       <button
         type="submit"
-        className="rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
+        className="rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39]"
       >
         Add document
       </button>

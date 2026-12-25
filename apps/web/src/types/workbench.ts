@@ -1,6 +1,8 @@
 import type { CfDesk, DataStatus, DocumentType, RecordProvenance } from '@cf-workbench/domain-rules';
 
 export type NavRouteId =
+  | 'home'
+  | 'case_note'
   | 'wing_overview'
   | 'cf_1'
   | 'cf_2'

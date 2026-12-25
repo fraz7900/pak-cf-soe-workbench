@@ -11,7 +11,7 @@ export const HANDLING_NOTICE =
 
 export function HandlingNotice({ text = HANDLING_NOTICE }: { readonly text?: string }) {
   return (
-    <p className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-2 py-1.5 text-[11px] text-[#92400E]">
+    <p className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-2 py-1.5 text-[13px] text-[#92400E]">
       {text}
     </p>
   );
@@ -26,7 +26,7 @@ export function ClassificationSelect({ value, onChange }: ClassificationSelectPr
   const id = useId();
   const refused = value !== '' && value !== 'Normal';
   return (
-    <div className="text-[10.5px] font-medium text-[#475569]">
+    <div className="text-[12.5px] font-medium text-[#475569]">
       <label htmlFor={id} className="mr-1.5">
         Security classification marked on the document
       </label>
@@ -34,7 +34,7 @@ export function ClassificationSelect({ value, onChange }: ClassificationSelectPr
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as Classification)}
-        className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[11px] text-[#0F172A]"
+        className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5 text-[13px] text-[#0F172A]"
       >
         <option value="">Choose before adding</option>
         {CLASSIFICATIONS.map((name) => (
@@ -44,7 +44,7 @@ export function ClassificationSelect({ value, onChange }: ClassificationSelectPr
         ))}
       </select>
       {refused && (
-        <p role="alert" className="mt-1 text-[11px] font-semibold text-[#B91C1C]">
+        <p role="alert" className="mt-1 text-[13px] font-semibold text-[#B91C1C]">
           {value} material cannot be added to this tool.
         </p>
       )}
@@ -57,7 +57,7 @@ export function MarkingWarning({ text }: { readonly text: string }) {
   const marking = classificationMarking(text);
   if (!marking) return null;
   return (
-    <p role="alert" className="text-[11px] font-semibold text-[#B91C1C]">
+    <p role="alert" className="text-[13px] font-semibold text-[#B91C1C]">
       This text carries the word {marking} in capitals. Check how the document is marked; if it is classified, do not add it.
     </p>
   );

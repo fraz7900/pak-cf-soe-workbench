@@ -1,10 +1,13 @@
+import type { CfDesk } from '@cf-workbench/domain-rules';
 import {
   BookOpen,
   Building2,
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
+  FileText,
   Flame,
+  Home,
   Landmark,
   Layers,
   Lock,
@@ -27,6 +30,8 @@ interface LeftNavRailProps {
   readonly internalItemCount: number;
   readonly onOpenCommandPalette: () => void;
   readonly totalSoeCount: number;
+  /** Desks with companies assigned; a desk without any is not listed. */
+  readonly desks: readonly CfDesk[];
 }
 
 interface NavItemDef {
@@ -34,19 +39,22 @@ interface NavItemDef {
   readonly label: string;
   readonly shortLabel: string;
   readonly icon: typeof Layers;
-  readonly section: 'portfolio' | 'tools';
+  readonly section: 'main' | 'desks';
+  readonly desk?: CfDesk;
 }
 
 const NAV_ITEMS: readonly NavItemDef[] = [
-  { id: 'wing_overview', label: 'Wing Overview', shortLabel: 'All SOEs', icon: Layers, section: 'portfolio' },
-  { id: 'cf_1', label: 'CF-I: Energy & Power', shortLabel: 'CF-I', icon: Flame, section: 'portfolio' },
-  { id: 'cf_2', label: 'CF-II: Transport & Infra', shortLabel: 'CF-II', icon: Truck, section: 'portfolio' },
-  { id: 'cf_3', label: 'CF-III: Commodities & Industry', shortLabel: 'CF-III', icon: Wheat, section: 'portfolio' },
-  { id: 'cf_4', label: 'CF-IV: Governance & Misc PSEs', shortLabel: 'CF-IV', icon: Building2, section: 'portfolio' },
-  { id: 'frdla_ledger', label: 'FRDLA Guarantee Ledger', shortLabel: 'FRDLA', icon: ShieldAlert, section: 'tools' },
-  { id: 'rulebook', label: 'SOE Act Rulebook', shortLabel: 'Rulebook', icon: BookOpen, section: 'tools' },
-  { id: 'statement_audit', label: 'Statement Audit', shortLabel: 'Audit', icon: FileSpreadsheet, section: 'tools' },
-  { id: 'private_vault', label: 'Private Local Vault', shortLabel: 'Vault', icon: Lock, section: 'tools' },
+  { id: 'home', label: 'Start', shortLabel: 'Start', icon: Home, section: 'main' },
+  { id: 'wing_overview', label: 'Companies', shortLabel: 'All SOEs', icon: Layers, section: 'main' },
+  { id: 'case_note', label: 'Case note', shortLabel: 'Note', icon: FileText, section: 'main' },
+  { id: 'frdla_ledger', label: 'Guarantee limits', shortLabel: 'FRDLA', icon: ShieldAlert, section: 'main' },
+  { id: 'rulebook', label: 'Laws and OMs', shortLabel: 'Laws', icon: BookOpen, section: 'main' },
+  { id: 'statement_audit', label: 'Check accounts', shortLabel: 'Accounts', icon: FileSpreadsheet, section: 'main' },
+  { id: 'private_vault', label: 'Your documents', shortLabel: 'Documents', icon: Lock, section: 'main' },
+  { id: 'cf_1', label: 'CF-I: Energy & Power', shortLabel: 'CF-I', icon: Flame, section: 'desks', desk: 'CF-I' },
+  { id: 'cf_2', label: 'CF-II: Transport & Infra', shortLabel: 'CF-II', icon: Truck, section: 'desks', desk: 'CF-II' },
+  { id: 'cf_3', label: 'CF-III: Commodities & Industry', shortLabel: 'CF-III', icon: Wheat, section: 'desks', desk: 'CF-III' },
+  { id: 'cf_4', label: 'CF-IV: Governance & Misc PSEs', shortLabel: 'CF-IV', icon: Building2, section: 'desks', desk: 'CF-IV' },
 ];
 
 export function LeftNavRail({
@@ -60,10 +68,51 @@ export function LeftNavRail({
   internalItemCount,
   onOpenCommandPalette,
   totalSoeCount,
+  desks,
 }: LeftNavRailProps) {
-  const portfolioItems = NAV_ITEMS.filter((i) => i.section === 'portfolio');
-  const toolItems = NAV_ITEMS.filter((i) => i.section === 'tools');
+  const mainItems = NAV_ITEMS.filter((i) => i.section === 'main');
+  const deskItems = NAV_ITEMS.filter((i) => i.desk && desks.includes(i.desk));
   const shortcutLabel = getShortcutLabel();
+
+  const renderItem = (item: NavItemDef) => {
+    const Icon = item.icon;
+    const active = activeRoute === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => onSelectRoute(item.id)}
+        title={item.label}
+        aria-current={active ? 'page' : undefined}
+        className={`group flex w-full items-center rounded-sm border text-left text-[14px] font-medium transition-colors ${
+          collapsed ? 'h-8 justify-center px-0' : 'justify-between gap-2 px-2 py-2'
+        } ${
+          active
+            ? 'border-[#065F46]/30 bg-[#F0FDF4] text-[#065F46]'
+            : 'border-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+        }`}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#065F46]' : 'text-[#64748B] group-hover:text-[#0F172A]'}`} />
+          {!collapsed && <span className="truncate">{item.label}</span>}
+        </span>
+        {!collapsed && item.id === 'wing_overview' && (
+          <span className="font-mono text-[12px] tabular-nums text-[#64748B]">{totalSoeCount}</span>
+        )}
+        {!collapsed && item.id === 'private_vault' && (
+          <span
+            className={`rounded-sm border px-1 py-0.2 font-mono text-[12px] tabular-nums ${
+              internalItemCount > 0
+                ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
+                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+            }`}
+          >
+            {internalItemCount}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
     <aside
@@ -78,10 +127,10 @@ export function LeftNavRail({
           <div className="flex min-w-0 items-center gap-2">
             <Landmark className="h-4 w-4 shrink-0 text-[#6EE7B7]" />
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-[12px] font-semibold tracking-tight text-white">
+              <div className="truncate text-[14px] font-semibold tracking-tight text-white">
                 CF Workbench
               </div>
-              <div className="truncate text-[10px] font-normal text-[#CBD5E1]">
+              <div className="truncate text-[12px] font-normal text-[#CBD5E1]">
                 Finance Division
               </div>
             </div>
@@ -106,7 +155,7 @@ export function LeftNavRail({
           type="button"
           onClick={onOpenCommandPalette}
           title={`Open Command Palette (${shortcutLabel})`}
-          className={`flex w-full items-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-[12px] text-[#475569] hover:border-[#065F46] hover:text-[#0F172A] ${
+          className={`flex w-full items-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-[14px] text-[#475569] hover:border-[#065F46] hover:text-[#0F172A] ${
             collapsed ? 'h-7 justify-center px-0' : 'justify-between px-2 py-1.5'
           }`}
         >
@@ -115,7 +164,7 @@ export function LeftNavRail({
             {!collapsed && <span>Search...</span>}
           </span>
           {!collapsed && (
-            <kbd className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1 py-0.5 font-mono text-[10px] text-[#475569]">
+            <kbd className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1 py-0.5 font-mono text-[12px] text-[#475569]">
               {shortcutLabel}
             </kbd>
           )}
@@ -124,97 +173,18 @@ export function LeftNavRail({
 
       {/* Nav Sections */}
       <nav className="ledger-scroll flex-1 overflow-y-auto py-2">
-        {!collapsed && (
-          <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-            Portfolios
-          </div>
+        <div className="space-y-0.5 px-1.5">{mainItems.map(renderItem)}</div>
+        {deskItems.length > 0 && (
+          <>
+            <div className="my-2 border-t border-[#E2E8F0]" />
+            {!collapsed && (
+              <div className="px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+                Desks
+              </div>
+            )}
+            <div className="space-y-0.5 px-1.5">{deskItems.map(renderItem)}</div>
+          </>
         )}
-        <div className="space-y-0.5 px-1.5">
-          {portfolioItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeRoute === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectRoute(item.id)}
-                title={item.label}
-                aria-current={active ? 'page' : undefined}
-                className={`group flex w-full items-center rounded-sm border text-left text-[12px] font-medium transition-colors ${
-                  collapsed ? 'h-8 justify-center px-0' : 'justify-between gap-2 px-2 py-1.5'
-                } ${
-                  active
-                    ? 'border-[#065F46]/30 bg-[#F0FDF4] text-[#065F46]'
-                    : 'border-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <Icon
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      active ? 'text-[#065F46]' : 'text-[#64748B] group-hover:text-[#0F172A]'
-                    }`}
-                  />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </span>
-                {!collapsed && item.id === 'wing_overview' && (
-                  <span className="font-mono text-[10px] tabular-nums text-[#64748B]">
-                    {totalSoeCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="my-2 border-t border-[#E2E8F0]" />
-
-        {!collapsed && (
-          <div className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
-            Risk &amp; Legal
-          </div>
-        )}
-        <div className="space-y-0.5 px-1.5">
-          {toolItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeRoute === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectRoute(item.id)}
-                title={item.label}
-                aria-current={active ? 'page' : undefined}
-                className={`group flex w-full items-center rounded-sm border text-left text-[12px] font-medium transition-colors ${
-                  collapsed ? 'h-8 justify-center px-0' : 'justify-between gap-2 px-2 py-1.5'
-                } ${
-                  active
-                    ? 'border-[#065F46]/30 bg-[#F0FDF4] text-[#065F46]'
-                    : 'border-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <Icon
-                    className={`h-3.5 w-3.5 shrink-0 ${
-                      active ? 'text-[#065F46]' : 'text-[#64748B] group-hover:text-[#0F172A]'
-                    }`}
-                  />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </span>
-                {!collapsed && item.id === 'private_vault' && (
-                  <span
-                    className={`rounded-sm border px-1 py-0.2 font-mono text-[10px] tabular-nums ${
-                      internalItemCount > 0
-                        ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
-                        : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
-                    }`}
-                  >
-                    {internalItemCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
       </nav>
 
       {/* Bottom Fiscal Year Switcher & Offline PWA Lock */}
@@ -222,7 +192,7 @@ export function LeftNavRail({
         {!collapsed ? (
           <div className="space-y-2">
             <div>
-              <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
                 Fiscal Year
               </div>
               <div className="grid grid-cols-4 gap-1">
@@ -233,7 +203,7 @@ export function LeftNavRail({
                       key={yr}
                       type="button"
                       onClick={() => onYearChange(yr)}
-                      className={`rounded-sm border py-1 font-mono text-[11px] font-medium tabular-nums transition-colors ${
+                      className={`rounded-sm border py-1 font-mono text-[13px] font-medium tabular-nums transition-colors ${
                         isActive
                           ? 'border-[#065F46] bg-[#065F46] text-white'
                           : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
@@ -245,19 +215,19 @@ export function LeftNavRail({
                 })}
               </div>
             </div>
-            <div className="flex items-center justify-between rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[11px]">
+            <div className="flex items-center justify-between rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px]">
               <span className="inline-flex items-center gap-1.5 font-medium text-[#15803D]">
                 <Lock className="h-3 w-3" />
-                Offline PWA
+                Works offline
               </span>
-              <span className="font-mono text-[10px] text-[#64748B]">FY{activeYear}</span>
+              <span className="font-mono text-[12px] text-[#64748B]">FY{activeYear}</span>
             </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span
               title={`Fiscal Year FY${activeYear}`}
-              className="font-mono text-[10px] font-semibold text-[#0F294A]"
+              className="font-mono text-[12px] font-semibold text-[#0F294A]"
             >
               {String(activeYear).slice(-2)}
             </span>

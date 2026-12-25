@@ -221,11 +221,11 @@ export function RulebookModule({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-[#0F294A]">
+        <h1 className="flex items-center gap-1.5 text-[18px] font-semibold tracking-tight text-[#0F294A]">
           <BookOpen className="h-4 w-4 text-[#065F46]" />
-          SOE Act &amp; Statutory Rulebook
+          Laws and OMs
         </h1>
-        <span className="font-mono text-[11px] text-[#475569]">
+        <span className="font-mono text-[13px] text-[#475569]">
           {dataset.statutory_corpus.length} public clauses · {dataset.internal_circulars.length} of your documents
         </span>
       </div>
@@ -237,7 +237,7 @@ export function RulebookModule({
             type="button"
             aria-pressed={view === key}
             onClick={() => setView(key)}
-            className={`rounded-sm border px-3 py-1.5 text-[12px] font-medium ${
+            className={`rounded-sm border px-3 py-1.5 text-[14px] font-medium ${
               view === key
                 ? 'border-[#0F294A] bg-[#0F294A] text-white'
                 : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569]'
@@ -261,7 +261,7 @@ export function RulebookModule({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search law and your documents (e.g. guarantee stock, FRDLA 2%, Section 3)..."
-                className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-[13px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
+                className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-8 pr-3 text-[14.5px] text-[#0F172A] placeholder:text-[#64748B] focus:border-[#065F46] focus:bg-[#FFFFFF] focus:outline-none"
               />
             </div>
 
@@ -277,14 +277,14 @@ export function RulebookModule({
                     key={tab.id}
                     type="button"
                     onClick={() => setFilter(tab.id)}
-                    className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors ${
+                    className={`rounded-sm border px-2 py-1 text-[13px] font-medium transition-colors ${
                       active
                         ? 'border-[#065F46] bg-[#065F46] text-white'
                         : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
                     }`}
                   >
                     {tab.label}
-                    <span className={`ml-1 font-mono text-[10px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}>
+                    <span className={`ml-1 font-mono text-[12px] ${active ? 'text-white/80' : 'text-[#64748B]'}`}>
                       {count}
                     </span>
                   </button>
@@ -296,10 +296,10 @@ export function RulebookModule({
           {/* Clause Cards */}
           <div className="space-y-2">
             {dataset.internal_circulars.length > 0 && (
-              <p className="text-[10.5px] text-[#475569]">{CHANGE_CHECK_LIMIT}</p>
+              <p className="text-[12.5px] text-[#475569]">{CHANGE_CHECK_LIMIT}</p>
             )}
             {displayedCards.length === 0 ? (
-              <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[13px] text-[#475569]">
+              <div className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-8 text-center text-[14.5px] text-[#475569]">
                 {filter !== 'ALL' && !allCards.some((c) => c.instrumentKey === filter)
                   ? 'No verified text is on file for this instrument. Checks that depend on it are reported as not checked.'
                   : 'No statutory clauses or documents match your current search and filter.'}
@@ -326,7 +326,7 @@ export function RulebookModule({
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
-                            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[11px] font-semibold ${
+                            className={`rounded-sm border px-1.5 py-0.5 font-mono text-[13px] font-semibold ${
                               isInternal
                                 ? 'border-[#B45309]/40 bg-[#FFFFFF] text-[#B45309]'
                                 : 'border-[#0F294A]/25 bg-[#F8FAFC] text-[#0F294A]'
@@ -334,20 +334,20 @@ export function RulebookModule({
                           >
                             {card.sectionCode}
                           </span>
-                          <span className="text-[11px] font-medium text-[#475569]">
+                          <span className="text-[13px] font-medium text-[#475569]">
                             {card.instrumentLabel}
                           </span>
-                          <span className="font-mono text-[10px] text-[#64748B]">
+                          <span className="font-mono text-[12px] text-[#64748B]">
                             Eff. {formatEffectiveDate(card.effectiveDate)}
                           </span>
-                          <span className="font-mono text-[10px] text-[#64748B]">{card.sourceRef}</span>
+                          <span className="font-mono text-[12px] text-[#64748B]">{card.sourceRef}</span>
                           {card.score !== undefined && (
-                            <span className="font-mono text-[10px] text-[#065F46]">
+                            <span className="font-mono text-[12px] text-[#065F46]">
                               score {card.score.toFixed(2)}
                             </span>
                           )}
                         </div>
-                        <h3 className="mt-1 text-[13px] font-semibold text-[#0F172A]">{card.title}</h3>
+                        <h3 className="mt-1 text-[14.5px] font-semibold text-[#0F172A]">{card.title}</h3>
                       </div>
 
                       <button
@@ -356,7 +356,7 @@ export function RulebookModule({
                           e.stopPropagation();
                           onInsertCitation(card.formattedCitation);
                         }}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1 text-[11px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#065F46] bg-[#F0FDF4] px-2.5 py-1 text-[13px] font-medium text-[#065F46] hover:bg-[#065F46] hover:text-white transition-colors"
                       >
                         <PlusCircle className="h-3.5 w-3.5" />
                         Insert citation into draft
@@ -364,18 +364,18 @@ export function RulebookModule({
                     </div>
 
                     {card.passage && (
-                      <p className="mt-1.5 rounded-sm border-l-2 border-[#B45309] bg-[#FFFFFF] px-2 py-1 text-[12px] leading-relaxed text-[#0F172A]">
+                      <p className="mt-1.5 rounded-sm border-l-2 border-[#B45309] bg-[#FFFFFF] px-2 py-1 text-[14px] leading-relaxed text-[#0F172A]">
                         <span className="font-semibold">{card.passageLabel}:</span> “{card.passage}”
                       </p>
                     )}
 
-                    <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-[#0F172A]">
+                    <p className="mt-1.5 whitespace-pre-line text-[14.5px] leading-relaxed text-[#0F172A]">
                       {card.fullText}
                     </p>
 
                     {card.amendmentNote && (
                       <div
-                        className={`mt-2 rounded-sm border px-2 py-1 text-[11px] ${
+                        className={`mt-2 rounded-sm border px-2 py-1 text-[13px] ${
                           isHighlightedAmendment
                             ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
                             : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
@@ -390,7 +390,7 @@ export function RulebookModule({
                         {card.triggerTags.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2 font-mono text-[9.5px] text-[#475569]"
+                            className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.2 font-mono text-[12px] text-[#475569]"
                           >
                             {tag}
                           </span>

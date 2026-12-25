@@ -45,7 +45,7 @@ const col = createColumnHelper<FacilityRow>();
 
 function mutedCell(text: string, numeric: boolean) {
   return (
-    <span className={`block whitespace-nowrap font-mono text-[11px] tabular-nums text-[#475569] ${numeric ? 'text-right' : ''}`}>
+    <span className={`block whitespace-nowrap font-mono text-[13px] tabular-nums text-[#475569] ${numeric ? 'text-right' : ''}`}>
       {text}
     </span>
   );
@@ -57,7 +57,7 @@ function identityColumns(): ColumnDef<FacilityRow, any>[] {
       id: 'facilityId',
       header: 'Facility ID',
       cell: (info) => (
-        <span className="font-mono text-[11px] font-medium text-[#0F294A]">{info.getValue()}</span>
+        <span className="font-mono text-[13px] font-medium text-[#0F294A]">{info.getValue()}</span>
       ),
     }),
     col.accessor('soeShortName', {
@@ -66,7 +66,7 @@ function identityColumns(): ColumnDef<FacilityRow, any>[] {
       cell: (info) => (
         <span className="font-semibold text-[#0F172A]">
           {info.getValue()}{' '}
-          <span className="font-mono text-[10px] font-normal text-[#64748B]">
+          <span className="font-mono text-[12px] font-normal text-[#64748B]">
             {info.row.original.cfDesk}
           </span>
         </span>
@@ -75,13 +75,13 @@ function identityColumns(): ColumnDef<FacilityRow, any>[] {
     col.accessor((r) => r.record.instrument_type, {
       id: 'instrument',
       header: 'Instrument',
-      cell: (info) => <span className="text-[12px] text-[#475569]">{asText(info.getValue())}</span>,
+      cell: (info) => <span className="text-[14px] text-[#475569]">{asText(info.getValue())}</span>,
     }),
     col.accessor((r) => r.record.principal_pkr_m, {
       id: 'principalPkrM',
       header: 'Principal (PKR B)',
       cell: (info) => (
-        <span className="block text-right font-mono text-[12px] font-medium tabular-nums text-[#0F172A]">
+        <span className="block text-right font-mono text-[14px] font-medium tabular-nums text-[#0F172A]">
           {toBillions(info.getValue())}
         </span>
       ),
@@ -123,7 +123,7 @@ export function buildLedgerColumns(
       cell: (info) => {
         const b = getProvenanceBadge(info.getValue());
         return (
-          <span className={`inline-block whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-[10px] font-medium ${b.className}`}>
+          <span className={`inline-block whitespace-nowrap rounded-sm border px-1.5 py-0.5 text-[12px] font-medium ${b.className}`}>
             {b.label}
           </span>
         );
