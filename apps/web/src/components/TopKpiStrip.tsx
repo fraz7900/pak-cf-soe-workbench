@@ -33,7 +33,7 @@ export function TopKpiStrip({
   return (
     <header
       aria-label="Top fiscal KPI strip"
-      className="no-print flex min-h-14 shrink-0 items-stretch overflow-x-auto border-b border-[#E2E8F0] bg-[#FFFFFF]"
+      className="no-print flex min-h-14 shrink-0 items-stretch overflow-x-auto border-b border-line bg-surface"
     >
       {items.map((item, idx) => (
         <button
@@ -41,17 +41,17 @@ export function TopKpiStrip({
           type="button"
           onClick={() => onInspect(item.record)}
           title={`Click to inspect ${item.label} provenance`}
-          className={`flex min-w-[148px] flex-1 flex-col justify-start px-3 py-1.5 text-left transition-colors hover:bg-[#F1F5F9] focus:bg-[#F1F5F9] focus:outline-none ${
-            idx > 0 ? 'border-l border-[#E2E8F0]' : ''
+          className={`flex min-w-[148px] flex-1 flex-col justify-start px-3 py-1.5 text-left transition-colors hover:bg-wash focus:bg-wash focus:outline-none ${
+            idx > 0 ? 'border-l border-line' : ''
           }`}
         >
-          <span className="text-[12px] font-medium uppercase leading-tight tracking-wide text-[#475569]">
+          <span className="text-[12px] font-medium uppercase leading-tight tracking-wide text-muted">
             {item.label}
           </span>
           <span className={`whitespace-nowrap font-mono text-[14.5px] font-semibold leading-snug tabular-nums ${item.valueColor}`}>
             {item.value}
           </span>
-          <span className="font-mono text-[12px] leading-tight text-[#64748B]">{item.sub}</span>
+          <span className="font-mono text-[12px] leading-tight text-subtle">{item.sub}</span>
         </button>
       ))}
     </header>

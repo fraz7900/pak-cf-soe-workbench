@@ -1,10 +1,10 @@
 import type { GovernanceCompliance } from '@cf-workbench/domain-rules';
 import { NOT_REPORTED } from '../../components/Formatters';
 
-const GOOD = 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
-const WARN = 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]';
-const BAD = 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
-const UNKNOWN = 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]';
+const GOOD = 'border-gain/30 bg-gain-wash text-gain';
+const WARN = 'border-seal/35 bg-seal-wash text-seal';
+const BAD = 'border-breach/35 bg-breach-wash text-breach';
+const UNKNOWN = 'border-line bg-page text-muted';
 
 /** A null finding is unknown: neutral colour and no verdict. */
 function chipClass(value: boolean | null, adverse: string): string {
@@ -38,7 +38,7 @@ export function GovernanceChips({ gov }: { readonly gov: GovernanceCompliance })
     ],
   ];
   return (
-    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#E2E8F0] pt-2 text-[12px] font-medium">
+    <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-line pt-2 text-[12px] font-medium">
       {chips.map(([text, className]) => (
         <span key={text} className={`rounded-sm border px-1.5 py-0.5 ${className}`}>
           {text}

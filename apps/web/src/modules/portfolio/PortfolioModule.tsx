@@ -144,17 +144,17 @@ export function PortfolioModule({
     <div className="space-y-3">
       {/* Compact Header Strip */}
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-[18px] font-semibold tracking-tight text-[#0F294A]">
+        <h1 className="text-[18px] font-semibold tracking-tight text-navy">
           {DESK_TITLES[activeDesk]}
         </h1>
-        <span className="text-[13px] text-[#475569]">
+        <span className="text-[13px] text-muted">
           Click a company name for its details, or a figure for its source.
         </span>
       </div>
 
       <p
         role="note"
-        className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-3 py-2 text-[14px] text-[#92400E]"
+        className="rounded-sm border border-seal/40 bg-seal-wash px-3 py-2 text-[14px] text-seal-dark"
       >
         {coverageStatement(dataset.soes_master, activeYear)}
       </p>
@@ -162,7 +162,7 @@ export function PortfolioModule({
       {scope.note && (
         <p
           role="note"
-          className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[14px] text-[#475569]"
+          className="rounded-sm border border-dashed border-subtle/50 bg-page px-3 py-2 text-[14px] text-muted"
         >
           {scope.note}
         </p>

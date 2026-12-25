@@ -87,7 +87,7 @@ function sumItem(scope: KpiScope, spec: SumItemSpec): KpiItem {
     label: spec.label,
     value,
     sub: `FY${scope.year} · ${spec.curr.reported} of ${spec.curr.of} companies${leftNote}`,
-    valueColor: spec.curr.total === null ? 'text-[#475569]' : spec.valueColor,
+    valueColor: spec.curr.total === null ? 'text-muted' : spec.valueColor,
     record: {
       id: `kpi-${spec.key}-${scope.label}-${scope.year}`,
       category: 'KPI',
@@ -141,7 +141,7 @@ function lossItem(scope: KpiScope): KpiItem {
     ),
     source: documentList(statements(year)),
     formula: `Sum of net losses across ${lossCount} loss-making SOEs.`,
-    valueColor: 'text-[#B91C1C]',
+    valueColor: 'text-breach',
     tone: 'critical',
   });
 }
@@ -159,7 +159,7 @@ function supportItem(scope: KpiScope): KpiItem {
     source: documentList(current),
     formula:
       '(Subsidies + Grants + Equity + Government Loans) - (Other Tax Contribution + Taxes + Dividends + Markup Accrued).',
-    valueColor: 'text-[#0F172A]',
+    valueColor: 'text-ink',
     tone: 'warning',
   });
 }
@@ -180,7 +180,7 @@ function debtItem(scope: KpiScope): KpiItem {
     change: likeForLike(statements(scope.year), statements(scope.year - 1), (f) => [f.total_debt_pkr_m]),
     source: documentList(statements(scope.year)),
     formula: 'Sum of total debt as reported in each full-year statement (not consolidated for intra-group debt).',
-    valueColor: 'text-[#0F172A]',
+    valueColor: 'text-ink',
     tone: 'neutral',
   });
 }
@@ -199,10 +199,10 @@ function frdlaTone(pct: number | null, cap: number | null): SemanticTone {
 }
 
 const TONE_COLOR: Readonly<Record<SemanticTone, string>> = {
-  critical: 'text-[#B91C1C]',
-  warning: 'text-[#B45309]',
-  positive: 'text-[#15803D]',
-  neutral: 'text-[#475569]',
+  critical: 'text-breach',
+  warning: 'text-seal',
+  positive: 'text-gain',
+  neutral: 'text-muted',
 };
 
 function frdlaItem({ dataset, frdlaYear }: KpiScope): KpiItem {

@@ -92,6 +92,21 @@ describe('the side panel', () => {
   });
 });
 
+describe('the companies table', () => {
+  it('drops the sector line in compact rows but keeps the audit warnings', async () => {
+    await start();
+    fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
+    const table = () => within(screen.getByRole('main')).getAllByRole('table')[0]!;
+    const warnings = within(table()).getAllByText('Unaudited accounts').length;
+    expect(within(table()).getAllByText(/Oil & Gas/).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compact rows' }));
+
+    expect(within(table()).queryByText(/Oil & Gas/)).not.toBeInTheDocument();
+    expect(within(table()).getAllByText('Unaudited accounts')).toHaveLength(warnings);
+  });
+});
+
 describe('how much is held', () => {
   it('is said on the start screen and beside the totals', async () => {
     await start();

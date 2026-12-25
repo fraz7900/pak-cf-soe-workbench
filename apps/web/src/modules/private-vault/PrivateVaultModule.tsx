@@ -19,11 +19,7 @@ import {
 } from '@cf-workbench/domain-rules';
 import { assignedDesks } from '../../utils/desks';
 import { Download, KeyRound, Lock, Search, Trash2, Upload } from 'lucide-react';
-import {
-  downloadExcelTemplate,
-  parseSpreadsheetOverlay,
-  type OverlaySpreadsheetTable,
-} from '../../lib/docParsers';
+import type { OverlaySpreadsheetTable } from '../../lib/docParsers';
 import { ClassificationSelect, HandlingNotice, type Classification } from '../../components/HandlingWarning';
 import { decryptVaultOverlay, encryptVaultOverlay, MIN_PASSPHRASE_LENGTH } from '../../lib/vaultCrypto';
 import {
@@ -125,9 +121,19 @@ export function PrivateVaultModule({
     setOverlayClassification('');
     const turn = ++overlayTurn.current;
     setFeedback(null);
-    const buffer = await file.arrayBuffer();
-    if (turn !== overlayTurn.current) return;
-    const res = parseSpreadsheetOverlay(buffer, file.name, overlayTarget);
+    let res;
+    try {
+      const { parseSpreadsheetOverlay } = await import('../../lib/docParsers');
+      // Refused or replaced while the reader was loading: do not read it at all.
+      if (turn !== overlayTurn.current) return;
+      const buffer = await file.arrayBuffer();
+      if (turn !== overlayTurn.current) return;
+      res = parseSpreadsheetOverlay(buffer, file.name, overlayTarget);
+    } catch (err) {
+      if (turn !== overlayTurn.current) return;
+      setFeedback({ type: 'err', msg: err instanceof Error ? err.message : String(err) });
+      return;
+    }
     if (res.validRows.length === 0) {
       setFeedback({
         type: 'err',
@@ -141,6 +147,15 @@ export function PrivateVaultModule({
       type: res.errors.length > 0 ? 'warn' : 'ok',
       msg: `Merged ${res.validRows.length} row(s) into ${overlayTarget}${res.errors.length > 0 ? ` (${res.errors.length} row error(s) skipped)` : ''}.`,
     });
+  };
+
+  const handleTemplate = async (table: OverlaySpreadsheetTable) => {
+    try {
+      const { downloadExcelTemplate } = await import('../../lib/docParsers');
+      downloadExcelTemplate(table);
+    } catch {
+      setFeedback({ type: 'err', msg: 'The template could not be made: nothing was saved. Reload the page and try again.' });
+    }
   };
 
   const handleResetOverlayTable = async (table: OverlaySpreadsheetTable) => {
@@ -244,19 +259,19 @@ export function PrivateVaultModule({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="flex items-center gap-1.5 text-[18px] font-semibold tracking-tight text-[#0F294A]">
-          <Lock className="h-4 w-4 text-[#065F46]" />
+        <h1 className="flex items-center gap-1.5 text-[18px] font-semibold tracking-tight text-navy">
+          <Lock className="h-4 w-4 text-treasury" />
           Your documents
         </h1>
-        <span className="font-mono text-[13px] text-[#475569]">
+        <span className="font-mono text-[13px] text-muted">
           Saved in this browser without encryption · only exported backups are encrypted
         </span>
       </div>
 
       <HandlingNotice />
 
-      <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF]">
-        <div className="flex flex-wrap border-b border-[#E2E8F0] bg-[#F8FAFC]">
+      <section className="rounded-sm border border-line bg-surface">
+        <div className="flex flex-wrap border-b border-line bg-page">
           {subtabs.map((tab) => (
             <button
               key={tab.id}
@@ -267,8 +282,8 @@ export function PrivateVaultModule({
               }}
               className={`border-b-2 px-3 py-2 text-[14px] font-medium transition-colors ${
                 subtab === tab.id
-                  ? 'border-[#065F46] bg-[#FFFFFF] text-[#065F46]'
-                  : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                  ? 'border-treasury bg-surface text-treasury'
+                  : 'border-transparent text-muted hover:text-ink'
               }`}
             >
               {tab.label}
@@ -281,10 +296,10 @@ export function PrivateVaultModule({
             <div
               className={`mb-3 rounded-sm border px-2.5 py-1.5 text-[14px] ${
                 feedback.type === 'err'
-                  ? 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]'
+                  ? 'border-breach/35 bg-breach-wash text-breach'
                   : feedback.type === 'warn'
-                    ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
-                    : 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]'
+                    ? 'border-seal/40 bg-seal-wash text-seal'
+                    : 'border-gain/30 bg-gain-wash text-gain'
               }`}
             >
               {feedback.msg}
@@ -300,23 +315,23 @@ export function PrivateVaultModule({
               />
 
               {dataset.internal_circulars.length > 0 && (
-                <div className="space-y-1.5 border-b border-[#E2E8F0] pb-3">
-                  <h4 className="text-[13px] font-semibold uppercase text-[#475569]">
+                <div className="space-y-1.5 border-b border-line pb-3">
+                  <h4 className="text-[13px] font-semibold uppercase text-muted">
                     Saved documents
                   </h4>
-                  <p className="text-[12.5px] text-[#475569]">{CHANGE_CHECK_LIMIT}</p>
+                  <p className="text-[12.5px] text-muted">{CHANGE_CHECK_LIMIT}</p>
                   {dataset.internal_circulars.map((c) => (
                     <div
                       key={c.circular_id}
-                      className="flex items-start justify-between gap-2 rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-2.5 py-2 text-[14px]"
+                      className="flex items-start justify-between gap-2 rounded-sm border border-seal/40 bg-seal-wash px-2.5 py-2 text-[14px]"
                     >
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[13px] font-semibold text-[#B45309]">
+                          <span className="font-mono text-[13px] font-semibold text-seal">
                             {c.om_reference}
                           </span>
-                          <span className="font-semibold text-[#0F172A]">{c.title}</span>
-                          <span className="text-[12px] text-[#475569]">
+                          <span className="font-semibold text-ink">{c.title}</span>
+                          <span className="text-[12px] text-muted">
                             {DOCUMENT_TYPE_LABELS[documentTypeOf(c)]}
                             {c.applicable_soes.length > 0
                               ? ` · ${c.applicable_soes
@@ -324,26 +339,26 @@ export function PrivateVaultModule({
                                   .join(', ')}`
                               : ' · no particular company'}
                           </span>
-                          <span className="rounded-sm border border-[#B45309]/40 bg-[#FFFFFF] px-1 text-[12px] text-[#B45309]">
+                          <span className="rounded-sm border border-seal/40 bg-surface px-1 text-[12px] text-seal">
                             {c.sensitivity}
                           </span>
                         </div>
                         {(changes.get(c.circular_id) ?? []).map((change) => (
-                          <p key={`${change.byId}-${change.kind}`} className="mt-0.5 text-[13px] font-semibold text-[#B91C1C]">
+                          <p key={`${change.byId}-${change.kind}`} className="mt-0.5 text-[13px] font-semibold text-breach">
                             {changeLabel(change)}
                           </p>
                         ))}
                         {supersedesNothing(c, dataset.internal_circulars) && (
-                          <p className="mt-0.5 text-[13px] text-[#B45309]">
+                          <p className="mt-0.5 text-[13px] text-seal">
                             “Supersedes {c.supersedes_ref}” matches no saved upload exactly: check the number and date.
                           </p>
                         )}
                         {findRevisions(c.body_text, c.om_reference).length > 0 && (
-                          <p className="mt-0.5 text-[13px] text-[#B45309]">
+                          <p className="mt-0.5 text-[13px] text-seal">
                             Has words such as amended or cancelled: check what they refer to.
                           </p>
                         )}
-                        <p className="mt-0.5 line-clamp-2 text-[13px] text-[#475569]">
+                        <p className="mt-0.5 line-clamp-2 text-[13px] text-muted">
                           {c.body_text}
                         </p>
                       </div>
@@ -351,7 +366,7 @@ export function PrivateVaultModule({
                         type="button"
                         onClick={() => void handleDeleteCircular(c.circular_id)}
                         aria-label={`Delete ${c.om_reference}`}
-                        className="p-1 text-[#475569] hover:text-[#B91C1C]"
+                        className="p-1 text-muted hover:text-breach"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -361,17 +376,17 @@ export function PrivateVaultModule({
               )}
 
               <div>
-                <h4 className="mb-1.5 text-[13px] font-semibold uppercase text-[#475569]">
+                <h4 className="mb-1.5 text-[13px] font-semibold uppercase text-muted">
                   Search the law and your documents
                 </h4>
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-subtle" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search SOE Act, FRDLA, Sec. 22(2), IFRS, or words in your documents"
-                    className="w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-8 pr-2.5 text-[14px] focus:border-[#065F46] focus:outline-none"
+                    className="w-full rounded-sm border border-line bg-page py-1.5 pl-8 pr-2.5 text-[14px] focus:border-treasury focus:outline-none"
                   />
                 </div>
                 <ul className="mt-2 space-y-1.5">
@@ -380,26 +395,26 @@ export function PrivateVaultModule({
                       key={hit.id}
                       className={`rounded-sm border px-2.5 py-2 text-[14px] ${
                         hit.sourceLayer === 'internal_om'
-                          ? 'border-[#B45309]/40 bg-[#FFFBEB]'
-                          : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                          ? 'border-seal/40 bg-seal-wash'
+                          : 'border-line bg-page'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#0F172A]">{hit.title}</span>
+                        <span className="font-semibold text-ink">{hit.title}</span>
                         <span
                           className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] ${
                             hit.sourceLayer === 'internal_om'
-                              ? 'border-[#B45309]/40 bg-[#FFFFFF] text-[#B45309]'
-                              : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569]'
+                              ? 'border-seal/40 bg-surface text-seal'
+                              : 'border-line bg-surface text-muted'
                           }`}
                         >
                           {hit.documentType ? DOCUMENT_TYPE_LABELS[hit.documentType] : 'Public Statute'}
                         </span>
                       </div>
-                      <div className="mt-0.5 font-mono text-[12px] text-[#475569]">
+                      <div className="mt-0.5 font-mono text-[12px] text-muted">
                         {hit.citationRef}
                       </div>
-                      <p className="mt-1 text-[13px] text-[#0F172A]">{hit.snippet}</p>
+                      <p className="mt-1 text-[13px] text-ink">{hit.snippet}</p>
                     </li>
                   ))}
                 </ul>
@@ -410,7 +425,7 @@ export function PrivateVaultModule({
           {subtab === 'overlays' && (
             <div className="space-y-3">
               <div>
-                <h3 className="mb-2 text-[14px] font-semibold text-[#0F172A]">
+                <h3 className="mb-2 text-[14px] font-semibold text-ink">
                   Download canonical Excel templates
                 </h3>
                 <div className="flex flex-wrap gap-1.5">
@@ -418,18 +433,18 @@ export function PrivateVaultModule({
                     <button
                       key={tbl.id}
                       type="button"
-                      onClick={() => downloadExcelTemplate(tbl.id)}
-                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]"
+                      onClick={() => void handleTemplate(tbl.id)}
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-page px-2.5 py-1.5 text-[13px] font-medium text-ink hover:border-treasury"
                     >
-                      <Download className="h-3.5 w-3.5 text-[#065F46]" />
+                      <Download className="h-3.5 w-3.5 text-treasury" />
                       Template: {tbl.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <div className="border-t border-[#E2E8F0] pt-3">
-                <h3 className="mb-2 text-[14px] font-semibold text-[#0F172A]">
+              <div className="border-t border-line pt-3">
+                <h3 className="mb-2 text-[14px] font-semibold text-ink">
                   Upload validated overlay (.xlsx or .csv)
                 </h3>
                 <div className="mb-2">
@@ -439,7 +454,7 @@ export function PrivateVaultModule({
                   <select
                     value={overlayTarget}
                     onChange={(e) => setOverlayTarget(e.target.value as OverlaySpreadsheetTable)}
-                    className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[14px] text-[#0F172A]"
+                    className="rounded-sm border border-line bg-page px-2.5 py-1.5 text-[14px] text-ink"
                   >
                     {OVERLAY_TABLES.map((tbl) => (
                       <option key={tbl.id} value={tbl.id}>
@@ -447,7 +462,7 @@ export function PrivateVaultModule({
                       </option>
                     ))}
                   </select>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39]">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-treasury bg-treasury px-3 py-1.5 text-[13px] font-medium text-white hover:bg-treasury-dark">
                     <Upload className="h-3.5 w-3.5" />
                     Select overlay file
                     <input
@@ -469,11 +484,11 @@ export function PrivateVaultModule({
                     return (
                       <div
                         key={tbl.id}
-                        className="flex items-center justify-between rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-[14px]"
+                        className="flex items-center justify-between rounded-sm border border-line bg-page px-2.5 py-2 text-[14px]"
                       >
                         <div>
-                          <div className="text-[12.5px] text-[#475569]">{tbl.label}</div>
-                          <div className="font-mono font-semibold tabular-nums text-[#0F172A]">
+                          <div className="text-[12.5px] text-muted">{tbl.label}</div>
+                          <div className="font-mono font-semibold tabular-nums text-ink">
                             {count} row(s)
                           </div>
                         </div>
@@ -481,7 +496,7 @@ export function PrivateVaultModule({
                           <button
                             type="button"
                             onClick={() => void handleResetOverlayTable(tbl.id)}
-                            className="text-[13px] text-[#B91C1C] hover:underline"
+                            className="text-[13px] text-breach hover:underline"
                           >
                             Reset
                           </button>
@@ -498,12 +513,12 @@ export function PrivateVaultModule({
             <div className="space-y-3">
               <form
                 onSubmit={(e) => void handleAddRule(e)}
-                className="space-y-2 border-b border-[#E2E8F0] pb-3"
+                className="space-y-2 border-b border-line pb-3"
               >
-                <h3 className="text-[14px] font-semibold text-[#0F172A]">
+                <h3 className="text-[14px] font-semibold text-ink">
                   Add custom desk compliance rule
                 </h3>
-                <p className="text-[13px] text-[#475569]">
+                <p className="text-[13px] text-muted">
                   No verified entity-to-desk assignment exists, so desk-scoped rules are shown in
                   briefs as not checked.
                 </p>
@@ -513,12 +528,12 @@ export function PrivateVaultModule({
                     placeholder="Rule title"
                     value={ruleTitle}
                     onChange={(e) => setRuleTitle(e.target.value)}
-                    className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px] sm:col-span-2"
+                    className="rounded-sm border border-line bg-page px-2 py-1.5 text-[14px] sm:col-span-2"
                   />
                   <select
                     value={ruleSeverity}
                     onChange={(e) => setRuleSeverity(e.target.value as 'pass' | 'warning' | 'fail')}
-                    className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px]"
+                    className="rounded-sm border border-line bg-page px-2 py-1.5 text-[14px]"
                   >
                     <option value="warning">Warning</option>
                     <option value="fail">Fail</option>
@@ -528,7 +543,7 @@ export function PrivateVaultModule({
                     <select
                       value={ruleDesk}
                       onChange={(e) => setRuleDesk(e.target.value as CfDesk)}
-                      className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px]"
+                      className="rounded-sm border border-line bg-page px-2 py-1.5 text-[14px]"
                     >
                       {ALL_DESKS.map((d) => (
                         <option key={d} value={d}>
@@ -542,14 +557,14 @@ export function PrivateVaultModule({
                     placeholder="OM Reference (optional)"
                     value={ruleOmRef}
                     onChange={(e) => setRuleOmRef(e.target.value)}
-                    className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 font-mono text-[14px]"
+                    className="rounded-sm border border-line bg-page px-2 py-1.5 font-mono text-[14px]"
                   />
                   <input
                     type="text"
                     placeholder="Keywords (comma-separated)"
                     value={ruleKeywords}
                     onChange={(e) => setRuleKeywords(e.target.value)}
-                    className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[14px]"
+                    className="rounded-sm border border-line bg-page px-2 py-1.5 text-[14px]"
                   />
                 </div>
                 <textarea
@@ -557,11 +572,11 @@ export function PrivateVaultModule({
                   placeholder="Rule description and required action..."
                   value={ruleDesc}
                   onChange={(e) => setRuleDesc(e.target.value)}
-                  className="prose-editor w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2"
+                  className="prose-editor w-full rounded-sm border border-line bg-page p-2"
                 />
                 <button
                   type="submit"
-                  className="rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39]"
+                  className="rounded-sm border border-treasury bg-treasury px-3 py-1.5 text-[13px] font-medium text-white hover:bg-treasury-dark"
                 >
                   Save custom rule
                 </button>
@@ -569,19 +584,19 @@ export function PrivateVaultModule({
 
               <div className="space-y-1.5">
                 {dataset.custom_rules.length === 0 ? (
-                  <p className="text-[14px] text-[#475569]">No custom desk rules saved.</p>
+                  <p className="text-[14px] text-muted">No custom desk rules saved.</p>
                 ) : (
                   dataset.custom_rules.map((r) => (
                     <div
                       key={r.rule_id}
-                      className="flex items-start justify-between gap-2 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-[14px]"
+                      className="flex items-start justify-between gap-2 rounded-sm border border-line bg-page px-2.5 py-2 text-[14px]"
                     >
                       <div>
-                        <span className="font-semibold text-[#0F172A]">{r.title}</span>
-                        <span className="ml-2 font-mono text-[12px] uppercase text-[#475569]">
+                        <span className="font-semibold text-ink">{r.title}</span>
+                        <span className="ml-2 font-mono text-[12px] uppercase text-muted">
                           {r.severity} | {r.applicable_desks.join(', ')}
                         </span>
-                        <p className="mt-0.5 text-[13px] text-[#475569]">{r.description}</p>
+                        <p className="mt-0.5 text-[13px] text-muted">{r.description}</p>
                       </div>
                       <button
                         type="button"
@@ -589,7 +604,7 @@ export function PrivateVaultModule({
                           await deleteCustomRule(r.rule_id);
                           await onVaultChanged();
                         }}
-                        className="p-1 text-[#475569] hover:text-[#B91C1C]"
+                        className="p-1 text-muted hover:text-breach"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -602,12 +617,12 @@ export function PrivateVaultModule({
 
           {subtab === 'backup' && (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0F172A]">
-                  <KeyRound className="h-3.5 w-3.5 text-[#065F46]" />
+              <div className="rounded-sm border border-line bg-page p-3">
+                <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+                  <KeyRound className="h-3.5 w-3.5 text-treasury" />
                   Export encrypted vault (.cfvault.enc)
                 </h3>
-                <p className="mt-1 text-[13px] text-[#475569]">
+                <p className="mt-1 text-[13px] text-muted">
                   The backup file is encrypted with your passphrase (PBKDF2-SHA256, 150,000 iterations; AES-GCM 256-bit). What stays in this browser is not encrypted.
                 </p>
                 <input
@@ -615,24 +630,24 @@ export function PrivateVaultModule({
                   placeholder="Passphrase (min 8 characters)"
                   value={passphrase}
                   onChange={(e) => setPassphrase(e.target.value)}
-                  className="mt-2.5 w-full rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1.5 text-[14px]"
+                  className="mt-2.5 w-full rounded-sm border border-line bg-surface px-2.5 py-1.5 text-[14px]"
                 />
                 <button
                   type="button"
                   disabled={busyCrypto}
                   onClick={() => void handleExportEncrypted()}
-                  className="mt-2.5 rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[13px] font-medium text-white hover:bg-[#054d39] disabled:opacity-60"
+                  className="mt-2.5 rounded-sm border border-treasury bg-treasury px-3 py-1.5 text-[13px] font-medium text-white hover:bg-treasury-dark disabled:opacity-60"
                 >
                   Export encrypted vault
                 </button>
               </div>
 
-              <div className="rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0F172A]">
-                  <Upload className="h-3.5 w-3.5 text-[#065F46]" />
+              <div className="rounded-sm border border-line bg-page p-3">
+                <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-ink">
+                  <Upload className="h-3.5 w-3.5 text-treasury" />
                   Import encrypted vault (.cfvault.enc)
                 </h3>
-                <p className="mt-1 text-[13px] text-[#475569]">
+                <p className="mt-1 text-[13px] text-muted">
                   Replaces current IndexedDB records after decryption and schema validation.
                 </p>
                 <input
@@ -640,10 +655,10 @@ export function PrivateVaultModule({
                   placeholder="Decryption passphrase"
                   value={importPassphrase}
                   onChange={(e) => setImportPassphrase(e.target.value)}
-                  className="mt-2.5 w-full rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2.5 py-1.5 text-[14px]"
+                  className="mt-2.5 w-full rounded-sm border border-line bg-surface px-2.5 py-1.5 text-[14px]"
                 />
-                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-1.5 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]">
-                  <Upload className="h-3.5 w-3.5 text-[#065F46]" />
+                <label className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink hover:border-treasury">
+                  <Upload className="h-3.5 w-3.5 text-treasury" />
                   Import encrypted vault
                   <input
                     type="file"

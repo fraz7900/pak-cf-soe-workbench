@@ -88,23 +88,23 @@ export function LeftNavRail({
           collapsed ? 'h-8 justify-center px-0' : 'justify-between gap-2 px-2 py-2'
         } ${
           active
-            ? 'border-[#065F46]/30 bg-[#F0FDF4] text-[#065F46]'
-            : 'border-transparent text-[#475569] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            ? 'border-treasury/30 bg-gain-wash text-treasury'
+            : 'border-transparent text-muted hover:bg-wash hover:text-ink'
         }`}
       >
         <span className="flex min-w-0 items-center gap-2">
-          <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#065F46]' : 'text-[#64748B] group-hover:text-[#0F172A]'}`} />
+          <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-treasury' : 'text-subtle group-hover:text-ink'}`} />
           {!collapsed && <span className="truncate">{item.label}</span>}
         </span>
         {!collapsed && item.id === 'wing_overview' && (
-          <span className="font-mono text-[12px] tabular-nums text-[#64748B]">{totalSoeCount}</span>
+          <span className="font-mono text-[12px] tabular-nums text-subtle">{totalSoeCount}</span>
         )}
         {!collapsed && item.id === 'private_vault' && (
           <span
             className={`rounded-sm border px-1 py-0.2 font-mono text-[12px] tabular-nums ${
               internalItemCount > 0
-                ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
-                : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]'
+                ? 'border-seal/40 bg-seal-wash text-seal'
+                : 'border-line bg-page text-subtle'
             }`}
           >
             {internalItemCount}
@@ -117,20 +117,20 @@ export function LeftNavRail({
   return (
     <aside
       aria-label="Primary workbench navigation"
-      className={`no-print flex shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-[width] duration-150 ${
+      className={`no-print flex shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150 ${
         collapsed ? 'w-[48px]' : 'w-[220px]'
       }`}
     >
       {/* Top Navy Emblem Strip */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#0A1D35] bg-[#0F294A] px-2.5 text-white">
+      <div className="flex h-12 shrink-0 items-center justify-between border-b border-navy-950 bg-navy px-2.5 text-white">
         {!collapsed && (
           <div className="flex min-w-0 items-center gap-2">
-            <Landmark className="h-4 w-4 shrink-0 text-[#6EE7B7]" />
+            <Landmark className="h-4 w-4 shrink-0 text-mint" />
             <div className="min-w-0 leading-tight">
               <div className="truncate text-[14px] font-semibold tracking-tight text-white">
                 CF Workbench
               </div>
-              <div className="truncate text-[12px] font-normal text-[#CBD5E1]">
+              <div className="truncate text-[12px] font-normal text-line-strong">
                 Finance Division
               </div>
             </div>
@@ -141,7 +141,7 @@ export function LeftNavRail({
           onClick={onToggleCollapsed}
           aria-label={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[#1E3A5F] bg-[#16365E] text-[#E2E8F0] hover:bg-[#1E4474] ${
+          className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-navy-700 bg-navy-800 text-line hover:bg-navy-600 ${
             collapsed ? 'mx-auto' : ''
           }`}
         >
@@ -150,21 +150,21 @@ export function LeftNavRail({
       </div>
 
       {/* Command Palette Trigger */}
-      <div className="border-b border-[#E2E8F0] p-2">
+      <div className="border-b border-line p-2">
         <button
           type="button"
           onClick={onOpenCommandPalette}
           title={`Open Command Palette (${shortcutLabel})`}
-          className={`flex w-full items-center rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] text-[14px] text-[#475569] hover:border-[#065F46] hover:text-[#0F172A] ${
+          className={`flex w-full items-center rounded-sm border border-line bg-page text-[14px] text-muted hover:border-treasury hover:text-ink ${
             collapsed ? 'h-7 justify-center px-0' : 'justify-between px-2 py-1.5'
           }`}
         >
           <span className="flex items-center gap-1.5">
-            <Search className="h-3.5 w-3.5 shrink-0 text-[#475569]" />
+            <Search className="h-3.5 w-3.5 shrink-0 text-muted" />
             {!collapsed && <span>Search...</span>}
           </span>
           {!collapsed && (
-            <kbd className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1 py-0.5 font-mono text-[12px] text-[#475569]">
+            <kbd className="rounded-sm border border-line bg-surface px-1 py-0.5 font-mono text-[12px] text-muted">
               {shortcutLabel}
             </kbd>
           )}
@@ -176,9 +176,9 @@ export function LeftNavRail({
         <div className="space-y-0.5 px-1.5">{mainItems.map(renderItem)}</div>
         {deskItems.length > 0 && (
           <>
-            <div className="my-2 border-t border-[#E2E8F0]" />
+            <div className="my-2 border-t border-line" />
             {!collapsed && (
-              <div className="px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="px-2.5 pb-1 text-[12px] font-semibold uppercase tracking-wider text-subtle">
                 Desks
               </div>
             )}
@@ -188,11 +188,11 @@ export function LeftNavRail({
       </nav>
 
       {/* Bottom Fiscal Year Switcher & Offline PWA Lock */}
-      <div className="shrink-0 border-t border-[#E2E8F0] bg-[#F8FAFC] p-2">
+      <div className="shrink-0 border-t border-line bg-page p-2">
         {!collapsed ? (
           <div className="space-y-2">
             <div>
-              <div className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <div className="mb-1 text-[12px] font-semibold uppercase tracking-wider text-subtle">
                 Fiscal Year
               </div>
               <div className="grid grid-cols-4 gap-1">
@@ -205,8 +205,8 @@ export function LeftNavRail({
                       onClick={() => onYearChange(yr)}
                       className={`rounded-sm border py-1 font-mono text-[13px] font-medium tabular-nums transition-colors ${
                         isActive
-                          ? 'border-[#065F46] bg-[#065F46] text-white'
-                          : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:border-[#0F294A] hover:text-[#0F172A]'
+                          ? 'border-treasury bg-treasury text-white'
+                          : 'border-line bg-surface text-muted hover:border-navy hover:text-ink'
                       }`}
                     >
                       FY{String(yr).slice(-2)}
@@ -215,23 +215,23 @@ export function LeftNavRail({
                 })}
               </div>
             </div>
-            <div className="flex items-center justify-between rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-2 py-1 text-[13px]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#15803D]">
+            <div className="flex items-center justify-between rounded-sm border border-line bg-surface px-2 py-1 text-[13px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-gain">
                 <Lock className="h-3 w-3" />
                 Works offline
               </span>
-              <span className="font-mono text-[12px] text-[#64748B]">FY{activeYear}</span>
+              <span className="font-mono text-[12px] text-subtle">FY{activeYear}</span>
             </div>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-1.5">
             <span
               title={`Fiscal Year FY${activeYear}`}
-              className="font-mono text-[12px] font-semibold text-[#0F294A]"
+              className="font-mono text-[12px] font-semibold text-navy"
             >
               {String(activeYear).slice(-2)}
             </span>
-            <span title="Offline PWA — zero external upload" className="text-[#15803D]">
+            <span title="Offline PWA — zero external upload" className="text-gain">
               <Lock className="h-3.5 w-3.5" />
             </span>
           </div>

@@ -102,13 +102,13 @@ export function formatIfrsRegimeLabel(regime: IfrsRegime | null): string {
 export function getTriageBadgeClass(tier: CmuTriageTier | null): string {
   switch (tier) {
     case null:
-      return 'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]';
+      return 'border-line bg-page text-subtle';
     case 'Red':
-      return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
+      return 'border-breach/35 bg-breach-wash text-breach';
     case 'Amber':
-      return 'border-[#B45309]/35 bg-[#FFFBEB] text-[#B45309]';
+      return 'border-seal/35 bg-seal-wash text-seal';
     case 'Green':
-      return 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
+      return 'border-gain/30 bg-gain-wash text-gain';
   }
 }
 
@@ -126,30 +126,30 @@ export function getProvenanceBadge(
           : prov === 'internal_om'
             ? 'Your upload'
             : DOCUMENT_TYPE_LABELS[prov],
-      className: 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]',
+      className: 'border-seal/40 bg-seal-wash text-seal',
     };
   }
   if (prov === 'verified_public') {
     return {
       label: 'Verified Public',
-      className: 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]',
+      className: 'border-gain/30 bg-gain-wash text-gain',
     };
   }
   if (prov === 'indicative_estimate') {
     return {
       label: 'Estimate',
-      className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
+      className: 'border-line bg-page text-muted',
     };
   }
   if (prov === 'public_statute') {
     return {
       label: 'Public Statute',
-      className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
+      className: 'border-line bg-page text-muted',
     };
   }
   return {
     label: 'Public',
-    className: 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]',
+    className: 'border-line bg-page text-muted',
   };
 }
 
@@ -162,32 +162,32 @@ export function getVerdictStyle(verdict: AnalystVerdict): {
     case 'NOT_DETERMINED':
       return {
         label: 'NOT DETERMINED',
-        className: 'bg-[#F8FAFC] text-[#475569] border-[#64748B]/50',
-        borderColor: '#64748B',
+        className: 'bg-page text-muted border-subtle/50',
+        borderColor: 'var(--color-subtle)',
       };
     case 'SUPPORTED':
       return {
         label: 'SUPPORTED',
-        className: 'bg-[#F0FDF4] text-[#15803D] border-[#15803D]/35',
-        borderColor: '#15803D',
+        className: 'bg-gain-wash text-gain border-gain/35',
+        borderColor: 'var(--color-gain)',
       };
     case 'CONDITIONALLY_SUPPORTED':
       return {
         label: 'CONDITIONALLY SUPPORTED',
-        className: 'bg-[#FFFBEB] text-[#B45309] border-[#B45309]/40',
-        borderColor: '#B45309',
+        className: 'bg-seal-wash text-seal border-seal/40',
+        borderColor: 'var(--color-seal)',
       };
     case 'NOT_SUPPORTED':
       return {
         label: 'NOT SUPPORTED',
-        className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/40',
-        borderColor: '#B91C1C',
+        className: 'bg-breach-wash text-breach border-breach/40',
+        borderColor: 'var(--color-breach)',
       };
     case 'ESCALATE_SPECIAL_MAJORITY':
       return {
         label: 'ESCALATE: THREE-FOURTHS MAJORITY REQUIRED',
-        className: 'bg-[#FEF2F2] text-[#B91C1C] border-[#B91C1C]/50',
-        borderColor: '#B91C1C',
+        className: 'bg-breach-wash text-breach border-breach/50',
+        borderColor: 'var(--color-breach)',
       };
   }
 }
@@ -199,23 +199,23 @@ export function getFrdlaStatusStyle(status: FrdlaStatus): {
   switch (status) {
     case 'UNAVAILABLE':
       return {
-        barColor: '#94A3B8',
-        badgeClass: 'border-[#64748B]/40 bg-[#F8FAFC] text-[#475569]',
+        barColor: 'var(--color-faint)',
+        badgeClass: 'border-subtle/40 bg-page text-muted',
       };
     case 'BREACH':
       return {
-        barColor: '#B91C1C',
-        badgeClass: 'border-[#B91C1C]/40 bg-[#FEF2F2] text-[#B91C1C]',
+        barColor: 'var(--color-breach)',
+        badgeClass: 'border-breach/40 bg-breach-wash text-breach',
       };
     case 'WARNING':
       return {
-        barColor: '#B45309',
-        badgeClass: 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]',
+        barColor: 'var(--color-seal)',
+        badgeClass: 'border-seal/40 bg-seal-wash text-seal',
       };
     case 'PASS':
       return {
-        barColor: '#15803D',
-        badgeClass: 'border-[#15803D]/35 bg-[#F0FDF4] text-[#15803D]',
+        barColor: 'var(--color-gain)',
+        badgeClass: 'border-gain/35 bg-gain-wash text-gain',
       };
   }
 }
@@ -223,15 +223,15 @@ export function getFrdlaStatusStyle(status: FrdlaStatus): {
 export function getGateStatusClass(status: ComplianceGateStatus): string {
   switch (status) {
     case 'NOT_APPLICABLE':
-      return 'border-[#64748B]/30 bg-[#FFFFFF] text-[#64748B]';
+      return 'border-subtle/30 bg-surface text-subtle';
     case 'NOT_CHECKED':
-      return 'border-dashed border-[#64748B]/50 bg-[#F8FAFC] text-[#475569]';
+      return 'border-dashed border-subtle/50 bg-page text-muted';
     case 'ESCALATE_SPECIAL_MAJORITY':
     case 'FAIL':
-      return 'border-[#B91C1C]/35 bg-[#FEF2F2] text-[#B91C1C]';
+      return 'border-breach/35 bg-breach-wash text-breach';
     case 'WARNING':
-      return 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]';
+      return 'border-seal/40 bg-seal-wash text-seal';
     case 'PASS':
-      return 'border-[#15803D]/30 bg-[#F0FDF4] text-[#15803D]';
+      return 'border-gain/30 bg-gain-wash text-gain';
   }
 }

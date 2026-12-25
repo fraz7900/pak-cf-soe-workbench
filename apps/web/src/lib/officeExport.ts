@@ -1,5 +1,4 @@
 /** Puts note blocks on the clipboard or into a plain Word file. No heading, macros or outside links. */
-import { BorderStyle, Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import {
   noteText,
   numberNote,
@@ -9,8 +8,6 @@ import {
   type NumberingOptions,
 } from '@cf-workbench/domain-rules';
 
-const FONT = 'Times New Roman';
-const SIZE = 24;
 
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -69,39 +66,10 @@ function copyByCommand(html: string, text: string): void {
   }
 }
 
-const run = (text: string, bold = false) => new TextRun({ text, bold, font: FONT, size: SIZE });
-
-function tableDocx(table: BriefTable): Table {
-  const edge = { style: BorderStyle.SINGLE, size: 4, color: '808080' };
-  const row = (cells: readonly string[], bold: boolean) =>
-    new TableRow({
-      children: cells.map(
-        (cell) =>
-          new TableCell({
-            borders: { top: edge, bottom: edge, left: edge, right: edge },
-            children: [new Paragraph({ children: [run(cell, bold)] })],
-          }),
-      ),
-    });
-  return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
-    rows: [row(table.headers, true), ...table.rows.map((r) => row(r, false))],
-  });
-}
-
-function blockDocx({ block, label }: NumberedBlock): Paragraph | Table {
-  if (block.kind === 'table') return tableDocx(block.table);
-  const text = `${label && label !== '-' ? `${label} ` : ''}${block.text}`;
-  return new Paragraph({
-    spacing: { after: 120, ...(block.kind === 'heading' ? { before: 200 } : {}) },
-    ...(block.kind === 'item' ? { indent: { left: 720 } } : {}),
-    children: [run(text, block.kind === 'heading' || Boolean(block.bold))],
-  });
-}
-
-export function noteDocx(blocks: readonly NoteBlock[], options: NumberingOptions, title: string): Promise<Blob> {
-  const children = numberNote(blocks, options).map(blockDocx);
-  return Packer.toBlob(new Document({ title, sections: [{ properties: {}, children }] }));
+/** The Word library is large, so it is fetched only when a file is actually made. */
+export async function noteDocx(blocks: readonly NoteBlock[], options: NumberingOptions, title: string): Promise<Blob> {
+  const { buildNoteDocx } = await import('./officeDocx');
+  return buildNoteDocx(blocks, options, title);
 }
 
 export function saveFile(blob: Blob, filename: string): void {

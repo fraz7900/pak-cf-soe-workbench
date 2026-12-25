@@ -226,21 +226,21 @@ export function FiscalWaterfallChart({
         : '';
 
   return (
-    <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-2">
+    <section className="rounded-sm border border-line bg-surface p-3">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
         <div>
-          <h2 className="text-[14.5px] font-semibold text-[#0F294A]">
+          <h2 className="text-[14.5px] font-semibold text-navy">
             Where the net fiscal support comes from (FY{activeYear} · {scopeLabel})
           </h2>
-          <p className="text-[13px] text-[#475569]">
+          <p className="text-[13px] text-muted">
             Click a bar to highlight the companies behind it in the table.
           </p>
         </div>
-        <span className="font-mono text-[13px] text-[#475569]">PKR Billions</span>
+        <span className="font-mono text-[13px] text-muted">PKR Billions</span>
       </div>
 
       {!hasData && (
-        <p className="mb-2 rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2 text-[13px] text-[#475569]">
+        <p className="mb-2 rounded-sm border border-dashed border-subtle/50 bg-page px-3 py-2 text-[13px] text-muted">
           No fiscal flow figures are on record for FY{activeYear}.
         </p>
       )}
@@ -248,17 +248,17 @@ export function FiscalWaterfallChart({
       {/* Fixed-Height Readout Panel (Zero vertical layout shift) */}
       <div
         data-testid="waterfall-readout"
-        className="mb-2.5 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+        className="mb-2.5 rounded-sm border border-line bg-page px-3 py-2"
       >
         <div className="flex min-h-[20px] items-center justify-between gap-2">
-          <span className="font-mono text-[13px] font-semibold text-[#0F294A]">
+          <span className="font-mono text-[13px] font-semibold text-navy">
             {activeStep?.label ?? 'Net Fiscal Support'}
           </span>
           {pinnedBucket && (
             <button
               type="button"
               onClick={() => onPinnedBucketChange?.(null)}
-              className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#065F46] hover:bg-[#F1F5F9]"
+              className="rounded-sm border border-line bg-surface px-1.5 py-0.5 font-mono text-[12px] font-medium text-treasury hover:bg-wash"
             >
               Clear pin
             </button>
@@ -266,39 +266,39 @@ export function FiscalWaterfallChart({
         </div>
         <dl className="mt-1 grid grid-cols-3 gap-3 text-[14px]">
           <div>
-            <dt className="text-[12px] text-[#475569]">FY{activeYear} Amount</dt>
-            <dd className="font-mono font-semibold tabular-nums text-[#0F172A]">
+            <dt className="text-[12px] text-muted">FY{activeYear} Amount</dt>
+            <dd className="font-mono font-semibold tabular-nums text-ink">
               {activeStep ? formatBillions(activeStep.currB) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] text-[#475569]">
+            <dt className="text-[12px] text-muted">
               FY{activeYear - 1} (same {activeStep?.matchedEntities ?? 0} entities)
             </dt>
-            <dd className="font-mono tabular-nums text-[#475569]">
+            <dd className="font-mono tabular-nums text-muted">
               {activeStep ? formatBillions(activeStep.prevB) : '—'}
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] text-[#475569]">Like-for-like YoY</dt>
+            <dt className="text-[12px] text-muted">Like-for-like YoY</dt>
             <dd
               className={`font-mono font-medium tabular-nums ${
                 activeYoy === null
-                  ? 'text-[#475569]'
+                  ? 'text-muted'
                   : activeStep?.kind === 'negative'
                     ? activeYoy <= 0
-                      ? 'text-[#15803D]'
-                      : 'text-[#B91C1C]'
+                      ? 'text-gain'
+                      : 'text-breach'
                     : activeYoy > 0
-                      ? 'text-[#B91C1C]'
-                      : 'text-[#15803D]'
+                      ? 'text-breach'
+                      : 'text-gain'
               }`}
             >
               {activeYoy === null ? '—' : `${activeYoy >= 0 ? '+' : ''}${activeYoy.toFixed(1)}%`}
             </dd>
           </div>
         </dl>
-        <p className="mt-1 text-[12px] text-[#475569]">
+        <p className="mt-1 text-[12px] text-muted">
           Year-on-year compares {formatBillions(activeStep?.matchedCurrB ?? null)} (FY{activeYear}) with{' '}
           {formatBillions(activeStep?.prevB ?? null)} for {activeStep?.matchedEntities ?? 0} entities with
           full-year values in both years.
@@ -306,7 +306,7 @@ export function FiscalWaterfallChart({
         </p>
         <p
           data-testid="waterfall-linked-note"
-          className="mt-1 min-h-[18px] truncate font-mono text-[13px] text-[#065F46]"
+          className="mt-1 min-h-[18px] truncate font-mono text-[13px] text-treasury"
         >
           {linkedNoteText}
         </p>
@@ -323,7 +323,7 @@ export function FiscalWaterfallChart({
         aria-valuetext={activeValueText}
         onKeyDown={handleSliderKeyDown}
         onMouseLeave={() => handleStepHover(null)}
-        className="w-full overflow-x-auto rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-1"
+        className="w-full overflow-x-auto rounded-sm border border-line bg-surface p-1"
       >
         <svg
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -340,14 +340,14 @@ export function FiscalWaterfallChart({
                   y1={y}
                   x2={svgWidth - margin.right}
                   y2={y}
-                  stroke="#E2E8F0"
+                  stroke="var(--color-line)"
                   strokeWidth={1}
                 />
                 <text
                   x={margin.left - 6}
                   y={y + 3}
                   textAnchor="end"
-                  className="fill-[#475569] font-mono text-[12px]"
+                  className="fill-muted font-mono text-[12px]"
                 >
                   {tick.toFixed(0)}
                 </text>
@@ -361,7 +361,7 @@ export function FiscalWaterfallChart({
             y1={zeroY}
             x2={svgWidth - margin.right}
             y2={zeroY}
-            stroke="#94A3B8"
+            stroke="var(--color-faint)"
             strokeWidth={1.25}
           />
 
@@ -377,7 +377,7 @@ export function FiscalWaterfallChart({
                 y1={y}
                 x2={x2}
                 y2={y}
-                stroke="#CBD5E1"
+                stroke="var(--color-line-strong)"
                 strokeWidth={1}
                 strokeDasharray="3 2"
               />
@@ -396,11 +396,11 @@ export function FiscalWaterfallChart({
             const fill =
               step.kind === 'total'
                 ? (step.currB ?? 0) > 0
-                  ? '#0F294A'
-                  : '#065F46'
+                  ? 'var(--color-navy)'
+                  : 'var(--color-treasury)'
                 : step.kind === 'negative'
-                  ? '#15803D'
-                  : '#B91C1C';
+                  ? 'var(--color-gain)'
+                  : 'var(--color-breach)';
 
             const labelY = topY - 6;
 
@@ -416,7 +416,7 @@ export function FiscalWaterfallChart({
                   y={margin.top}
                   width={barW + 6}
                   height={plotH}
-                  fill={isActive ? '#F1F5F9' : 'transparent'}
+                  fill={isActive ? 'var(--color-wash)' : 'transparent'}
                 />
                 <rect
                   visibility={step.currB === null ? 'hidden' : 'visible'}
@@ -427,14 +427,14 @@ export function FiscalWaterfallChart({
                   rx={2}
                   fill={fill}
                   fillOpacity={isActive ? 1 : 0.82}
-                  stroke={isActive ? '#0F172A' : 'none'}
+                  stroke={isActive ? 'var(--color-ink)' : 'none'}
                   strokeWidth={isActive ? 1.5 : 0}
                 />
                 <text
                   x={cx}
                   y={Math.max(labelY, 12)}
                   textAnchor="middle"
-                  className="fill-[#0F172A] font-mono text-[12px] font-semibold"
+                  className="fill-ink font-mono text-[12px] font-semibold"
                 >
                   {barLabel(step.currB)}
                 </text>
@@ -443,7 +443,7 @@ export function FiscalWaterfallChart({
                   y={svgHeight - 10}
                   textAnchor="middle"
                   className={`font-sans text-[12px] ${
-                    isActive ? 'fill-[#0F294A] font-semibold' : 'fill-[#475569]'
+                    isActive ? 'fill-navy font-semibold' : 'fill-muted'
                   }`}
                 >
                   {step.shortLabel}

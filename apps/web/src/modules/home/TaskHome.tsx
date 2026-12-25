@@ -11,7 +11,7 @@ interface TaskHomeProps {
 }
 
 const BUTTON =
-  'rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-2 text-[14px] font-medium text-white hover:bg-[#054d39]';
+  'rounded-sm border border-treasury bg-treasury px-3 py-2 text-[14px] font-medium text-white hover:bg-treasury-dark';
 
 function Task({
   icon: Icon,
@@ -25,12 +25,12 @@ function Task({
   readonly children: ReactNode;
 }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-4">
+    <section aria-label={title} className="flex flex-col gap-3 rounded-sm border border-line bg-surface p-4">
       <div className="flex items-start gap-3">
-        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-[#065F46]" />
+        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-treasury" />
         <div>
-          <h2 className="text-[16px] font-semibold text-[#0F294A]">{title}</h2>
-          <p className="mt-0.5 text-[14px] text-[#475569]">{detail}</p>
+          <h2 className="text-[16px] font-semibold text-navy">{title}</h2>
+          <p className="mt-0.5 text-[14px] text-muted">{detail}</p>
         </div>
       </div>
       <div className="mt-auto">{children}</div>
@@ -53,7 +53,7 @@ function CompanyChoice({
       aria-label={label}
       value=""
       onChange={(e) => e.target.value && onChoose(e.target.value)}
-      className="w-full rounded-sm border border-[#065F46] bg-[#FFFFFF] px-3 py-2 text-[14px] text-[#0F172A]"
+      className="w-full rounded-sm border border-treasury bg-surface px-3 py-2 text-[14px] text-ink"
     >
       <option value="">Choose the company…</option>
       {[...soes]
@@ -70,12 +70,12 @@ function CompanyChoice({
 export function TaskHome({ soes, onOpen, onLookUp, onPrepareNote }: TaskHomeProps) {
   return (
     <div className="mx-auto max-w-5xl space-y-4 py-2">
-      <h1 className="text-[20px] font-semibold text-[#0F294A]">What do you want to do?</h1>
-      <p className="text-[14px] text-[#475569]">{coverageStatement(soes, null)}</p>
+      <h1 className="text-[20px] font-semibold text-navy">What do you want to do?</h1>
+      <p className="text-[14px] text-muted">{coverageStatement(soes, null)}</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Task icon={Building2} title="Look up a company" detail="Profit, support, debt and audit status, with the source of each figure.">
           <CompanyChoice label="Company to look up" soes={soes} onChoose={onLookUp} />
-          <button type="button" onClick={() => onOpen('wing_overview')} className="mt-2 text-[13px] text-[#065F46] underline">
+          <button type="button" onClick={() => onOpen('wing_overview')} className="mt-2 text-[13px] text-treasury underline">
             Or compare the {soes.length} entities held
           </button>
         </Task>

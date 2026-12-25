@@ -28,16 +28,16 @@ interface FrdlaBulletChartProps {
 
 function UnavailableMetric({ metric }: { readonly metric: BulletThresholdMetric }) {
   return (
-    <div className="rounded-sm border border-dashed border-[#64748B]/50 bg-[#F8FAFC] px-3 py-2.5">
+    <div className="rounded-sm border border-dashed border-subtle/50 bg-page px-3 py-2.5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-[14px] font-semibold text-[#0F172A]">{metric.label}</span>
+        <span className="text-[14px] font-semibold text-ink">{metric.label}</span>
         <span
           className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-semibold ${getFrdlaStatusStyle(metric.status).badgeClass}`}
         >
           {metric.statusLabel}
         </span>
       </div>
-      <p className="mt-1 text-[13px] text-[#475569]">
+      <p className="mt-1 text-[13px] text-muted">
         Cannot be checked against the {metric.capValue.toFixed(1)}% GDP cap:{' '}
         {metric.unavailableReason ?? 'required figure not reported'}.
       </p>
@@ -100,16 +100,16 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
         return (
           <div
             key={metric.id}
-            className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-3 py-2.5"
+            className="rounded-sm border border-line bg-surface px-3 py-2.5"
           >
             {/* Fixed-height Readout Strip */}
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span className="text-[14px] font-semibold text-[#0F172A]">{metric.label}</span>
-                <span className="ml-2 text-[13px] text-[#475569]">{metric.sublabel}</span>
+                <span className="text-[14px] font-semibold text-ink">{metric.label}</span>
+                <span className="ml-2 text-[13px] text-muted">{metric.sublabel}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[14px] font-semibold tabular-nums text-[#0F172A]">
+                <span className="font-mono text-[14px] font-semibold tabular-nums text-ink">
                   {proposedValue.toFixed(2)}
                   {metric.valueUnit} / {metric.capValue.toFixed(1)}
                   {metric.valueUnit}
@@ -125,7 +125,7 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
             {/* Reserved-height italic hover-to-preview line (zero layout shift) */}
             <div
               data-testid="frdla-preview-line"
-              className="mt-1 min-h-[20px] font-mono text-[12.5px] italic tabular-nums text-[#0F294A]"
+              className="mt-1 min-h-[20px] font-mono text-[12.5px] italic tabular-nums text-navy"
             >
               {isPreviewing
                 ? `Preview: ${metric.previewValuePct!.toFixed(2)}${metric.valueUnit} (${deltaSign}${deltaPp.toFixed(2)}pp vs current)${metric.previewStatus ? ` — ${metric.previewStatus}` : ''}${metric.previewLabel ? ` · ${metric.previewLabel}` : ''}`
@@ -133,26 +133,26 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
             </div>
 
             {/* Horizontal Bullet Bar with Locked Fixed Scale Domain */}
-            <div className="relative mt-1 h-6 w-full overflow-hidden rounded-sm border border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="relative mt-1 h-6 w-full overflow-hidden rounded-sm border border-line bg-page">
               {/* 0–70% Safe band */}
               <div
-                className="absolute inset-y-0 left-0 bg-[#F0FDF4]"
+                className="absolute inset-y-0 left-0 bg-gain-wash"
                 style={{ width: `${band70}%` }}
               />
               {/* 70–85% Caution band */}
               <div
-                className="absolute inset-y-0 bg-[#FFFBEB]"
+                className="absolute inset-y-0 bg-seal-wash"
                 style={{ left: `${band70}%`, width: `${band85 - band70}%` }}
               />
               {/* 85–100% Warning band */}
               <div
-                className="absolute inset-y-0 bg-[#FEF2F2]/75"
+                className="absolute inset-y-0 bg-breach-wash/75"
                 style={{ left: `${band85}%`, width: `${band100 - band85}%` }}
               />
 
               {/* Baseline inner performance bar */}
               <div
-                className="absolute top-[6px] bottom-[6px] left-0 bg-[#0F294A] transition-all"
+                className="absolute top-[6px] bottom-[6px] left-0 bg-navy transition-all"
                 style={{ width: `${baseW}%` }}
               />
 
@@ -170,14 +170,14 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
 
               {/* 85% Warning vertical threshold marker */}
               <div
-                className="absolute inset-y-0 w-px bg-[#B45309]"
+                className="absolute inset-y-0 w-px bg-seal"
                 style={{ left: `${band85}%` }}
                 title="85% warning threshold (tool policy, not law)"
               />
 
               {/* 100% Statutory cap vertical threshold marker */}
               <div
-                className="absolute inset-y-0 w-[2px] bg-[#B91C1C]"
+                className="absolute inset-y-0 w-[2px] bg-breach"
                 style={{ left: `${band100}%` }}
                 title="100% statutory cap"
               />
@@ -186,14 +186,14 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
               <div
                 data-testid="frdla-ghost-marker"
                 aria-hidden="true"
-                className={`pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0F294A] bg-[#FFFFFF]/80 transition-opacity ${
+                className={`pointer-events-none absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-navy bg-surface/80 transition-opacity ${
                   isPreviewing ? 'opacity-100' : 'opacity-0'
                 }`}
                 style={{ left: `${previewPosPct}%` }}
               />
             </div>
 
-            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#475569]">
+            <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted">
               <span className="font-mono text-[12.5px] tabular-nums">
                 Baseline: {formatPkrBDirect(metric.baselinePkrB)} ({baseUtilPct.toFixed(1)}% of cap)
                 {metric.proposedAdditionPkrB > 0
@@ -201,12 +201,12 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
                   : ''}
                 {' · '}Post: {postUtilPct.toFixed(1)}% of cap
               </span>
-              <span className="font-mono text-[12px] tabular-nums text-[#64748B]">
+              <span className="font-mono text-[12px] tabular-nums text-subtle">
                 Domain: 0%–{domainMax.toFixed(1)}% GDP
               </span>
               <span
                 className={`font-mono text-[12.5px] font-medium tabular-nums ${
-                  headroomPkrB < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
+                  headroomPkrB < 0 ? 'text-breach' : 'text-gain'
                 }`}
               >
                 {headroomPkrB < 0 ? 'Breach: ' : 'Headroom: '}
@@ -218,29 +218,29 @@ export function FrdlaBulletChart({ metrics }: FrdlaBulletChartProps) {
       })}
 
       {/* Band Legend */}
-      <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] font-medium text-[#475569]">
+      <div className="flex flex-wrap items-center gap-4 px-1 text-[12px] font-medium text-muted">
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2 w-3 rounded-sm border border-[#15803D]/30 bg-[#F0FDF4]" />
+          <span className="inline-block h-2 w-3 rounded-sm border border-gain/30 bg-gain-wash" />
           0–70% Safe Band
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2 w-3 rounded-sm border border-[#B45309]/30 bg-[#FFFBEB]" />
+          <span className="inline-block h-2 w-3 rounded-sm border border-seal/30 bg-seal-wash" />
           70–85% Watch Band
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2 w-3 rounded-sm border border-[#B91C1C]/30 bg-[#FEF2F2]" />
+          <span className="inline-block h-2 w-3 rounded-sm border border-breach/30 bg-breach-wash" />
           85–100% Cap Zone
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2.5 w-px bg-[#B45309]" />
+          <span className="inline-block h-2.5 w-px bg-seal" />
           85% Warn Line (tool policy)
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2.5 w-0.5 bg-[#B91C1C]" />
+          <span className="inline-block h-2.5 w-0.5 bg-breach" />
           100% Statutory Cap
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[#0F294A] bg-[#FFFFFF]" />
+          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-navy bg-surface" />
           Preview of a quick entry
         </span>
       </div>

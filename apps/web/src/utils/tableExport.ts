@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 
 function escapeCsvCell(value: unknown): string {
   const raw = value === null || value === undefined ? '' : String(value);
@@ -33,12 +32,27 @@ export function exportRowsToCsv(
   triggerDownload(blob, filename.endsWith('.csv') ? filename : `${filename}.csv`);
 }
 
-export function exportRowsToXlsx(
+export async function exportRowsToXlsx(
   filename: string,
   sheetName: string,
   headers: readonly string[],
   rows: readonly (readonly unknown[])[],
-): void {
+): Promise<void> {
+  try {
+    await writeXlsx(filename, sheetName, headers, rows);
+  } catch (error) {
+    console.error('Excel export failed', error);
+    window.alert('The Excel file could not be made: nothing was saved. Reload the page and try again.');
+  }
+}
+
+async function writeXlsx(
+  filename: string,
+  sheetName: string,
+  headers: readonly string[],
+  rows: readonly (readonly unknown[])[],
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const aoa: unknown[][] = [Array.from(headers), ...rows.map((r) => Array.from(r))];
   const worksheet = XLSX.utils.aoa_to_sheet(aoa);
   const workbook = XLSX.utils.book_new();

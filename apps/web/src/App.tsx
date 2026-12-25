@@ -319,18 +319,18 @@ export function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] p-4">
+      <div className="min-h-screen bg-page p-4">
         <div className="space-y-3">
-          <div className="h-12 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] animate-pulse" />
+          <div className="h-12 rounded-sm border border-line bg-surface animate-pulse" />
           <div className="grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="h-14 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] animate-pulse"
+                className="h-14 rounded-sm border border-line bg-surface animate-pulse"
               />
             ))}
           </div>
-          <div className="h-80 rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] animate-pulse" />
+          <div className="h-80 rounded-sm border border-line bg-surface animate-pulse" />
         </div>
       </div>
     );
@@ -338,19 +338,19 @@ export function App() {
 
   if (loadError || !merged || !analystResult) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] p-6">
-        <div className="max-w-md rounded-sm border border-[#B91C1C]/40 border-t-[3px] border-t-[#B91C1C] bg-[#FFFFFF] p-6">
-          <div className="flex items-center gap-2 text-[#B91C1C]">
+      <div className="flex min-h-screen items-center justify-center bg-page p-6">
+        <div className="max-w-md rounded-sm border border-breach/40 border-t-[3px] border-t-breach bg-surface p-6">
+          <div className="flex items-center gap-2 text-breach">
             <AlertCircle className="h-5 w-5" />
             <h1 className="text-[18px] font-semibold">Unable to load workbench baseline</h1>
           </div>
-          <p className="mt-2 text-[14px] text-[#475569]">
+          <p className="mt-2 text-[14px] text-muted">
             {loadError ?? 'Baseline dataset failed to initialize.'}
           </p>
           <button
             type="button"
             onClick={() => void boot()}
-            className="mt-4 rounded-sm border border-[#065F46] bg-[#065F46] px-3 py-1.5 text-[14px] font-medium text-white hover:bg-[#054d39]"
+            className="mt-4 rounded-sm border border-treasury bg-treasury px-3 py-1.5 text-[14px] font-medium text-white hover:bg-treasury-dark"
           >
             Retry loading
           </button>
@@ -360,10 +360,10 @@ export function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] lg:h-screen lg:flex-row lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-page text-ink lg:h-screen lg:flex-row lg:overflow-hidden">
       <a
         href="#main-workspace"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-sm focus:border focus:border-[#065F46] focus:bg-[#FFFFFF] focus:px-3 focus:py-1.5 focus:text-[14px] focus:font-semibold focus:text-[#0F294A]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-sm focus:border focus:border-treasury focus:bg-surface focus:px-3 focus:py-1.5 focus:text-[14px] focus:font-semibold focus:text-navy"
       >
         Skip to main workspace
       </a>
@@ -384,7 +384,7 @@ export function App() {
 
       {/* Zone 2: Center Quantitative Canvas */}
       <div
-        className={`no-print min-w-0 flex-col overflow-hidden bg-[#F8FAFC] ${panelMode === 'page' ? 'hidden' : 'flex flex-1'}`}
+        className={`no-print min-w-0 flex-col overflow-hidden bg-page ${panelMode === 'page' ? 'hidden' : 'flex flex-1'}`}
       >
         <OfflineNote />
         {/* Totals for all companies are noise beside one company’s details. */}

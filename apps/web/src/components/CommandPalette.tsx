@@ -216,7 +216,7 @@ export function CommandPalette({
     <dialog
       ref={dialogRef}
       aria-label="Global command palette"
-      className="command-dialog no-print m-auto mt-[12vh] w-[calc(100%-2rem)] max-w-[640px] overflow-hidden rounded-sm border border-[#0F294A] bg-[#FFFFFF] p-0 text-[#0F172A]"
+      className="command-dialog no-print m-auto mt-[12vh] w-[calc(100%-2rem)] max-w-[640px] overflow-hidden rounded-sm border border-navy bg-surface p-0 text-ink"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -228,8 +228,8 @@ export function CommandPalette({
       {open && (
         <>
           {/* Search Header */}
-      <div className="flex items-center gap-2 border-b border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
-        <Search className="h-4 w-4 shrink-0 text-[#0F294A]" />
+      <div className="flex items-center gap-2 border-b border-line bg-page px-3 py-2.5">
+        <Search className="h-4 w-4 shrink-0 text-navy" />
         <input
           ref={inputRef}
           type="text"
@@ -241,16 +241,16 @@ export function CommandPalette({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Jump to SOE (OGDCL, QESCO), clause (Section 22, IFRS), or view..."
-          className="flex-1 bg-transparent text-[14.5px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none"
+          className="flex-1 bg-transparent text-[14.5px] text-ink placeholder:text-subtle focus:outline-none"
         />
-        <kbd className="hidden rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[12px] text-[#475569] sm:inline">
+        <kbd className="hidden rounded-sm border border-line bg-surface px-1.5 py-0.5 font-mono text-[12px] text-muted sm:inline">
           {shortcutLabel}
         </kbd>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close command palette"
-          className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-1 text-[#475569] hover:text-[#0F172A]"
+          className="rounded-sm border border-line bg-surface p-1 text-muted hover:text-ink"
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -264,7 +264,7 @@ export function CommandPalette({
         className="ledger-scroll max-h-[55vh] overflow-y-auto py-1"
       >
         {filtered.length === 0 ? (
-          <div className="px-4 py-8 text-center text-[14.5px] text-[#475569]">
+          <div className="px-4 py-8 text-center text-[14.5px] text-muted">
             No matching SOEs, statutory clauses, or views for &ldquo;{query}&rdquo;. Not every federal SOE is held.
           </div>
         ) : (
@@ -287,7 +287,7 @@ export function CommandPalette({
                 {showHeader && (
                   <div
                     role="presentation"
-                    className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-wider text-[#64748B]"
+                    className="px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-wider text-subtle"
                   >
                     {item.group}
                   </div>
@@ -300,33 +300,33 @@ export function CommandPalette({
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={item.action}
                   className={`flex w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors ${
-                    isSelected ? 'bg-[#F0FDF4] text-[#0F172A]' : 'bg-[#FFFFFF] text-[#0F172A] hover:bg-[#F1F5F9]'
+                    isSelected ? 'bg-gain-wash text-ink' : 'bg-surface text-ink hover:bg-wash'
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Icon
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        isSelected ? 'text-[#065F46]' : 'text-[#64748B]'
+                        isSelected ? 'text-treasury' : 'text-subtle'
                       }`}
                     />
                     <div className="min-w-0">
                       <div className="truncate text-[14.5px] font-medium">{item.title}</div>
-                      <div className="truncate text-[13px] text-[#475569]">{item.subtitle}</div>
+                      <div className="truncate text-[13px] text-muted">{item.subtitle}</div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span
                       className={`rounded-sm border px-1.5 py-0.5 font-mono text-[12px] font-medium ${
                         item.badge === 'INTERNAL OM'
-                          ? 'border-[#B45309]/40 bg-[#FFFBEB] text-[#B45309]'
+                          ? 'border-seal/40 bg-seal-wash text-seal'
                           : isSelected
-                            ? 'border-[#065F46]/35 bg-[#FFFFFF] text-[#065F46]'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]'
+                            ? 'border-treasury/35 bg-surface text-treasury'
+                            : 'border-line bg-page text-muted'
                       }`}
                     >
                       {item.badge}
                     </span>
-                    {isSelected && <CornerDownLeft className="h-3.5 w-3.5 text-[#065F46]" />}
+                    {isSelected && <CornerDownLeft className="h-3.5 w-3.5 text-treasury" />}
                   </div>
                 </button>
               </div>
@@ -336,7 +336,7 @@ export function CommandPalette({
       </div>
 
       {/* Footer Hints */}
-      <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[12px] text-[#64748B]">
+      <div className="flex items-center justify-between border-t border-line bg-page px-3 py-1.5 font-mono text-[12px] text-subtle">
         <span>↑↓ Navigate · Enter Open · Esc Close · {shortcutLabel} Toggle</span>
         <span>
           {dataset.soes_master.length} entities · {dataset.statutory_corpus.length} clauses ·{' '}

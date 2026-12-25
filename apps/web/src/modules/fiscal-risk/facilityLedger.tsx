@@ -45,7 +45,7 @@ const col = createColumnHelper<FacilityRow>();
 
 function mutedCell(text: string, numeric: boolean) {
   return (
-    <span className={`block whitespace-nowrap font-mono text-[13px] tabular-nums text-[#475569] ${numeric ? 'text-right' : ''}`}>
+    <span className={`block whitespace-nowrap font-mono text-[13px] tabular-nums text-muted ${numeric ? 'text-right' : ''}`}>
       {text}
     </span>
   );
@@ -57,16 +57,16 @@ function identityColumns(): ColumnDef<FacilityRow, any>[] {
       id: 'facilityId',
       header: 'Facility ID',
       cell: (info) => (
-        <span className="font-mono text-[13px] font-medium text-[#0F294A]">{info.getValue()}</span>
+        <span className="font-mono text-[13px] font-medium text-navy">{info.getValue()}</span>
       ),
     }),
     col.accessor('soeShortName', {
       id: 'soe',
       header: 'SOE',
       cell: (info) => (
-        <span className="font-semibold text-[#0F172A]">
+        <span className="font-semibold text-ink">
           {info.getValue()}{' '}
-          <span className="font-mono text-[12px] font-normal text-[#64748B]">
+          <span className="font-mono text-[12px] font-normal text-subtle">
             {info.row.original.cfDesk}
           </span>
         </span>
@@ -75,13 +75,13 @@ function identityColumns(): ColumnDef<FacilityRow, any>[] {
     col.accessor((r) => r.record.instrument_type, {
       id: 'instrument',
       header: 'Instrument',
-      cell: (info) => <span className="text-[14px] text-[#475569]">{asText(info.getValue())}</span>,
+      cell: (info) => <span className="text-[14px] text-muted">{asText(info.getValue())}</span>,
     }),
     col.accessor((r) => r.record.principal_pkr_m, {
       id: 'principalPkrM',
       header: 'Principal (PKR B)',
       cell: (info) => (
-        <span className="block text-right font-mono text-[14px] font-medium tabular-nums text-[#0F172A]">
+        <span className="block text-right font-mono text-[14px] font-medium tabular-nums text-ink">
           {toBillions(info.getValue())}
         </span>
       ),

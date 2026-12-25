@@ -21,7 +21,7 @@ interface OfficeExportPanelProps {
 }
 
 const BUTTON =
-  'rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[13px] font-medium text-[#0F172A] hover:border-[#065F46]';
+  'rounded-sm border border-line bg-page px-2 py-1.5 text-[13px] font-medium text-ink hover:border-treasury';
 
 /** Shown only when printing: the draft with no official heading. */
 function PrintCopy({ blocks }: { readonly blocks: readonly NoteBlock[] }) {
@@ -105,9 +105,9 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
     );
 
   return (
-    <section className="no-print mt-2.5 space-y-2 border-t border-[#E2E8F0] pt-2.5" aria-label="For e-Office">
-      <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-[#0F294A]">For e-Office</h3>
-      <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#475569]">
+    <section className="no-print mt-2.5 space-y-2 border-t border-line pt-2.5" aria-label="For e-Office">
+      <h3 className="text-[12.5px] font-semibold uppercase tracking-wide text-navy">For e-Office</h3>
+      <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
         <label className="flex items-center gap-1">
           First paragraph number
           <input
@@ -115,7 +115,7 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
             min={1}
             value={firstPara}
             onChange={(e) => setFirstPara(e.target.value)}
-            className="w-16 rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-1.5 py-0.5"
+            className="w-16 rounded-sm border border-line bg-page px-1.5 py-0.5"
           />
         </label>
         <label className="flex items-center gap-1">
@@ -130,13 +130,13 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
         </span>
       </div>
       <details className="text-[13px]">
-        <summary className="cursor-pointer text-[#0F172A]">Preview the note</summary>
+        <summary className="cursor-pointer text-ink">Preview the note</summary>
         <textarea
           readOnly
           aria-label="e-Office note preview"
           rows={12}
           value={preview}
-          className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] p-2 font-mono text-[12.5px]"
+          className="mt-1 w-full rounded-sm border border-line bg-page p-2 font-mono text-[12.5px]"
         />
       </details>
       <div className="flex flex-wrap items-center gap-1.5">
@@ -150,13 +150,13 @@ export function OfficeExportPanel({ result, officer }: OfficeExportPanelProps) {
           Blank Cabinet summary outline
         </button>
       </div>
-      <ul className="list-disc pl-4 text-[12.5px] text-[#475569]">
+      <ul className="list-disc pl-4 text-[12.5px] text-muted">
         {SUMMARY_REMINDERS.map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       {status && (
-        <p role={status.ok ? 'status' : 'alert'} className={`text-[13px] ${status.ok ? 'text-[#15803D]' : 'text-[#B91C1C]'}`}>
+        <p role={status.ok ? 'status' : 'alert'} className={`text-[13px] ${status.ok ? 'text-gain' : 'text-breach'}`}>
           {status.text}
         </p>
       )}
