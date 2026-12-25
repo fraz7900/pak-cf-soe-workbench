@@ -233,3 +233,11 @@ describe('details read from an earlier text', () => {
     expect(screen.getByLabelText(/Date of document/)).toHaveValue('');
   });
 });
+
+describe('what the vault says about encryption', () => {
+  it('does not claim that saved documents are encrypted', async () => {
+    await openVault();
+
+    expect(screen.getByText(/Saved in this browser without encryption/)).toBeInTheDocument();
+  });
+});

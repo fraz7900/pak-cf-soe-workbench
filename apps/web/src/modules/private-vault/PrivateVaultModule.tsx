@@ -238,7 +238,7 @@ export function PrivateVaultModule({
           Private Local Vault
         </h1>
         <span className="font-mono text-[11px] text-[#475569]">
-          IndexedDB local storage · PBKDF2-SHA256 + AES-GCM 256
+          Saved in this browser without encryption · only exported backups are encrypted
         </span>
       </div>
 
@@ -586,7 +586,7 @@ export function PrivateVaultModule({
                   Export encrypted vault (.cfvault.enc)
                 </h3>
                 <p className="mt-1 text-[11px] text-[#475569]">
-                  PBKDF2-SHA256 (150,000 iterations) + AES-GCM 256-bit local encryption.
+                  The backup file is encrypted with your passphrase (PBKDF2-SHA256, 150,000 iterations; AES-GCM 256-bit). What stays in this browser is not encrypted.
                 </p>
                 <input
                   type="password"
