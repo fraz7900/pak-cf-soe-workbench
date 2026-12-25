@@ -42,7 +42,7 @@ export function buildRatioRows(
 
 export function ratioExportTable(rows: readonly RatioRow[]) {
   return {
-    headers: ['Ratio', 'Statement', 'Sector Median', 'Sector P75', 'Peers (n)', 'Why unavailable'],
+    headers: ['Ratio', 'Statement', 'Median of companies held', 'P75 of companies held', 'Peers (n)', 'Why unavailable'],
     rows: rows.map((r) => [r.label, r.value, r.median, r.p75, r.peerCount, r.unavailableReason ?? '']),
   };
 }

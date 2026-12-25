@@ -132,7 +132,7 @@ export function scopeToDesk(soes: readonly SoeMaster[], desk?: CfDesk): DeskScop
   if (soes.every((s) => !s.cf_desk)) {
     return {
       soes,
-      note: `No verified desk assignment exists, so the ${desk} filter cannot be applied: all ${soes.length} entities are covered.`,
+      note: `No verified desk assignment exists, so the ${desk} filter cannot be applied: all ${soes.length} entities held are covered.`,
     };
   }
   const unassigned = soes.filter((s) => !s.cf_desk).length;

@@ -90,8 +90,8 @@ function payrollFlag({ soe, financial, ratios, peers }: AnomalyContext): Anomaly
   return flag(
     'warning',
     'HIGH_PAYROLL_RATIO',
-    'Payroll-to-Revenue Above Sector P75',
-    `Payroll consumes ${value.toFixed(1)}% of revenue, exceeding the ${peers?.sector ?? soe.sector} P75 threshold of ${p75.toFixed(1)}% (n=${peers?.payrollToRevenuePct.count ?? 0}).`,
+    'Payroll-to-Revenue Above P75 of Companies Held',
+    `Payroll consumes ${value.toFixed(1)}% of revenue, exceeding the P75 of the companies held in ${peers?.sector ?? soe.sector}, ${p75.toFixed(1)}% (n=${peers?.payrollToRevenuePct.count ?? 0}).`,
     value,
     p75,
   );

@@ -26,6 +26,7 @@ import {
   sourceCitations,
   type CaseDetails,
 } from './briefContent.js';
+import { coverageStatement } from './coverage.js';
 import { concernsEntity, DOCUMENT_TYPE_LABELS } from './documents.js';
 import {
   evaluateComplianceGate,
@@ -345,7 +346,11 @@ function deskDiagnostics(
   return {
     ...NO_DIAGNOSTICS,
     ...scan,
-    scopeNotes: [...(scope.note ? [scope.note] : []), ...scan.notes],
+    scopeNotes: [
+      coverageStatement(dataset.soes_master, fiscalYear),
+      ...(scope.note ? [scope.note] : []),
+      ...scan.notes,
+    ],
     anyTestRun: scan.scanned > 0,
     omittedFlags: scan.omitted,
     audit: {

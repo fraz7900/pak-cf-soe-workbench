@@ -139,7 +139,7 @@ export function FiscalWaterfallChart({
   );
   const scopeLabel =
     activeDesk === 'ALL' || scope.soes.length === dataset.soes_master.length
-      ? `All ${scope.soes.length} SOEs`
+      ? `the ${scope.soes.length} entities held`
       : activeDesk;
 
   const activeKey: WaterfallBucketKey =

@@ -66,10 +66,13 @@ def master_record(sid: str, page: dict | None) -> dict:
         return record
     header = page["header"]
     incorporation = header["incorporation"]
+    ministry_note = ref.MINISTRY_NOTES.get(sid)
     return {
         **record,
         "sector": header["sector"],
-        "administrative_ministry": header["ministry"],
+        "administrative_ministry": (
+            f"{header['ministry']} ({ministry_note})" if ministry_note else header["ministry"]
+        ),
         "incorporation": incorporation,
         "legal_form": None if sid in ref.LEGAL_FORM_UNKNOWN else ref.LEGAL_FORMS.get(incorporation),
         "is_psx_listed": incorporation.startswith("Listed") if incorporation else None,

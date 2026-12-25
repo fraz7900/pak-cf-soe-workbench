@@ -209,7 +209,7 @@ export function StatementAuditModule({
       <section className="rounded-sm border border-[#E2E8F0] bg-[#FFFFFF] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-2.5">
           <p className="text-[14px] text-[#475569]">
-            Upload CSV, XLSX, or PDF statements to compute ratios vs. sector medians.
+            Upload CSV, XLSX, or PDF statements to compare its ratios with those of the companies held here.
           </p>
           <button
             type="button"
@@ -371,14 +371,18 @@ export function StatementAuditModule({
               </div>
             </div>
 
+            <p className="text-[13px] text-[#475569]">
+              The comparison is only with the companies held here in the same sector, not with the whole sector.
+            </p>
+
             <div className="ledger-scroll overflow-x-auto rounded-sm border border-[#E2E8F0]">
               <table className="w-full border-collapse text-left text-[14.5px]">
                 <thead>
                   <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[13px] font-semibold uppercase text-[#475569]">
                     <th className="px-2.5 py-1.5">Ratio</th>
                     <th className="px-2.5 py-1.5 text-right">Statement</th>
-                    <th className="px-2.5 py-1.5 text-right">Sector Median</th>
-                    <th className="px-2.5 py-1.5 text-right">Sector P75</th>
+                    <th className="px-2.5 py-1.5 text-right">Median of companies held</th>
+                    <th className="px-2.5 py-1.5 text-right">P75 of companies held</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2E8F0]">

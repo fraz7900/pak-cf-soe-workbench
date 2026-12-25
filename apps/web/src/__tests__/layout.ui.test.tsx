@@ -91,3 +91,15 @@ describe('the side panel', () => {
     expect(within(screen.getByRole('main')).getAllByRole('columnheader', { name: /^Source/ }).length).toBeGreaterThan(0);
   });
 });
+
+describe('how much is held', () => {
+  it('is said on the start screen and beside the totals', async () => {
+    await start();
+    expect(screen.getByText(/Only 24 of the 77 companies/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Companies/ }));
+
+    expect(screen.getByText(/net flow to government of PKR 40\.7 billion/)).toBeInTheDocument();
+    expect(screen.queryByText(/All 25 SOEs/)).not.toBeInTheDocument();
+  });
+});

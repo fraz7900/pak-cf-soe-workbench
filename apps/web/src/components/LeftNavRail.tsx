@@ -45,7 +45,7 @@ interface NavItemDef {
 
 const NAV_ITEMS: readonly NavItemDef[] = [
   { id: 'home', label: 'Start', shortLabel: 'Start', icon: Home, section: 'main' },
-  { id: 'wing_overview', label: 'Companies', shortLabel: 'All SOEs', icon: Layers, section: 'main' },
+  { id: 'wing_overview', label: 'Companies', shortLabel: 'Companies', icon: Layers, section: 'main' },
   { id: 'case_note', label: 'Case note', shortLabel: 'Note', icon: FileText, section: 'main' },
   { id: 'frdla_ledger', label: 'Guarantee limits', shortLabel: 'FRDLA', icon: ShieldAlert, section: 'main' },
   { id: 'rulebook', label: 'Laws and OMs', shortLabel: 'Laws', icon: BookOpen, section: 'main' },

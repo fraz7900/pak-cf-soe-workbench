@@ -681,7 +681,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 828,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). EBIT = profit before tax + finance cost. FY2023 government figures are as restated in the CMU FY2024 report; the FY2023 report printed different amounts for several enterprises. Lines the FY2025 report restated are left blank.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). EBIT = profit before tax + finance cost. FY2023 government figures are as restated in the CMU FY2024 report; the FY2023 report printed different amounts for several enterprises. Lines the FY2025 report restated are left blank. These are the figures of WAPDA Hydroelectric, the NEPRA-regulated business, not the whole Authority (WAPDA FY2023 report, PDF page 14). Total debt here leaves out short-term borrowings of PKR 182,470m; with them it is PKR 718,411m (PDF page 18).",
     "field_sources": {
       "cash_equiv_pkr_m": "WAPDA_Power_Wing_Report_FY2023.pdf p.18",
       "ebitda_pkr_m": "EBIT plus depreciation and amortisation, WAPDA_Power_Wing_Report_FY2023.pdf p.22",
@@ -1397,7 +1397,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 822,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. FY2023 government figures are as restated in the CMU FY2024 report; the FY2023 report printed different amounts for several enterprises. Lines the FY2025 report restated are left blank. The FY2023 report (PDF page 158) labelled these accounts Un-Audited. The figures here differ from that print in revenue, net profit, total assets and equity, and their audit status is not stated.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). For FY2023 the accounts also give finance cost PKR 27,236m, operating profit PKR 43,008m and total assets PKR 1,467,191m (PDF pages 121 and 127), and for full-year FY2024 finance cost PKR 38,041m and total assets PKR 1,642,408m (PDF page 126). Ratios and charts here use the CMU figures. The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. FY2023 government figures are as restated in the CMU FY2024 report; the FY2023 report printed different amounts for several enterprises. Lines the FY2025 report restated are left blank. The FY2023 report (PDF page 158) labelled these accounts Un-Audited. The figures here differ from that print in revenue, net profit, total assets and equity, and their audit status is not stated.",
     "field_sources": {
       "total_debt_pkr_m": "CMU-AAR-FY24 p.378",
       "unfunded_pension_pkr_m": "CMU-AAR-FY24 p.378",
@@ -1436,7 +1436,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 822,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans. The FY2024 report (PDF page 378) said its figures covered nine months. The figures here are the same as that print.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). For FY2023 the accounts also give finance cost PKR 27,236m, operating profit PKR 43,008m and total assets PKR 1,467,191m (PDF pages 121 and 127), and for full-year FY2024 finance cost PKR 38,041m and total assets PKR 1,642,408m (PDF page 126). Ratios and charts here use the CMU figures. The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans. The FY2024 report (PDF page 378) said its figures covered nine months. The figures here are the same as that print.",
     "field_sources": {}
   },
   {
@@ -1471,7 +1471,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 822,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans. The report's review of the company (PDF pages 203 and 205) says the auditors issued a qualified opinion because IFRS 14 presentation requirements were not followed, not because profit was misstated.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). For FY2023 the accounts also give finance cost PKR 27,236m, operating profit PKR 43,008m and total assets PKR 1,467,191m (PDF pages 121 and 127), and for full-year FY2024 finance cost PKR 38,041m and total assets PKR 1,642,408m (PDF page 126). Ratios and charts here use the CMU figures. The FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215). EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans. The report's review of the company (PDF pages 203 and 205) says the auditors issued a qualified opinion because IFRS 14 presentation requirements were not followed, not because profit was misstated.",
     "field_sources": {
       "audit_opinion": "CMU-AAR-FY25 pp.203, 205",
       "cash_equiv_pkr_m": "SNGPL_Audited_Accounts_FY2026.pdf p.139",
@@ -1816,7 +1816,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 802,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). EBIT = profit before tax + finance cost. The FY2023 report (PDF page 130) labelled these accounts Un-Audited. Here revenue and net profit are the same as in that print; total assets and equity differ, and for those their audit status is not stated.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). The CMU report says of these accounts (PDF page 802): \"Financials are non compliant, not following IFRS , only cash based and pension liability is much more as reported, needs to follow IAS 19\". EBIT = profit before tax + finance cost. The FY2023 report (PDF page 130) labelled these accounts Un-Audited. Here revenue and net profit are the same as in that print; total assets and equity differ, and for those their audit status is not stated.",
     "field_sources": {}
   },
   {
@@ -1851,7 +1851,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 802,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). EBIT = profit before tax + finance cost. The FY2024 report (PDF page 413) labelled these accounts Un-Audited. The figures here are the same as that print.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). The CMU report says of these accounts (PDF page 802): \"Financials are non compliant, not following IFRS , only cash based and pension liability is much more as reported, needs to follow IAS 19\". EBIT = profit before tax + finance cost. The FY2024 report (PDF page 413) labelled these accounts Un-Audited. The figures here are the same as that print.",
     "field_sources": {}
   },
   {
@@ -1886,7 +1886,7 @@
     "data_status": "verified_public",
     "source_doc_id": "CMU-AAR-FY25",
     "source_page": 802,
-    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). Accounts unaudited. EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans.",
+    "source_note": "As reported in the CMU Annual Aggregate Report FY2025 (cut-off 31 Oct 2025). Accounts unaudited. The CMU report says of these accounts (PDF page 802): \"Financials are non compliant, not following IFRS , only cash based and pension liability is much more as reported, needs to follow IAS 19\". EBIT = profit before tax + finance cost. Total debt = government loans outstanding + bank loans + other loans.",
     "field_sources": {}
   },
   {

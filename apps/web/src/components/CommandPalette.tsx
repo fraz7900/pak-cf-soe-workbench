@@ -30,7 +30,7 @@ const NAV_COMMANDS: readonly {
   readonly badge: string;
 }[] = [
   { id: 'home', title: 'Start', subtitle: 'Choose what you want to do', badge: 'VIEW' },
-  { id: 'wing_overview', title: 'Companies', subtitle: 'All federal SOEs compared', badge: 'VIEW' },
+  { id: 'wing_overview', title: 'Companies', subtitle: 'The companies held, compared', badge: 'VIEW' },
   { id: 'case_note', title: 'Case note', subtitle: 'ECC / CCoSOE views and board briefs', badge: 'NOTE' },
   { id: 'cf_1', title: 'CF-I: Energy & Power', subtitle: 'Companies assigned to this desk', badge: 'CF-I' },
   { id: 'cf_2', title: 'CF-II: Transport & Infra', subtitle: 'Companies assigned to this desk', badge: 'CF-II' },
@@ -265,7 +265,7 @@ export function CommandPalette({
       >
         {filtered.length === 0 ? (
           <div className="px-4 py-8 text-center text-[14.5px] text-[#475569]">
-            No matching SOEs, statutory clauses, or views for &ldquo;{query}&rdquo;.
+            No matching SOEs, statutory clauses, or views for &ldquo;{query}&rdquo;. Not every federal SOE is held.
           </div>
         ) : (
           filtered.map((item, idx) => {
@@ -339,7 +339,7 @@ export function CommandPalette({
       <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 font-mono text-[12px] text-[#64748B]">
         <span>↑↓ Navigate · Enter Open · Esc Close · {shortcutLabel} Toggle</span>
         <span>
-          {dataset.soes_master.length} SOEs · {dataset.statutory_corpus.length} clauses ·{' '}
+          {dataset.soes_master.length} entities · {dataset.statutory_corpus.length} clauses ·{' '}
           {dataset.internal_circulars.length} of your documents
         </span>
       </div>

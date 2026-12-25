@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
+  coverageStatement,
   scopeToDesk,
   findFlow,
   periodLabel,
@@ -150,6 +151,13 @@ export function PortfolioModule({
           Click a company name for its details, or a figure for its source.
         </span>
       </div>
+
+      <p
+        role="note"
+        className="rounded-sm border border-[#B45309]/40 bg-[#FFFBEB] px-3 py-2 text-[14px] text-[#92400E]"
+      >
+        {coverageStatement(dataset.soes_master, activeYear)}
+      </p>
 
       {scope.note && (
         <p

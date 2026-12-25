@@ -259,7 +259,7 @@ export function ratioTable(
     ['Debt / Equity', 'debtToEquity', 'x', 'Total Debt / Equity'],
     ['ROE', 'roePct', '%', 'Net Profit / Equity'],
     ['Net Margin', 'netMarginPct', '%', 'Net Profit / Revenue'],
-    ['Payroll / Revenue', 'payrollToRevenuePct', '%', p75 === null ? 'Payroll / Revenue' : `Sector P75: ${p75.toFixed(1)}% (n=${peers?.payrollToRevenuePct.count})`],
+    ['Payroll / Revenue', 'payrollToRevenuePct', '%', p75 === null ? 'Payroll / Revenue' : `P75 of companies held in the sector: ${p75.toFixed(1)}% (n=${peers?.payrollToRevenuePct.count})`],
     ['Subsidy Dependence', 'subsidyDependencePct', '%', 'Subsidies + Grants / Revenue'],
   ];
   return {

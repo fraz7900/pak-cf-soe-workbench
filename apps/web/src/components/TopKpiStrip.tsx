@@ -23,7 +23,7 @@ export function TopKpiStrip({
     const scope = scopeToDesk(dataset.soes_master, activeDesk === 'ALL' ? undefined : activeDesk);
     const label =
       activeDesk === 'ALL' || scope.soes.length === dataset.soes_master.length
-        ? `All ${scope.soes.length} SOEs`
+        ? `${scope.soes.length} entities held`
         : `${activeDesk} (${scope.soes.length} SOEs)`;
     const all = buildKpiItems({ dataset, soes: scope.soes, label, year: activeYear, frdlaYear });
     // No governance record is on file, so a box that can only say "Not reported" is left out.

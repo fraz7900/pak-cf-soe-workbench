@@ -213,3 +213,12 @@ def test_a_withheld_row_keeps_no_audited_label(monkeypatch: pytest.MonkeyPatch) 
         "revenue_pkr_m": 1.0, "field_sources": {},
     }
     assert without_unreliable(row)["audit_status"] is None
+
+
+def test_notes_show_where_another_primary_source_differs(datasets: dict) -> None:
+    assert "finance cost PKR 27,236m" in _financial(datasets, "sngpl", 2023)["source_note"]
+    assert "PKR 718,411m" in _financial(datasets, "wapda", 2023)["source_note"]
+    assert "PKR 718,411m" not in _financial(datasets, "wapda", 2025)["source_note"]
+    assert "non compliant" in _financial(datasets, "pak-railways", 2025)["source_note"]
+    piahcl = next(r for r in datasets["soes_master"] if r["soe_id"] == "piahcla")
+    assert "Defence Division" in piahcl["administrative_ministry"]

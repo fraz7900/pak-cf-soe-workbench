@@ -1,4 +1,4 @@
-import type { SoeMaster } from '@cf-workbench/domain-rules';
+import { coverageStatement, type SoeMaster } from '@cf-workbench/domain-rules';
 import { BookOpen, Building2, FileSpreadsheet, FileText, ShieldAlert, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { NavRouteId } from '../../types/workbench';
@@ -71,11 +71,12 @@ export function TaskHome({ soes, onOpen, onLookUp, onPrepareNote }: TaskHomeProp
   return (
     <div className="mx-auto max-w-5xl space-y-4 py-2">
       <h1 className="text-[20px] font-semibold text-[#0F294A]">What do you want to do?</h1>
+      <p className="text-[14px] text-[#475569]">{coverageStatement(soes, null)}</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <Task icon={Building2} title="Look up a company" detail="Profit, support, debt and audit status, with the source of each figure.">
           <CompanyChoice label="Company to look up" soes={soes} onChoose={onLookUp} />
           <button type="button" onClick={() => onOpen('wing_overview')} className="mt-2 text-[13px] text-[#065F46] underline">
-            Or compare all {soes.length} companies
+            Or compare the {soes.length} entities held
           </button>
         </Task>
         <Task icon={FileText} title="Prepare a case note" detail="Views for ECC or CCoSOE, or a board brief, with the law quoted.">

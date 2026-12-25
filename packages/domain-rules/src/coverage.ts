@@ -63,3 +63,24 @@ export function gapSentence(gaps: CoverageGaps): string | null {
   ].filter((part): part is string => part !== null);
   return parts.length ? `Not in this total (${parts.join('; ')}).` : null;
 }
+
+/** Companies with a one-page summary in the CMU FY2025 report (PDF pages 753-829). */
+const CMU_COMPANY_COUNT = 77;
+const CMU_REPORT_ID = 'CMU-AAR-FY25';
+
+/**
+ * Says how much of the federal SOE portfolio is held, so that a total is not read as a federal one.
+ * The all-company net flow is printed for FY2025 only, on PDF page 12 of the same report.
+ */
+export function coverageStatement(
+  soes: readonly { readonly soe_id: string; readonly source_doc_id?: string | null }[],
+  fiscalYear: number | null,
+): string {
+  const held = soes.filter((s) => s.source_doc_id === CMU_REPORT_ID).length;
+  const fund = soes.some((s) => s.soe_id === 'pswf') ? ', plus the Pakistan Sovereign Wealth Fund' : '';
+  const flow =
+    fiscalYear === 2025
+      ? ` For all ${CMU_COMPANY_COUNT}, the report prints a net flow to government of PKR 40.7 billion (PDF page 12).`
+      : '';
+  return `Only ${held} of the ${CMU_COMPANY_COUNT} companies in the CMU FY2025 report are held${fund}. Totals here are not totals for all federal SOEs.${flow}`;
+}

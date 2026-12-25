@@ -68,8 +68,11 @@ ENTITY_NOTES = {
         "CMU accumulated profit is total revenue reserves, wider than the company unappropriated profit. "
         "The report's FY2024 column covers nine months (FY2024 report PDF page 378); the company's "
         "six-year summary shows full-year FY2024 revenue of PKR 1,532,911m and profit after tax of "
-        "PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). The FY2026 cash "
-        "and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215)."
+        "PKR 18,977m, and FY2023 revenue of PKR 1,365,759m (accounts PDF page 121). For FY2023 the "
+        "accounts also give finance cost PKR 27,236m, operating profit PKR 43,008m and total assets "
+        "PKR 1,467,191m (PDF pages 121 and 127), and for full-year FY2024 finance cost PKR 38,041m and "
+        "total assets PKR 1,642,408m (PDF page 126). Ratios and charts here use the CMU figures. The "
+        "FY2026 cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215)."
     ),
     "pak-post": (
         "The report prints a dash for operating expenses and carries the costs in cost of sales, "
@@ -77,6 +80,19 @@ ENTITY_NOTES = {
     ),
     "ssgc": "The CMU report's FY2025 column covers nine months, which applies to its flows and balances.",
     "usc": "The basis of the years before FY2025 is not stated.",
+    "pak-railways": (
+        "The CMU report says of these accounts (PDF page 802): \"Financials are non compliant, not "
+        "following IFRS , only cash based and pension liability is much more as reported, needs to "
+        "follow IAS 19\"."
+    ),
+}
+
+# Where a later primary source disagrees with the ministry the CMU report prints, both are shown.
+MINISTRY_NOTES = {
+    "piahcla": (
+        "per CMU; the Rules of Business of 24 April 2026 put PIA Corporation under the Defence "
+        "Division, PDF page 41"
+    ),
 }
 
 # The user's rule is real figures only. These columns are pro-rated by the report, or it contradicts
@@ -111,6 +127,11 @@ UNRELIABLE = {
 
 # Notes that belong to one year only, including rows taken from company accounts.
 YEAR_NOTES = {
+    ("wapda", 2023): (
+        "These are the figures of WAPDA Hydroelectric, the NEPRA-regulated business, not the whole "
+        "Authority (WAPDA FY2023 report, PDF page 14). Total debt here leaves out short-term borrowings "
+        "of PKR 182,470m; with them it is PKR 718,411m (PDF page 18)."
+    ),
     ("sngpl", 2026): "Cash and bank balances include restricted funds of PKR 7,188m (accounts PDF page 215).",
 }
 
