@@ -4,6 +4,7 @@ from __future__ import annotations
 
 OPINIONS = {"Un-Audited": "Unaudited", "Qualified": "Qualified"}
 NINE_MONTHS = "Nine Months"
+AUDITED = "Audited"
 NOT_PROVIDED = "Not Provided"
 
 # (field on the row, key in the report statement, plain name)
@@ -13,6 +14,24 @@ COMPARED = (
     ("total_assets_pkr_m", "total_assets", "total assets"),
     ("total_equity_pkr_m", "total_equity", "equity"),
 )
+# Further statement lines an "Audited" label also depends on, wherever both sources give them.
+OTHER_LINES = (
+    ("cost_of_sales_pkr_m", "cost_of_sales"), ("operating_expenses_pkr_m", "operating_expenses"),
+    ("operating_profit_pkr_m", "operating_profit"), ("other_expenses_pkr_m", "other_expenses"),
+    ("other_income_pkr_m", "other_income"), ("finance_cost_pkr_m", "finance_cost"),
+    ("profit_before_tax_pkr_m", "profit_before_tax"), ("tax_expense_pkr_m", "tax"),
+    ("current_assets_pkr_m", "current_assets"), ("current_liabilities_pkr_m", "current_liabilities"),
+    ("total_liabilities_pkr_m", "total_liabilities"), ("accumulated_profit_pkr_m", "accumulated"),
+)
+
+
+def _unrevised(record: dict, printed: dict) -> bool:
+    """All four headline figures match, and no other line both sources give has moved."""
+    same, differs = _compare(record, printed)
+    return not differs and len(same) == len(COMPARED) and all(
+        record[field] == printed[key] for field, key in OTHER_LINES
+        if record.get(field) is not None and printed.get(key) is not None
+    )
 
 
 def _compare(record: dict, printed: dict) -> tuple[list[str], list[str]]:
@@ -44,6 +63,16 @@ def labelled(record: dict, label: str, page: int, printed: dict) -> dict:
             f'The FY{year} report (PDF page {page}) shows no accounts for this company ("Not Provided"); '
             "these figures come from later reports, and their audit status is not stated."
         ), None)
+    if label == AUDITED:
+        # A positive label is carried only if nothing compared has been revised since that print.
+        if not _unrevised(record, printed):
+            return record
+        noted = _noted(record, (
+            f"The FY{year} report (PDF page {page}) labelled these accounts Audited. "
+            "Revenue, net profit, total assets, equity and the other statement lines both sources give "
+            "are the same here."
+        ), None)
+        return {**noted, "audit_status": AUDITED}
     if label not in OPINIONS and label != NINE_MONTHS:
         return record
     if label == NINE_MONTHS:

@@ -16,7 +16,7 @@ import type {
   RecordProvenance,
   SoeMaster,
 } from '@cf-workbench/domain-rules';
-import { isWithheld } from '@cf-workbench/domain-rules';
+import { auditLabel, isWithheld } from '@cf-workbench/domain-rules';
 import { ArrowDown, ArrowUp, ArrowUpDown, Download, Printer, Search } from 'lucide-react';
 import {
   formatIfrsRegimeLabel,
@@ -450,7 +450,7 @@ export function PortfolioDataGrid({
       formatIfrsRegimeLabel(r.original.soe.ifrs_regime),
       r.original.provenance,
       formatSourceRef(r.original.fin?.source_doc_id, r.original.fin?.source_page),
-      r.original.fin?.audit_opinion ?? NOT_REPORTED,
+      (r.original.fin && auditLabel(r.original.fin)) ?? NOT_REPORTED,
       (r.original.fin ?? r.original.partYear)?.source_note ?? '',
     ]);
 

@@ -5,6 +5,7 @@ import {
   detectFinancialAnomalies,
   findFlow,
   isWithheld,
+  auditLabel,
   selectYearFlows,
   listUncheckedDiagnostics,
   type MergedWorkbenchDataset,
@@ -151,6 +152,9 @@ export function EntityDossierPanel({
             {soe.administrative_ministry ?? 'Ministry not reported'} · IFRS regime:{' '}
             <span className="font-mono">{formatIfrsRegimeLabel(soe.ifrs_regime)}</span> · <span title="Shares held by the Government of Pakistan itself; holdings through other state entities are not counted">
               Direct GoP shareholding {formatPct(soe.federal_ownership_pct)}
+            </span> ·{' '}
+            <span title="As printed in the Central Monitoring Unit's FY2025 report. It is not a finding under the SOE Act or Policy.">
+              CMU company type: {soe.cmu_company_type ?? NOT_REPORTED}
             </span>
           </p>
           <p className="mt-0.5 font-mono text-[10px] text-[#475569]">
@@ -211,7 +215,7 @@ export function EntityDossierPanel({
             </h4>
             {fin && (
               <span className="font-mono text-[10px] text-[#475569]">
-                Audit: {fin.audit_opinion ?? NOT_REPORTED}
+                Audit: {auditLabel(fin) ?? NOT_REPORTED}
               </span>
             )}
           </div>

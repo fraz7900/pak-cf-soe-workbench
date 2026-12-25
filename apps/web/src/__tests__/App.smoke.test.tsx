@@ -128,8 +128,8 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     });
     const amountInput = screen.getByLabelText(/Amount \(PKR B\)/i) as HTMLInputElement;
     const committedAmount = amountInput.value;
-    const severePresetBtn = screen.getByRole('button', { name: /Severe Shock/i });
-    fireEvent.mouseEnter(severePresetBtn);
+    const largePresetBtn = screen.getByRole('button', { name: /New guarantee PKR 200B/i });
+    fireEvent.mouseEnter(largePresetBtn);
     await waitFor(() => {
       const previewLines = screen.getAllByTestId('frdla-preview-line');
       expect(previewLines.some((el) => el.textContent?.includes('Preview:'))).toBe(true);
@@ -138,7 +138,7 @@ describe('Institutional Quantitative Policy Workbench integration', () => {
     });
     // Committed input value must NOT mutate on hover
     expect(amountInput.value).toBe(committedAmount);
-    fireEvent.mouseLeave(severePresetBtn);
+    fireEvent.mouseLeave(largePresetBtn);
 
     // 5. Statement Audit loads the fictitious example statement
     fireEvent.click(screen.getByRole('button', { name: /Statement Audit/i }));

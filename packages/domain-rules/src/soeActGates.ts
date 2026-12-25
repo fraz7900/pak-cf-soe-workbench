@@ -1,4 +1,5 @@
 /** Gates under the SOE Act 2023 and SOE Policy 2023. */
+import { formatSourceRef } from './values.js';
 import { POLICY_STATUTE, soeActExempt, statutoryGate, type ComplianceGateCheck } from './gates.js';
 import type { GovernanceCompliance, SoeMaster } from './schema.js';
 
@@ -78,9 +79,11 @@ const PSO_RULE =
 
 /** Only a record of "Commercial" establishes that the commercial-SOE duty applies. */
 function commercialNote(soe: SoeMaster | null | undefined): string {
-  return soe?.soe_category === 'Commercial'
-    ? ''
-    : ' Whether this entity is a commercial SOE is not established, and the duty applies to commercial SOEs only.';
+  if (soe?.soe_category === 'Commercial') return '';
+  const reported = soe?.cmu_company_type
+    ? ` The Central Monitoring Unit's FY2025 report lists its company type as "${soe.cmu_company_type}" (${formatSourceRef(soe.source_doc_id, soe.source_page)}).`
+    : '';
+  return `${reported} Whether this entity is a commercial SOE is not established under s.2(e) of the Act, and the duty applies to commercial SOEs only.`;
 }
 
 export function evaluatePsoGate(

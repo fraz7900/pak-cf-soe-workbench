@@ -127,6 +127,17 @@ FY2023_LABELS = {
     "usc": (185, "Not Provided", {}),
 }
 
+# Opinions the FY2025 report states in its review of a company, not on the company's one-page sheet.
+# (company, year): (opinion, citation, note)
+STATED_OPINIONS = {
+    ("sngpl", 2025): (
+        "Qualified",
+        "CMU-AAR-FY25 pp.203, 205",
+        "The report's review of the company (PDF pages 203 and 205) says the auditors issued a qualified "
+        "opinion because IFRS 14 presentation requirements were not followed, not because profit was misstated.",
+    ),
+}
+
 FACILITY_TYPES = (
     ("GUAR", "Sovereign_Guarantee", "guarantees_outstanding", "Guarantees outstanding."),
     ("CDL", "CDL", "cdl", "Cash development loans outstanding."),

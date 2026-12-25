@@ -64,6 +64,12 @@ class AuditOpinion(StrEnum):
     UNAUDITED = "Unaudited"
 
 
+class AuditStatus(StrEnum):
+    """The source says the accounts are audited but does not give the auditor's opinion."""
+
+    AUDITED = "Audited"
+
+
 class DataStatus(StrEnum):
     VERIFIED_PUBLIC = "verified_public"
     INDICATIVE_ESTIMATE = "indicative_estimate"
@@ -149,6 +155,8 @@ class SoeMaster(_StrictModel):
     legal_form: LegalForm | None = None
     ifrs_regime: IfrsRegime | None = None
     soe_category: SoeCategory | None = None
+    # As printed in the CMU report; not a finding under the Act or the Policy.
+    cmu_company_type: str | None = None
     is_psx_listed: bool | None = None
     psx_symbol: str | None = None
     in_pswf_schedule_i: bool | None = None
@@ -188,6 +196,7 @@ class FinancialAnnual(_StrictModel):
     unfunded_pension_pkr_m: float | None = Field(None, ge=0.0)
     accrued_interest_pkr_m: float | None = Field(None, ge=0.0)
     audit_opinion: AuditOpinion | None = None
+    audit_status: AuditStatus | None = None
     data_status: DataStatus
     source_doc_id: str = Field(..., min_length=1)
     source_page: int | None = None

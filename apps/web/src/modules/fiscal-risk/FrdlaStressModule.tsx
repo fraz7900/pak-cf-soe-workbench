@@ -30,7 +30,7 @@ import {
   type FacilityRow,
 } from './facilityLedger';
 import { FrdlaBulletChart } from './FrdlaBulletChart';
-import { SCENARIO_PRESETS } from './scenarioPresets';
+import { SCENARIO_PRESETS, type ScenarioPreset } from './scenarioPresets';
 import { StressSimulator, type ShockControl } from './StressSimulator';
 
 interface FrdlaStressModuleProps {
@@ -52,7 +52,7 @@ export function FrdlaStressModule({
     [dataset.macro_frdla_params, activeYear],
   );
 
-  const [targetSoeId, setTargetSoeId] = useState(dataset.soes_master[0]?.soe_id ?? '');
+  const [targetSoeId, setTargetSoeId] = useState('');
   const [amountPkrB, setAmountPkrB] = useState<string>('');
   const [riskWeightPct, setRiskWeightPct] = useState<string>('100');
   const [currency, setCurrency] = useState<'PKR' | 'USD' | 'CNY'>('PKR');
@@ -61,7 +61,6 @@ export function FrdlaStressModule({
   const [kiborShockBps, setKiborShockBps] = useState(0);
   const [sofrShockBps, setSofrShockBps] = useState(0);
   const [cdlDefaultRatePct, setCdlDefaultRatePct] = useState(0);
-  const [activePresetId, setActivePresetId] = useState<string>('baseline');
   const [previewPresetId, setPreviewPresetId] = useState<string | null>(null);
 
   const [ledgerFilter, setLedgerFilter] = useState('');
@@ -80,7 +79,7 @@ export function FrdlaStressModule({
       soeId: targetSoeId,
       amountPkrB: parsedAmount,
       riskWeightPct: parsedWeight,
-      description: `Proposed ${currency} guarantee for ${targetSoeId.toUpperCase()}`,
+      description: `Proposed ${currency} guarantee for ${targetSoeId.toUpperCase() || 'a company not yet chosen'}`,
     });
   }, [macro, targetSoeId, parsedAmount, parsedWeight, currency]);
 
@@ -120,14 +119,12 @@ export function FrdlaStressModule({
 
   const previewPreset = useMemo(
     () =>
-      previewPresetId && previewPresetId !== activePresetId
-        ? SCENARIO_PRESETS.find((p) => p.id === previewPresetId) ?? null
-        : null,
-    [previewPresetId, activePresetId],
+      SCENARIO_PRESETS.find((p) => p.id === previewPresetId) ?? null,
+    [previewPresetId],
   );
 
   const previewFrdlaResult = useMemo(() => {
-    if (!macro || !previewPreset) return null;
+    if (!macro || previewPreset?.kind !== 'guarantee') return null;
     return evaluateFrdlaHeadroom(macro, {
       soeId: targetSoeId,
       amountPkrB: previewPreset.amountPkrB,
@@ -211,6 +208,49 @@ export function FrdlaStressModule({
   });
 
   const nominalStock = frdlaResult.stockBasis === 'nominal';
+  /** Read from the current inputs, so an entry typed over is no longer shown as chosen. */
+  const isApplied = (preset: ScenarioPreset): boolean => {
+    if (preset.kind === 'guarantee') {
+      return parsedAmount === preset.amountPkrB && parsedWeight === preset.riskWeightPct;
+    }
+    if (preset.kind === 'cdl') return cdlDefaultRatePct === preset.cdlDefaultRatePct;
+    return [parsedAmount, fxDepreciationPct, kiborShockBps, sofrShockBps, cdlDefaultRatePct].every((v) => v === 0);
+  };
+
+  const applyPreset = (preset: ScenarioPreset) => {
+    setPreviewPresetId(null);
+    if (preset.kind === 'guarantee') {
+      setAmountPkrB(String(preset.amountPkrB));
+      setRiskWeightPct(String(preset.riskWeightPct));
+    } else if (preset.kind === 'cdl') {
+      setCdlDefaultRatePct(preset.cdlDefaultRatePct);
+    } else {
+      setAmountPkrB('');
+      setRiskWeightPct('100');
+      setFxDepreciationPct(0);
+      setKiborShockBps(0);
+      setSofrShockBps(0);
+      setCdlDefaultRatePct(0);
+    }
+  };
+
+  const targetName = soeMap.get(targetSoeId)?.short_name ?? null;
+  const blockedReason = !targetSoeId
+    ? 'Choose the company first'
+    : frdlaResult.hasProposal
+      ? undefined
+      : 'Enter a proposal amount first';
+
+  // Said only of a test that in fact cannot run: an upload may supply what the public data lacks.
+  const missing = [
+    stressResult.availability.fx.available ? null : 'exchange-rate',
+    stressResult.availability.rate.available ? null : 'interest-rate',
+  ].filter(Boolean);
+  const cannotRun =
+    missing.length > 0
+      ? ` The ${missing.join(' and ')} test${missing.length > 1 ? 's' : ''} cannot run on the facility records loaded.`
+      : '';
+
   const shockControls: readonly ShockControl[] = [
     { label: 'USD/PKR dep.', value: fxDepreciationPct, unit: '%', max: 40, step: 1, availability: stressResult.availability.fx, onChange: setFxDepreciationPct },
     { label: 'KIBOR shock', value: kiborShockBps, unit: ' bps', max: 600, step: 25, availability: stressResult.availability.rate, onChange: setKiborShockBps },
@@ -257,19 +297,20 @@ export function FrdlaStressModule({
         {/* Quick Scenario / Policy Preset Chips with Hover-to-Preview */}
         <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="Scenario presets">
           <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#475569]">
-            Hypothetical presets:
+            Quick entries (hypothetical):
           </span>
           {SCENARIO_PRESETS.map((preset) => {
-            const isSelected = activePresetId === preset.id;
+            const isSelected = isApplied(preset);
+            const needsRiskWeight = preset.kind === 'guarantee' && preset.riskWeightPct !== 100;
             const isPreviewed = previewPresetId === preset.id && !isSelected;
             return (
               <button
                 key={preset.id}
                 type="button"
                 aria-pressed={isSelected}
-                disabled={nominalStock && preset.id === 'rw_relief'}
+                disabled={nominalStock && needsRiskWeight}
                 title={
-                  nominalStock && preset.id === 'rw_relief'
+                  nominalStock && needsRiskWeight
                     ? 'Unavailable: the stock is compared on a nominal basis, so risk weights have no effect'
                     : undefined
                 }
@@ -281,16 +322,7 @@ export function FrdlaStressModule({
                   if (!isSelected) setPreviewPresetId(preset.id);
                 }}
                 onBlur={() => setPreviewPresetId(null)}
-                onClick={() => {
-                  setActivePresetId(preset.id);
-                  setPreviewPresetId(null);
-                  setAmountPkrB(String(preset.amountPkrB));
-                  setRiskWeightPct(String(preset.riskWeightPct));
-                  setFxDepreciationPct(preset.fxDepreciationPct);
-                  setKiborShockBps(preset.kiborShockBps);
-                  setSofrShockBps(preset.sofrShockBps);
-                  setCdlDefaultRatePct(preset.cdlDefaultRatePct);
-                }}
+                onClick={() => applyPreset(preset)}
                 className={`rounded-sm border px-2 py-1 text-[11px] font-medium transition-colors disabled:opacity-40 ${
                   isSelected
                     ? 'border-[#065F46] bg-[#065F46] text-white'
@@ -304,6 +336,11 @@ export function FrdlaStressModule({
             );
           })}
         </div>
+
+        <p className="mb-2.5 text-[11px] text-[#475569]">
+          A guarantee entry fills in an amount; choose the company in the form below (
+          {targetName ?? 'none chosen'}).{cannotRun}
+        </p>
 
         <FrdlaBulletChart metrics={bulletMetrics} />
 
@@ -338,6 +375,7 @@ export function FrdlaStressModule({
                 onChange={(e) => setTargetSoeId(e.target.value)}
                 className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal normal-case text-[#0F172A] focus:border-[#065F46] focus:outline-none"
               >
+                <option value="">Choose the company…</option>
                 {dataset.soes_master.map((s) => (
                   <option key={s.soe_id} value={s.soe_id}>
                     {s.cf_desk ? `${s.short_name} (${s.cf_desk})` : s.short_name}
@@ -390,8 +428,8 @@ export function FrdlaStressModule({
               <button
                 type="button"
                 onClick={handleApplyProposal}
-                disabled={!frdlaResult.hasProposal}
-                title={frdlaResult.hasProposal ? undefined : 'Enter a proposal amount first'}
+                disabled={blockedReason !== undefined}
+                title={blockedReason}
                 className="inline-flex w-full items-center justify-center gap-1.5 rounded-sm border border-[#065F46] bg-[#065F46] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#054d39]"
               >
                 <FileText className="h-3.5 w-3.5" />

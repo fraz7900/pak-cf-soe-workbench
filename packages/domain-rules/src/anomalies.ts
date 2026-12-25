@@ -191,7 +191,11 @@ export function listUncheckedDiagnostics(
     payrollToRevenuePct !== null && (peerBenchmarks?.payrollToRevenuePct.count ?? 0) < MIN_PAYROLL_PEERS
       ? `Payroll vs peers: fewer than ${MIN_PAYROLL_PEERS} other companies in the sector report payroll`
       : null,
-    financial.audit_opinion ? null : 'Audit opinion: not reported',
+    financial.audit_opinion
+      ? null
+      : financial.audit_status
+        ? 'Audit opinion: not reported (the source says only that these accounts are audited)'
+        : 'Audit opinion: not reported',
     unavailable.unfundedPensionToRevenuePct
       ? `Unfunded pension: ${unavailable.unfundedPensionToRevenuePct}`
       : null,

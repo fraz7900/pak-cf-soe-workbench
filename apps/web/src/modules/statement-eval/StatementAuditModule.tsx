@@ -19,7 +19,7 @@ import {
 import { ClassificationSelect, type Classification } from '../../components/HandlingWarning';
 import { exportRowsToCsv, exportRowsToXlsx } from '../../utils/tableExport';
 import { buildRatioRows, ratioExportTable } from './ratioRows';
-import { blankStatement, unregisteredEntity } from './statementDraft';
+import { blankStatement, NO_COMPANY, unregisteredEntity } from './statementDraft';
 
 interface StatementAuditModuleProps {
   readonly dataset: MergedWorkbenchDataset;
@@ -59,7 +59,6 @@ export function StatementAuditModule({
   onSendAuditToBrief,
 }: StatementAuditModuleProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedSoeId, setSelectedSoeId] = useState(dataset.soes_master[0]?.soe_id ?? '');
   const [statement, setStatement] = useState<FinancialAnnual | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -69,9 +68,11 @@ export function StatementAuditModule({
   const latest = useRef(0);
 
   const handleLoadSample = () => {
+    // A file still being read must not replace the example.
+    latest.current += 1;
     setErrorMessage(null);
     setExtractedPdfNote(null);
-    const parsed = parseUploadedStatementCsv(SAMPLE_UPLOAD_STATEMENT_CSV, selectedSoeId);
+    const parsed = parseUploadedStatementCsv(SAMPLE_UPLOAD_STATEMENT_CSV, NO_COMPANY);
     if (parsed.financial) {
       setStatement(parsed.financial);
       setStatusMessage('Loaded a fictitious example statement. These figures describe no real entity.');
@@ -98,15 +99,16 @@ export function StatementAuditModule({
     setErrorMessage(null);
     setStatusMessage(null);
     setExtractedPdfNote(null);
+    // The statement on screen belongs to the previous file.
+    setStatement(null);
 
     const lower = file.name.toLowerCase();
     try {
       if (lower.endsWith('.csv')) {
         const text = await file.text();
         if (turn !== latest.current) return;
-        const parsed = parseUploadedStatementCsv(text, selectedSoeId);
+        const parsed = parseUploadedStatementCsv(text, NO_COMPANY);
         if (parsed.financial) {
-          setSelectedSoeId(parsed.financial.soe_id);
           setStatement(parsed.financial);
           setStatusMessage(`Parsed ${file.name} locally with zero upload.`);
         } else {
@@ -117,10 +119,12 @@ export function StatementAuditModule({
         if (turn !== latest.current) return;
         const res = parseSpreadsheetOverlay(buffer, file.name, 'financials_annual');
         if (res.validRows.length > 0 && res.validRows[0]) {
-          setSelectedSoeId(res.validRows[0].soe_id);
-          setStatement(res.validRows[0]);
+          const row = res.validRows[0];
+          const name = dataset.soes_master.find((c) => c.soe_id === row.soe_id)?.short_name ?? row.soe_id;
+          setStatement(row);
           setStatusMessage(
-            `Parsed first statement row from ${file.name} (${res.validRows.length} valid row(s)).`,
+            `Loaded the first readable row from ${file.name}: ${name} FY${row.fiscal_year}. ` +
+              `${res.validRows.length} row(s) readable, ${res.errors.length} problem(s) found in the others.`,
           );
         } else {
           setErrorMessage(
@@ -135,7 +139,7 @@ export function StatementAuditModule({
             ? extracted.warning
             : `Extracted ${extracted.text.length.toLocaleString('en-US')} characters across ${extracted.pageCount} page(s). Verify or enter key figures below before auditing.`,
         );
-        setStatement(blankStatement(selectedSoeId, activeYear, file.name));
+        setStatement(blankStatement(NO_COMPANY, activeYear, file.name));
       } else {
         setErrorMessage('Please upload a .csv, .xlsx, or .pdf financial statement.');
       }
@@ -156,8 +160,10 @@ export function StatementAuditModule({
     setStatement({ ...statement, [key]: parsedNum });
   };
 
+  const needsCompany = statement?.soe_id === NO_COMPANY;
+
   const auditResult = useMemo(() => {
-    if (!statement) return null;
+    if (!statement || statement.soe_id === NO_COMPANY) return null;
     const registered = dataset.soes_master.find((s) => s.soe_id === statement.soe_id);
     const soe = registered ?? unregisteredEntity(statement.soe_id);
     const flow = findFlow(dataset, soe.soe_id, statement.fiscal_year, statement.period_type);
@@ -216,17 +222,16 @@ export function StatementAuditModule({
 
         <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           <label className="block text-[10.5px] font-medium text-[#475569]">
-            Fallback SOE (for PDF / untagged CSV)
+            Company these accounts belong to
             <select
-              value={selectedSoeId}
+              value={statement && !needsCompany ? statement.soe_id : ''}
+              disabled={!statement}
               onChange={(e) => {
-                setSelectedSoeId(e.target.value);
-                if (statement) {
-                  setStatement({ ...statement, soe_id: e.target.value });
-                }
+                if (statement && e.target.value) setStatement({ ...statement, soe_id: e.target.value });
               }}
               className="mt-1 w-full rounded-sm border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-1.5 text-[12px] font-normal text-[#0F172A] focus:border-[#065F46] focus:outline-none"
             >
+              <option value="">{statement ? 'Choose the company…' : 'No file read yet'}</option>
               {dataset.soes_master.map((s) => (
                 <option key={s.soe_id} value={s.soe_id}>
                   {s.short_name} — {s.sector}
@@ -268,6 +273,12 @@ export function StatementAuditModule({
         {extractedPdfNote && (
           <p className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[12px] text-[#B45309]">
             {extractedPdfNote}
+          </p>
+        )}
+        {needsCompany && (
+          <p role="alert" className="mt-2 rounded-sm border border-[#B45309]/35 bg-[#FFFBEB] px-2.5 py-1.5 text-[12px] font-medium text-[#B45309]">
+            Choose the company these accounts belong to. No company code (soe_id) was read from this
+            file, so no figures or ratios are shown until you do.
           </p>
         )}
         {errorMessage && (

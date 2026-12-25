@@ -11,6 +11,14 @@
       "title": "AuditOpinion",
       "type": "string"
     },
+    "AuditStatus": {
+      "description": "The source says the accounts are audited but does not give the auditor's opinion.",
+      "enum": [
+        "Audited"
+      ],
+      "title": "AuditStatus",
+      "type": "string"
+    },
     "CfDesk": {
       "enum": [
         "CF-I",
@@ -328,6 +336,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/AuditOpinion"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "audit_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AuditStatus"
             },
             {
               "type": "null"
@@ -1417,6 +1436,18 @@
             }
           ],
           "default": null
+        },
+        "cmu_company_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cmu Company Type"
         },
         "cmu_triage_tier": {
           "anyOf": [

@@ -56,7 +56,8 @@ def master_record(sid: str, page: dict | None) -> dict:
     record = {
         "soe_id": sid, "name": name, "short_name": short_name, "sector": "Not reported",
         "administrative_ministry": None, "cf_desk": None, "incorporation": None,
-        "legal_form": None, "ifrs_regime": None, "soe_category": None, "is_psx_listed": None,
+        "legal_form": None, "ifrs_regime": None, "soe_category": None,
+        "cmu_company_type": None, "is_psx_listed": None,
         "psx_symbol": None, "in_pswf_schedule_i": None if sid == "pswf" else sid in ref.PSWF_SCHEDULE_I,
         "federal_ownership_pct": None, "cmu_triage_tier": None,
         "source_doc_id": None, "source_page": None,
@@ -73,6 +74,7 @@ def master_record(sid: str, page: dict | None) -> dict:
         "legal_form": None if sid in ref.LEGAL_FORM_UNKNOWN else ref.LEGAL_FORMS.get(incorporation),
         "is_psx_listed": incorporation.startswith("Listed") if incorporation else None,
         "federal_ownership_pct": header["government_share_pct"],
+        "cmu_company_type": header["company_type"],
         "source_doc_id": AAR,
         "source_page": page["pdf_page"],
     }
@@ -110,6 +112,19 @@ def withhold(sid: str, record: dict) -> dict:
     return {**record, **dict.fromkeys(fields), "source_note": f"{record['source_note']} {reason}"}
 
 
+def with_stated_opinion(record: dict) -> dict:
+    stated = ref.STATED_OPINIONS.get((record["soe_id"], record["fiscal_year"]))
+    if not stated:
+        return record
+    opinion, citation, note = stated
+    return {
+        **record,
+        "audit_opinion": opinion,
+        "source_note": f"{record['source_note']} {note}",
+        "field_sources": {**record["field_sources"], "audit_opinion": citation},
+    }
+
+
 def financial_record(sid: str, page: dict, year: int) -> dict | None:
     statement, government = page["statement"], page["government"]
     total_assets = cell(statement, "total_assets", year)
@@ -124,6 +139,7 @@ def financial_record(sid: str, page: dict, year: int) -> dict | None:
     ebit = None if is_bank or pbt is None or finance_cost is None else pbt + finance_cost
     has_support = year in SUPPORT_YEARS
     unaudited = year == 2025 and page["header"]["accounts"] == "Annual Unaudited"
+    audited = year == 2025 and page["header"]["accounts"] == "Annual Audited"
     note = statement_note(sid, page, year)
     if ebit is not None:
         note += " EBIT = profit before tax + finance cost."
@@ -158,11 +174,12 @@ def financial_record(sid: str, page: dict, year: int) -> dict | None:
         "unfunded_pension_pkr_m": nil_as_unknown(cell(government, "pension", year)) if has_support else None,
         "accrued_interest_pkr_m": nil_as_unknown(cell(government, "accrued_interest", year)) if has_support else None,
         "audit_opinion": "Unaudited" if unaudited else None,
+        "audit_status": "Audited" if audited else None,
         "data_status": VERIFIED, "source_doc_id": AAR, "source_page": page["pdf_page"],
         "source_note": note,
         "field_sources": {},
     }
-    return withhold(sid, record)
+    return withhold(sid, with_stated_opinion(record))
 
 
 def without_unreliable(record: dict) -> dict:
@@ -173,7 +190,7 @@ def without_unreliable(record: dict) -> dict:
     opinions = [s for s in record["source_note"].split(". ") if "opinion" in s]
     note = " ".join([reason, *(f"{s.rstrip('.')}." for s in opinions)])
     amounts = dict.fromkeys(key for key in record if key.endswith(("_pkr_m", "_pkr_b")))
-    return {**record, **amounts, "field_sources": {}, "source_note": note}
+    return {**record, **amounts, "audit_status": None, "field_sources": {}, "source_note": note}
 
 
 def reliable(record: dict) -> bool:

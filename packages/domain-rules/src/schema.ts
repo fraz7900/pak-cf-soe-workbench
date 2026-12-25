@@ -27,6 +27,8 @@ export const AuditOpinionSchema = z.enum([
   'Disclaimer',
   'Unaudited',
 ]);
+/** Audited per the source, which does not give the opinion. */
+export const AuditStatusSchema = z.enum(['Audited']);
 export const DataStatusSchema = z.enum([
   'verified_public',
   'indicative_estimate',
@@ -74,6 +76,8 @@ export const SoeMasterSchema = z
     legal_form: LegalFormSchema.nullable(),
     ifrs_regime: IfrsRegimeSchema.nullable(),
     soe_category: SoeCategorySchema.nullable(),
+    /** As printed in the CMU report; not a finding under the Act or the Policy. */
+    cmu_company_type: z.string().nullable().optional(),
     is_psx_listed: z.boolean().nullable(),
     psx_symbol: z.string().nullable(),
     in_pswf_schedule_i: z.boolean().nullable(),
@@ -113,6 +117,7 @@ export const FinancialAnnualSchema = z
     unfunded_pension_pkr_m: z.number().min(0).nullable(),
     accrued_interest_pkr_m: z.number().min(0).nullable(),
     audit_opinion: AuditOpinionSchema.nullable(),
+    audit_status: AuditStatusSchema.nullable().optional(),
     data_status: DataStatusSchema,
     source_doc_id: z.string().min(1),
     source_page: z.number().int().nullable(),

@@ -163,7 +163,12 @@ describe('faults found in review', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /FRDLA Guarantee Ledger/i }));
     fireEvent.change(await screen.findByLabelText(/Amount \(PKR B\)/), { target: { value: '50' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply proposal to ECC brief' }));
+    const apply = screen.getByRole('button', { name: 'Apply proposal to ECC brief' });
+    expect(apply).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Target SOE', { selector: '#main-workspace select' }), {
+      target: { value: 'pesco' },
+    });
+    fireEvent.click(apply);
     const applied = '50';
     expect(screen.getByLabelText(/Amount involved/)).toHaveValue(applied);
     // The ledger has a company picker of its own.

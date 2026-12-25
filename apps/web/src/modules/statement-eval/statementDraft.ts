@@ -1,5 +1,8 @@
 import type { FinancialAnnual, SoeMaster } from '@cf-workbench/domain-rules';
 
+/** Held on a statement until the officer says whose accounts it is. Never a registered id. */
+export const NO_COMPANY = 'company-not-chosen';
+
 /** An empty statement for manual entry. Nothing is carried over from the public dataset. */
 export function blankStatement(soeId: string, fiscalYear: number, filename: string): FinancialAnnual {
   return {

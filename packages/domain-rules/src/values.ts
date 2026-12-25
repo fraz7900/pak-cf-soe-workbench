@@ -38,3 +38,12 @@ export function formatSourceRef(docId: string | null | undefined, page: MaybeNum
   if (!docId) return 'No source document';
   return isReported(page) ? `${docId} p.${page}` : docId;
 }
+
+/** What the source says about the audit: the opinion, or that the accounts are audited, or nothing. */
+export function auditLabel(statement: {
+  readonly audit_opinion: string | null;
+  readonly audit_status?: string | null | undefined;
+}): string | null {
+  if (statement.audit_opinion) return statement.audit_opinion;
+  return statement.audit_status ? `${statement.audit_status}, opinion not stated` : null;
+}

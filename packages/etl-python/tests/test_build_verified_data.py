@@ -6,7 +6,8 @@ import json
 
 import pytest
 
-from etl.build_verified_data import ONEPAGERS, build, check_totals, total_debt
+from etl import audit_labels, verified_reference
+from etl.build_verified_data import ONEPAGERS, build, check_totals, total_debt, without_unreliable
 from etl.extract_cmu_onepagers import to_number
 
 
@@ -141,3 +142,74 @@ def test_partly_revised_nine_month_figures_say_which_are_unchanged(datasets: dic
 
 def test_accounts_the_report_never_received_are_said_so(datasets: dict) -> None:
     assert "Not Provided" in _financial(datasets, "usc", 2023)["source_note"]
+
+
+@pytest.mark.parametrize("sid", ["pesco", "iesco", "phl", "ogdcl", "ppl", "pso", "sngpl", "nha", "pnsc", "tcp"])
+def test_accounts_the_report_calls_audited_are_marked_audited(datasets: dict, sid: str) -> None:
+    row = _financial(datasets, sid, 2025)
+    assert row["audit_status"] == "Audited"
+
+
+@pytest.mark.parametrize(
+    ("sid", "year"),
+    [
+        ("qesco", 2025),  # Annual Unaudited
+        ("ssgc", 2025),  # report column is nine months; the row is from the company's accounts
+        ("nbp", 2025),  # Pro-Rata
+        ("usc", 2025),  # Six Months
+        ("pso", 2026),  # the FY2025 report says nothing about a later year
+        ("pso", 2023),
+    ],
+)
+def test_no_row_is_called_audited_without_the_report_saying_so(datasets: dict, sid: str, year: int) -> None:
+    assert _financial(datasets, sid, year).get("audit_status") is None
+
+
+def test_audited_and_unaudited_are_never_both_claimed(datasets: dict) -> None:
+    for row in datasets["financials_annual"]:
+        assert not (row.get("audit_status") and row["audit_opinion"] == "Unaudited")
+
+
+def test_company_type_is_the_reports_own_wording(datasets: dict) -> None:
+    masters = {m["soe_id"]: m for m in datasets["soes_master"]}
+    assert masters["pso"]["cmu_company_type"] == "PSC - Commercial"
+    assert masters["pswf"]["cmu_company_type"] is None
+    # The report's label is not the categorisation under the Act or the Policy.
+    assert all(m["soe_category"] is None for m in masters.values())
+
+
+def test_an_audited_label_is_carried_only_onto_unrevised_figures() -> None:
+    printed = {"revenue": 10.0, "net_profit": 1.0, "total_assets": 20.0, "total_equity": 5.0}
+    row = {
+        "fiscal_year": 2024, "audit_opinion": None, "source_note": "Note.",
+        "revenue_pkr_m": 10.0, "net_profit_pkr_m": 1.0, "total_assets_pkr_m": 20.0, "total_equity_pkr_m": 5.0,
+    }
+    assert audit_labels.labelled(row, "Audited", 374, printed)["audit_status"] == "Audited"
+    revised = {**row, "net_profit_pkr_m": 2.0}
+    assert "audit_status" not in audit_labels.labelled(revised, "Audited", 374, printed)
+    other_line_moved = {**row, "finance_cost_pkr_m": 3.0}
+    assert "audit_status" not in audit_labels.labelled(other_line_moved, "Audited", 374, {**printed, "finance_cost": 4.0})
+    headline_missing = {k: v for k, v in printed.items() if k != "total_equity"}
+    assert "audit_status" not in audit_labels.labelled(row, "Audited", 374, headline_missing)
+    assert "audit_status" not in audit_labels.labelled(row, "Audited", 374, {})
+
+
+@pytest.mark.parametrize("sid", ["ogdcl", "ppl", "pso", "pnsc"])
+def test_the_fy2024_reports_audited_label_reaches_the_built_rows(datasets: dict, sid: str) -> None:
+    assert _financial(datasets, sid, 2024)["audit_status"] == "Audited"
+
+
+def test_an_opinion_stated_elsewhere_in_the_report_is_shown(datasets: dict) -> None:
+    row = _financial(datasets, "sngpl", 2025)
+    assert row["audit_opinion"] == "Qualified"
+    assert row["field_sources"]["audit_opinion"] == "CMU-AAR-FY25 pp.203, 205"
+    assert "IFRS 14" in row["source_note"]
+
+
+def test_a_withheld_row_keeps_no_audited_label(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(verified_reference.UNRELIABLE, ("pso", 2025), "Withheld.")
+    row = {
+        "soe_id": "pso", "fiscal_year": 2025, "source_note": "Note.", "audit_status": "Audited",
+        "revenue_pkr_m": 1.0, "field_sources": {},
+    }
+    assert without_unreliable(row)["audit_status"] is None
